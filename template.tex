@@ -1,0 +1,1615 @@
+%  LaTeX support: latex@mdpi.com 
+%  For support, please attach all files needed for compiling as well as the log file, and specify your operating system, LaTeX version, and LaTeX editor.
+
+%=================================================================
+\documentclass[axioms,article,submit,pdftex,moreauthors]{Definitions/mdpi} 
+%\documentclass[preprints,article,submit,pdftex,moreauthors]{Definitions/mdpi} 
+% For posting an early version of this manuscript as a preprint, you may use "preprints" as the journal. Changing "submit" to "accept" before posting will remove line numbers.
+
+% Below journals will use APA reference format:
+% admsci, aieduc, behavsci, businesses, econometrics, economies, education, ejihpe, famsci, games, humans, ijcs, ijfs, journalmedia, jrfm, languages, psycholint, publications, tourismhosp, youth
+
+% Below journals will use Chicago reference format:
+% arts, genealogy, histories, humanities, jintelligence, laws, literature, religions, risks, socsci
+
+%--------------------
+% Class Options:
+%--------------------
+%----------
+% journal
+%----------
+% Choose between the following MDPI journals:
+% accountaudit, acoustics, actuators, addictions, adhesives, admsci, adolescents, aerobiology, aerospace, agriculture, agriengineering, agrochemicals, agronomy, ai, air, algorithms, allergies, alloys, amh, analytica, analytics, anatomia, anesthres, animals, antibiotics, antibodies, antioxidants, applbiosci, appliedchem, appliedmath, appliedphys, applmech, applmicrobiol, applnano, applsci, aquacj, architecture, arm, arthropoda, arts, asc, asi, astronomy, atmosphere, atoms, audiolres, automation, axioms, bacteria, batteries, bdcc, behavsci, beverages, biochem, bioengineering, biologics, biology, biomass, biomechanics, biomed, biomedicines, biomedinformatics, biomimetics, biomolecules, biophysica, biosensors, biosphere, biotech, birds, blockchains, bloods, blsf, brainsci, breath, buildings, businesses, cancers, carbon, cardiogenetics, catalysts, cells, ceramics, challenges, chemengineering, chemistry, chemosensors, chemproc, children, chips, cimb, civileng, cleantechnol, climate, clinbioenerg, clinpract, clockssleep, cmd, cmtr, coasts, coatings, colloids, colorants, commodities, complications, compounds, computation, computers, condensedmatter, conservation, constrmater, cosmetics, covid, crops, cryo, cryptography, crystals, csmf, ctn, curroncol, cyber, dairy, data, ddc, dentistry, dermato, dermatopathology, designs, devices, diabetology, diagnostics, dietetics, digital, disabilities, diseases, diversity, dna, drones, dynamics, earth, ebj, ecm, ecologies, econometrics, economies, education, eesp, ejihpe, electricity, electrochem, electronicmat, electronics, encyclopedia, endocrines, energies, eng, engproc, ent, entomology, entropy, environments, epidemiologia, epigenomes, esa, est, famsci, fermentation, fibers, fintech, fire, fishes, fluids, foods, forecasting, forensicsci, forests, fossstud, foundations, fractalfract, fuels, future, futureinternet, futureparasites, futurepharmacol, futurephys, futuretransp, galaxies, games, gases, gastroent, gastrointestdisord, gastronomy, gels, genealogy, genes, geographies, geohazards, geomatics, geometry, geosciences, geotechnics, geriatrics, glacies, grasses, greenhealth, gucdd, hardware, hazardousmatters, healthcare, hearts, hemato, hematolrep, heritage, higheredu, highthroughput, histories, horticulturae, hospitals, humanities, humans, hydrobiology, hydrogen, hydrology, hygiene, idr, iic, ijerph, ijfs, ijgi, ijmd, ijms, ijns, ijpb, ijt, ijtm, ijtpp, ime, immuno, informatics, information, infrastructures, inorganics, insects, instruments, inventions, iot, j, jal, jcdd, jcm, jcp, jcs, jcto, jdad, jdb, jeta, jfb, jfmk, jimaging, jintelligence, jlpea, jmahp, jmmp, jmms, jmp, jmse, jne, jnt, jof, joitmc, joma, jop, jor, journalmedia, jox, jpbi, jpm, jrfm, jsan, jtaer, jvd, jzbg, kidney, kidneydial, kinasesphosphatases, knowledge, labmed, laboratories, land, languages, laws, life, lights, limnolrev, lipidology, liquids, literature, livers, logics, logistics, lubricants, lymphatics, machines, macromol, magnetism, magnetochemistry, make, marinedrugs, materials, materproc, mathematics, mca, measurements, medicina, medicines, medsci, membranes, merits, metabolites, metals, meteorology, methane, metrics, metrology, micro, microarrays, microbiolres, microelectronics, micromachines, microorganisms, microplastics, microwave, minerals, mining, mmphys, modelling, molbank, molecules, mps, msf, mti, multimedia, muscles, nanoenergyadv, nanomanufacturing, nanomaterials, ncrna, ndt, network, neuroglia, neurolint, neurosci, nitrogen, notspecified, nursrep, nutraceuticals, nutrients, obesities, oceans, ohbm, onco, oncopathology, optics, oral, organics, organoids, osteology, oxygen, parasites, parasitologia, particles, pathogens, pathophysiology, pediatrrep, pets, pharmaceuticals, pharmaceutics, pharmacoepidemiology, pharmacy, philosophies, photochem, photonics, phycology, physchem, physics, physiologia, plants, plasma, platforms, pollutants, polymers, polysaccharides, populations, poultry, powders, preprints, proceedings, processes, prosthesis, proteomes, psf, psych, psychiatryint, psychoactives, psycholint, publications, purification, quantumrep, quaternary, qubs, radiation, reactions, realestate, receptors, recycling, regeneration, religions, remotesensing, reports, reprodmed, resources, rheumato, risks, robotics, rsee, ruminants, safety, sci, scipharm, sclerosis, seeds, sensors, separations, sexes, signals, sinusitis, siuj, skins, smartcities, sna, societies, socsci, software, soilsystems, solar, solids, spectroscj, sports, standards, stats, std, stresses, surfaces, surgeries, suschem, sustainability, symmetry, synbio, systems, tae, targets, taxonomy, technologies, telecom, test, textiles, thalassrep, therapeutics, thermo, timespace, tomography, tourismhosp, toxics, toxins, transplantology, transportation, traumacare, traumas, tropicalmed, universe, urbansci, uro, vaccines, vehicles, venereology, vetsci, vibration, virtualworlds, viruses, vision, waste, water, wem, wevj, wild, wind, women, world, youth, zoonoticdis
+
+%---------
+% article
+%---------
+% The default type of manuscript is "article", but can be replaced by: 
+% abstract, addendum, article, benchmark, book, bookreview, briefcommunication, briefreport, casereport, changes, clinicopathologicalchallenge, comment, commentary, communication, conceptpaper, conferenceproceedings, correction, conferencereport, creative, datadescriptor, discussion, entry, expressionofconcern, extendedabstract, editorial, essay, erratum, fieldguide, hypothesis, interestingimages, letter, meetingreport, monograph, newbookreceived, obituary, opinion, proceedingpaper, projectreport, reply, retraction, review, perspective, protocol, shortnote, studyprotocol, supfile, systematicreview, technicalnote, viewpoint, guidelines, registeredreport, tutorial,  giantsinurology, urologyaroundtheworld
+% supfile = supplementary materials
+
+%----------
+% submit
+%----------
+% The class option "submit" will be changed to "accept" by the Editorial Office when the paper is accepted. This will only make changes to the frontpage (e.g., the logo of the journal will get visible), the headings, and the copyright information. Also, line numbering will be removed. Journal info and pagination for accepted papers will also be assigned by the Editorial Office.
+
+%------------------
+% moreauthors
+%------------------
+% If there is only one author the class option oneauthor should be used. Otherwise use the class option moreauthors.
+
+%---------
+% pdftex
+%---------
+% The option pdftex is for use with pdfLaTeX. Remove "pdftex" for (1) compiling with LaTeX & dvi2pdf (if eps figures are used) or for (2) compiling with XeLaTeX.
+
+%=================================================================
+% MDPI internal commands - do not modify
+\firstpage{1} 
+\makeatletter 
+\setcounter{page}{\@firstpage} 
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2025}
+\copyrightyear{2025}
+%\externaleditor{Firstname Lastname} % More than 1 editor, please add `` and '' before the last editor name
+\datereceived{ } 
+\daterevised{ } % Comment out if no revised date
+\dateaccepted{ } 
+\datepublished{ } 
+%\datecorrected{} % For corrected papers: "Corrected: XXX" date in the original paper.
+%\dateretracted{} % For retracted papers: "Retracted: XXX" date in the original paper.
+\hreflink{https://doi.org/} % If needed use \linebreak
+%\doinum{}
+%\pdfoutput=1 % Uncommented for upload to arXiv.org
+%\CorrStatement{yes}  % For updates
+%\longauthorlist{yes} % For many authors that exceed the left citation part
+
+%=================================================================
+% Add packages and commands here. The following packages are loaded in our class file: fontenc, inputenc, calc, indentfirst, fancyhdr, graphicx, epstopdf, lastpage, ifthen, float, amsmath, amssymb, lineno, setspace, enumitem, mathpazo, booktabs, titlesec, etoolbox, tabto, xcolor, colortbl, soul, multirow, microtype, tikz, totcount, changepage, attrib, upgreek, array, tabularx, pbox, ragged2e, tocloft, marginnote, marginfix, enotez, amsthm, natbib, hyperref, cleveref, scrextend, url, geometry, newfloat, caption, draftwatermark, seqsplit
+% cleveref: load \crefname definitions after \begin{document}
+\usepackage[mathscr]{eucal}
+
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+\usepackage[braket]{qcircuit}
+
+%=================================================================
+% Please use the following mathematics environments: Theorem, Lemma, Corollary, Proposition, Characterization, Property, Problem, Example, ExamplesandDefinitions, Hypothesis, Remark, Definition, Notation, Assumption
+%% For proofs, please use the proof environment (the amsthm package is loaded by the MDPI class).
+
+%=================================================================
+% Full title of the paper (Capitalized)
+\Title{Variational Quantum Eigensolver for Clinical Biomarker Discovery: A Multi-Qubit Model}
+
+% MDPI internal command: Title for citation in the left column
+\TitleCitation{Variational Quantum Eigensolver for Clinical Biomarker Discovery: A Multi-Qubit Model}
+
+% Author Orchid ID: enter ID or remove command
+\newcommand{\orcidauthorA}{0009-0003-6029-6560} % Add \orcidA{} behind the author's name
+%\newcommand{\orcidauthorB}{0000-0000-0000-000X} % Add \orcidB{} behind the author's name
+
+% Authors, for the paper (add full first names)
+\Author{Juan Pablo Acuña González $^{1}$\orcidA{}, Moisés Sánchez Adame $^{1}$ and Oscar Montiel $^{1,}$*}
+
+%\longauthorlist{yes}
+
+% MDPI internal command: Authors, for metadata in PDF
+\AuthorNames{Juan Pablo Acuña González, Moisés Sánchez Adame and Oscar Montiel}
+
+% MDPI internal command: Authors, for citation in the left column, only choose below one of them according to the journal style
+% If this is a Chicago style journal 
+% (arts, genealogy, histories, humanities, jintelligence, laws, literature, religions, risks, socsci): 
+% Lastname, Firstname, Firstname Lastname, and Firstname Lastname.
+
+% If this is a APA style journal 
+% (admsci, behavsci, businesses, econometrics, economies, education, ejihpe, games, humans, ijfs, journalmedia, jrfm, languages, psycholint, publications, tourismhosp, youth): 
+% Lastname, F., Lastname, F., \& Lastname, F.
+
+% If this is a ACS style journal (Except for the above Chicago and APA journals, all others are in the ACS format): 
+% Lastname, F.; Lastname, F.; Lastname, F.
+\isAPAStyle{%
+       \AuthorCitation{Acuña González, J. P.; Sánchez Adame, M.; \& Montiel, O.}
+         }{%
+        \isChicagoStyle{%
+        \AuthorCitation{Acuña González, J. P.; Sánchez Adame, M.; and Oscar Montiel.}
+        }{
+        \AuthorCitation{Acuña González, J. P.; Sánchez Adame, M.; Montiel, O.}
+        }
+}
+
+% Affiliations / Addresses (Add [1] after \address if there is only one affiliation.)
+\address{%
+$^{1}$ \quad Instituto Politécnico Nacional, CITEDI-IPN; jagonzalez@citedi.mx (J.P.A.G); msanchez@citedi.mx (M.S.A.)}
+
+% Contact information of the corresponding author
+\corres{Correspondence: oross@citedi.mx (O.M.)}
+
+% Current address and/or shared authorship
+%\firstnote{Current address: Affiliation.}  
+% Current address should not be the same as any items in the Affiliation section.
+
+%\secondnote{These authors contributed equally to this work.}
+% The commands \thirdnote{} till \eighthnote{} are available for further notes.
+
+%\simplesumm{} % Simple summary
+
+%\conference{} % An extended version of a conference paper
+
+\firstpage{1}
+%\makeatletter
+%\@twocolumntrue
+%\makeatother
+
+% Abstract (Do not insert blank lines, i.e. \\) 
+\abstract{We formalize an inverse, data-conditioned variant of the Variational Quantum Eigensolver (VQE) for clinical biomarker discovery. Given patient-encoded quantum states, we construct a task-specific Hamiltonian whose coefficients are inferred from clinical associations, and interpret its expectation value as a calibrated energy score for prognosis and treatment monitoring. The method integrates principled coefficient estimation, ansatz specification with basis rotations, commuting-group measurements, and a practical shot-budget analysis. Evaluated on public infectious-disease datasets under severe class imbalance, the approach yields consistent gains in balanced accuracy and precision-recall over strong classical baselines, with stability across random seeds and feature ablations. This variational energy-scoring framework bridges Hamiltonian learning and clinical risk modeling, offering a compact, interpretable, and reproducible route to biomarker prioritization and decision support.}
+
+% Keywords
+\keyword{variational quantum eigensolver; quantum machine learning; quantum biomarkers; clinical data; multi-qubit systems.} 
+
+% The fields PACS, MSC, and JEL may be left empty or commented out if not applicable
+%\PACS{J0101}
+%\MSC{}
+%\JEL{}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Only for the journal Diversity
+%\LSID{\url{http://}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Only for the journal Applied Sciences
+%\featuredapplication{Authors are encouraged to provide a concise description of the specific application or a potential application of the work. This section is not mandatory.}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Only for the journal Data
+%\dataset{DOI number or link to the deposited data set if the data set is published separately. If the data set shall be published as a supplement to this paper, this field will be filled by the journal editors. In this case, please submit the data set as a supplement.}
+%\datasetlicense{License under which the data set is made available (CC0, CC-BY, CC-BY-SA, CC-BY-NC, etc.)}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Only for the journal BioTech, Fishes, Neuroimaging and Toxins
+%\keycontribution{The breakthroughs or highlights of the manuscript. Authors can write one or two sentences to describe the most important part of the paper.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Only for the journal Encyclopedia
+%\encyclopediadef{For entry manuscripts only: please provide a brief overview of the entry title instead of an abstract.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Only for the journal Advances in Respiratory Medicine, Future, Sensors and Smart Cities
+%\addhighlights{yes}
+%\renewcommand{\addhighlights}{%
+%
+%\noindent This is an obligatory section in ``Advances in Respiratory Medicine'', ``Future'', ``Sensors'' and ``Smart Cities”, whose goal is to increase the discoverability and readability of the article via search engines and other scholars. Highlights should not be a copy of the abstract, but a simple text allowing the reader to quickly and simplified find out what the article is about and what can be cited from it. Each of these parts should be devoted up to 2~bullet points.\vspace{3pt}\\
+%\textbf{What are the main findings?}
+% \begin{itemize}[labelsep=2.5mm,topsep=-3pt]
+% \item First bullet.
+% \item Second bullet.
+% \end{itemize}\vspace{3pt}
+%\textbf{What is the implication of the main finding?}
+% \begin{itemize}[labelsep=2.5mm,topsep=-3pt]
+% \item First bullet.
+% \item Second bullet.
+% \end{itemize}
+%}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\setcounter{section}{-1} %% Remove this when starting to work on the template.
+%\section{How to Use this Template}
+
+%The template details the sections that can be used in a manuscript. Note that the order and names of article sections may differ from the requirements of the journal (e.g., the positioning of the Materials and Methods section). Please check the instructions on the authors' page of the journal to verify the correct order and names. For any questions, please contact the editorial office of the journal or support@mdpi.com. For LaTeX-related questions please contact latex@mdpi.com.%\endnote{This is an endnote.} % To use endnotes, please un-comment \printendnotes below (before References). Only journal Laws uses \footnote.
+
+% The order of the section titles is different for some journals. Please refer to the "Instructions for Authors” on the journal homepage.
+
+\section{Introduction}
+
+%The introduction should briefly place the study in a broad context and highlight why it is important. It should define the purpose of the work and its significance. The current state of the research field should be reviewed carefully and key publications cited. Please highlight controversial and diverging hypotheses when necessary. Finally, briefly mention the main aim of the work and highlight the principal conclusions. As far as possible, please keep the introduction comprehensible to scientists outside your particular field of research. Citing a journal paper \citep{ref-journal}.  Now citing a book reference \citep{ref-book1,ref-book2} or other reference types \citep{ref-unpublish,ref-url}. Please use the command \citep{ref-proceeding,ref-thesis} for the following MDPI journals, which use author--date citation: Administrative Sciences, Arts, Behavioral Sciences, Businesses, Econometrics, Economies, Education Sciences, European Journal of Investigation in Health, Psychology and Education, Games, Genealogy, Histories, Humanities, Humans, IJFS, Journal of Intelligence, Journalism and Media, JRFM, Languages, Laws, Literature, Psychology International, Publications, Religions, Risks, Social Sciences, Tourism and Hospitality, Youth. 
+
+Quantum machine learning (QML) has emerged as a promising interdisciplinary field at the confluence of quantum computing, machine learning, and quantum information \citep{ref-slqc,ref-wqcmdm}. Fueled by the potential for computational speedups and the ability to process data in quantum mechanical ways \citep{ref-qmlt,ref-raqml}, QML explores how to leverage quantum computers to enhance classical data analysis. Early works in the field laid the groundwork for a new theoretical framework for learning \citep{ref-qmlcp}, while more recent contributions have focused on the practical implementation of algorithms and their potential for achieving a quantum advantage \citep{ref-coqml}.
+
+QML has been applied to various domains, from methods based on quantum kernels for improving predictive accuracy \citep{ref-pdqml} to applications in data analysis such as breast cancer detection and image classification \citep{ref-qmlrcs}. While the field holds immense promise, it is not without challenges, most notably the issue of barren plateaus, which can hinder the training of deep quantum neural networks \citep{ref-bpqnn}. 
+
+Recent reviews highlight the growing potential of QML in biological and biomedical domains \citep{ref-qmlabd}. Applications in the biological sciences span diverse areas, including bioinformatics, drug discovery, and medical diagnostics \citep{ref-qcbm}. For instance, QML has been explored for drug discovery through qualitative structure-activity relationship (QSAR) predictions, demonstrating that quantum classifiers can outperform classical ones, particularly when working with limited data and a reduced number of features \citep{ref-qqsar}. In bioinformatics, quantum annealers have been trained on transcription data, showing a slight advantage in classification and near-equal ranking performance compared to classical methods on simplified datasets \citep{ref-qascb}. Similarly, annealing algorithms of the Ising type, inspired by quantum processors, have shown superior classification performance on small training sets of omics cancer data, a finding particularly relevant for rare diseases or limited clinical data \citep{ref-qpiml}. 
+
+Further studies have showcased the utility of QML in medical diagnostics. A quantum machine learning framework, QProteoML, has been proposed to predict drug sensitivity in multiple myeloma using high-dimensional proteomic data, outperforming classical machine learning algorithms \citep{ref-qproteo}. For breast cancer prediction, QML has been identified as a cost-effective and efficient strategy, with specific algorithms like Pegasos-QSVC excelling in recall metrics and quantum neural networks (QNNs) achieving high accuracy for binary classification of genomic sequence data \citep{ref-qmlbc,ref-qmlgda}. Research also explores the use of quantum-inspired machine learning for metastasis prediction in breast cancer, employing least-squares methods via quantum measurements \citep{ref-qmllsm}. The mapping of quantum algorithms to applications in electronic health records (EHR), omics, and imaging has also been detailed, alongside the challenges of discovery, validation, and adaptation of quantum computing in these fields \citep{ref-qcebd}. This body of work underscores the interdisciplinary nature of QML and its potential to address complex challenges in molecular biology and medicine.
+
+A key area of research within QML is the development of quantum algorithms for tasks like classification and regression. The variational quantum eigensolver (VQE) \citep{ref-VQE} is a prime example of a hybrid quantum-classical algorithm that has been adapted from its traditional use in molecular ground state estimation to tackle optimization problems \citep{ref-thvqe}. As VQE gained attraction, a variety of research has focused on improving its performance and extending its capabilities, particularly for noisy intermediate-scale quantum (NISQ) devices. Recent advances include methods to handle constraints and ensure the algorithm finds a true eigenstate \citep{ref-pmvqe}, as well as new approaches for exploring the Hilbert space to find non-orthogonal solutions \citep{ref-novqe}. To address limitations in circuit complexity, researchers have proposed techniques such as clustering qubits to create shallower circuits \citep{ref-vqercc} and schemes based on measurement that use entangled resource states \citep{ref-mbvqe}. Other optimizations include qubit-efficient strategies that can represent complex states with fewer physical qubits by using sequential measurements \citep{ref-vqefq} and accelerated VQE algorithms that interpolate between VQE and quantum phase estimation (QPE) \citep{ref-avqe}. Furthermore, VQE has been shown to be effective for complex problems, with successful implementations on Hamiltonians with hundreds of Pauli terms \citep{ref-vqemm}. These methodological advances, along with comprehensive reviews of VQE's components and extensions \citep{ref-vqermvp}, have cemented its position as a central tool in near-term quantum computing.  
+
+Beyond its traditional application in finding the ground state of molecular Hamiltonians, VQE and its counterpart, the variational quantum classifier (VQC), have found an expanding role in the biological and biomedical sciences, particularly in addressing complex optimization and classification problems. VQE, for instance, has been leveraged for enhancing molecular predictions in drug discovery, demonstrating that its application in molecular dynamics simulations can lead to improved accuracy compared to classical methods \citep{ref-qsmd}. This is complemented by its use in identifying candidate inhibitors through a synergy with quantum graph neural networks, which can model molecular structures \citep{ref-qgnn}. In a similar vein, researchers have applied VQE to find the ground state of molecular systems of genes, a critical step in understanding genetic interactions \citep{ref-mbqnn}. 
+
+VQE and VQC have also been explored for a variety of clinical and medical informatics tasks. For instance, they show promise in optimizing clinical trial site selection by finding the ground state of a Hamiltonian that represents the optimization problem, potentially improving high-dimensional classical parameter spaces \citep{ref-qctdo}. In medical diagnostics, VQC has been successfully applied to problems such as classifying diabetes using an 8- and 4-qubit circuit with rotation and controlled-NOT ($CNOT$) entanglement layers \citep{ref-dpvqc} and predicting asthma with high accuracy by using the quantum approximate optimization algorithm (QAOA) for feature selection \citep{ref-qfscad}. Furthermore, a hybrid autoencoder and VQC framework has been proposed for the classification of anomalies in biological samples, showcasing its potential in identifying irregularities \citep{ref-vagpi}. These applications highlight VQE's and VQC's ability to bridge quantum and molecular systems, a capability that makes them particularly promising for medical applications where complex, high-dimensional data is prevalent \citep{ref-qspmd}. Such advancements show the potential of these variational methods to transform biomedical data analysis by moving beyond traditional computational paradigms to harness quantum-mechanical principles for more efficient and accurate results.
+
+A notable gap persists in the literature regarding the application of quantum computing to immunology and epidemiology, especially in the context of the human immunodeficiency virus (HIV) and syndemic co-infections. Immunology itself generates data of extraordinary complexity—ranging from protein interaction networks to single-cell sequencing—that often exceed the representational and computational capacity of classical approaches. To address this, Basu et al. \citep{ref-qcct} have proposed a quantum framework for cell-centric therapeutics, which employs quantum algorithms to infer missing links in protein interaction networks by mapping them into exponentially large Hilbert spaces. This approach offers a novel foundation for precision medicine and provides a computational pathway to model the intricate interplay of viral and host proteins, immune cells, and co-morbidities in HIV pathogenesis.
+
+Complementing this progress, quantum-mechanical perspectives on immune signaling have begun to emerge. One such model proposes that T-cell activation operates through quantized energy transfers during protein phosphorylation, mediated by receptor phosphorylation–dephosphorylation cycles initiated by pulses in the peptide complexes \citep{ref-qmtca}. This framework suggests that fundamental immunological processes may unfold in discrete quantum units, thereby enabling more accurate modeling of disease progression in conditions such as HIV, where immune dysfunction is central. Similarly, the concept of "quantum microRNA (miRNA) immunity" has been advanced as a lens to interpret viral manipulation of host gene regulation \citep{ref-qmirna}. By treating aberrant miRNA regulation as a process driven by entanglement, this model connects quantum principles to the nonlinear, multivariate dynamics of viral immunodeficiency, opening avenues for QML applications to viral genomics and cancer biology.
+
+At the epidemiological scale, the first empirical steps toward quantum applications in population health have been demonstrated by Dan Roosan and his research group in their study of QAOA for HIV clusters forecasting, \citep{ref-qaoahiv}. This research introduced a quantum-accelerated approach to HIV surveillance, reframing cluster detection as a quadratic unconstrained binary optimization (QUBO) problem. Using the QAOA, the method achieved $92\%$ clustering accuracy in 1.6 seconds, outperforming classical density-based approaches. In parallel, a hybrid neural network reached $94\%$ forecasting accuracy for HIV prevalence, surpassing a purely classical counterpart. Notably, quantum Bayesian networks revealed the causal roles of housing instability and stigma in driving cluster emergence and expansion, highlighting structural determinants of disease. This study demonstrates the potential of quantum computing to move beyond applications at a molecular scale towards modeling at the population level, thereby informing prevention strategies, resource allocation for pre-exposure prophylaxis (PrEP), and interventions addressing structural inequities.
+
+Building on this emerging landscape, Choppara and Lokesh \citep{ref-qlstm} worked with predictions of genetic mutations in viral proteins, with a specific focus on the severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2) as a model system. Leveraging quantum features for dimensionality reduction and embedding them within a quantum long short-term memory (QLSTM) architecture, they demonstrate the model's ability to capture complex, nonlinear relationships in genomic data. QLSTM outperforms classical deep learning models in mutation prediction accuracy, while also providing biologically meaningful insights into immune evasion and viral transmissibility.
+
+Researchers at Merrimack College, led by Roosan, have made significant contributions to the field, with a particular focus on applying quantum computing and QML to complex problems in biology and clinical medicine. Their work spans diverse quantum algorithms and architectures at the molecular scale, demonstrating how quantum methods for complex biomolecular interactions can predict protein-ligand binding affinity by mapping molecular interactions to a high-dimensional Hilbert space, capturing complex relationships with fewer parameters on par with or even improving upon classical models \citep{ref-psqf}. This is complemented by quantum simulation for protein structural analysis, which investigated the structural stability of proteins implicated in neurodegenerative disorders and identified regions for protein-protein interactions \citep{ref-plaq2}. Additionally, a quantum regression model was developed to predict the toxicity of herbal compounds, integrating both molecular and pharmacokinetic data to achieve lower prediction errors than classical linear regression and random forest models \citep{ref-phqr}. Their research also highlights how a hybrid QNN can outperform a classical liquid neural network (LNN) in drug repurposing by leveraging amplitude encoding and feature maps to analyze drug databases \citep{ref-nqnn}. 
+
+Expanding on these advances, Roosan's group further demonstrated the power a quantum variational transformer model for enhanced cancer classification, using a hybrid approach to capture intricate genomic patterns more effectively than classical transformer models, resulting in reduced misclassification for complex cancer types \citep{ref-cqvt}. They also developed a prototype for drug repurposing using omics data, integrating quantum principal component analysis (QPCA) and quantum kernel methods to achieve tighter clustering and better performance compared to classical approaches, particularly when combined with large language models (LLMs) \citep{ref-oqgo}. Collectively these studies establish a foundational context for the present work, showcasing the ability of QML methods to address complex challenges in biological and clinical research.
+
+In this work, we extend a previously proposed approach using VQE for clinical biomarker discovery \citep{ref-vqesq}. Our method inverts the traditional VQE paradigm: instead of minimizing the energy of a fixed Hamiltonian, we fix the quantum state (representing a patient's clinical profile) and search for a Hamiltonian whose ground state energy closely matches the state's expectation value. This "inverse VQE" offers a novel lens to identify complex biomarkers with multiple relationships that are highly predictive of a patient's condition.
+
+Our prior work demonstrated the feasibility of this approach using a single-qubit model, successfully identifying key biomarkers related to HIV treatment response and co-morbidities. However, a single qubit's limited degrees of freedom restricts its ability to capture the multifaceted nature of clinical data. Here, we generalize the model to a multi-qubit system, allowing for the simultaneous encoding of multivariate patient features and, critically, the inclusion of multiple qubits interaction terms in the Hamiltonian. The resulting increase in expressivity and complexity enables a deeper exploration of the relationships between biomarkers, including those that are non-classical in nature.
+
+The specific clinical data used comes from a cohort of patients with HIV and tuberculosis (TB) co-infection. We analyze key clinical markers such as viral load and CD4 count differences, alongside quantum game theoretic features. %derived from a previous study. 
+We hypothesize that a multi-qubit model, by accommodating interaction terms like $I\otimes I$ and $Z\otimes Z$, will reveal more intricate biomarker relationships and provide a more robust and clinically relevant set of Hamiltonians.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Materials and Methods}
+
+%Materials and Methods should be described with sufficient details to allow others to replicate and build on published results. Please note that publication of your manuscript implicates that you must make all materials, data, computer code, and protocols associated with the publication available to readers. Please disclose at the submission stage any restrictions on the availability of materials or information. New methods and protocols should be described in detail while well-established methods can be briefly described and appropriately cited.
+
+%Research manuscripts reporting large datasets that are deposited in a publicly avail-able database should specify where the data have been deposited and provide the relevant accession numbers. If the accession numbers have not yet been obtained at the time of submission, please state that they will be provided during review. They must be provided prior to publication.
+
+%Interventionary studies involving animals or humans, and other studies require ethical approval must list the authority that provided approval and the corresponding ethical approval code.
+
+%In this section, where applicable, authors are required to disclose details of how gen-erative artificial intelligence (GenAI) has been used in this paper (e.g., to generate text, data, or graphics, or to assist in study design, data collection, analysis, or interpretation). The use of GenAI for superficial text editing (e.g., grammar, spelling, punctuation, and formatting) does not need to be declared.
+
+%\begin{quote}
+%This is an example of a quote.
+%\end{quote}
+
+\subsection{Data Acquisition and Feature Engineering}
+
+This study leverages the \texttt{qphen} dataset, a unique resource for applying quantum inspired algorithms to clinical data related to HIV. The dataset is publicly available through the \texttt{qvirus} package \citep{ref-qvirus} on the Comprehensive R Archive Network (CRAN) \citep{ref-cran}. Data were collected from a longitudinal cohort of 213 individuals with HIV and TB co-infection at a clinic in Guerrero, Mexico, from 2018 to 2024, in accordance with institutional and national research ethics guidelines. The protocol was approved by the Local Health Research Committee 1102 of General Regional Hospital No. 1.
+
+The dataset integrates classical clinical measurements with engineered features derived from a quantum game theoretic model of HIV phenotypes \citep{ref-qgame}. Key variables include differences in viral load ($\texttt{vl\_diff}$) and CD4 T lymphocyte counts ($\texttt{cd\_diff}$), along with binary indicators for TB co-infection ($\texttt{TB\_1}$) and genotypic drug resistance ($\texttt{GR\_1}$).
+
+A central component of the feature engineering process is the \textit{Nearest Payoff Algorithm}, which bridges the observed viral dynamics in a study cohort with the vast state space of quantum game simulations. The quantum game is defined by a Hilbert space $\mathscr{H}$, an initial state $\Lambda$, a set of strategies $\{s_j\}$ and corresponding payoffs $\{\pi_j\}$. Two infectious phenotypes are considered: a low-replication phenotype $v$ and a high-replication phenotype $V$, encoded as qubits $|0\rangle$ and $|1\rangle$, respectively. 
+
+The game's dynamics are governed by unitary operators. For a two-phenotype system, the initial state is prepared as:
+
+\begin{equation}\label{eq:1}
+U = \frac{1}{\sqrt{2}}\left(I^{\otimes 2} + i \sigma_x^{\otimes 2}\right),
+\end{equation}
+
+where $I$ is the Identity and $\sigma_x$ is the Pauli$-X$ gate. Subsequent quantum moves, including Pauli gates and the Hadamard gate $H$, are applied to generate superposition states that reflect different phenotype interactions. After applying the appropriate combination of quantum gates to evolve the initial state $U$ to the final state $|\psi_f\rangle$, the expected payoffs $\pi_v$ and $\pi_V$ are computed as a weighted sum of the probability amplitudes of the final state (the quantum outcomes) and the classical payoff parameters:%, the expected payoffs $\pi_v$ and $\pi_V$ are computed. 
+
+\begin{equation}\label{eq:2}
+\pi_v=\alpha|\langle\psi_f|00\rangle|^2+\beta|\langle\psi_f|01\rangle|^2+\gamma|\langle\psi_f|10\rangle|^2+\theta|\langle\psi_f|11\rangle|^2,
+\end{equation}
+
+and
+
+\begin{equation}\label{eq:3}
+\pi_V=\alpha|\langle\psi_f|00\rangle|^2+\gamma|\langle\psi_f|01\rangle|^2+\beta|\langle\psi_f|10\rangle|^2+\theta|\langle\psi_f|11\rangle|^2,
+\end{equation}
+
+Classical payoff parameters $\alpha, \beta, \gamma, \theta$ correspond to the outcomes of the four possible interactions $(v\times v,v\times V,V\times v,V\times V)$, capturing biologically relevant properties such as resource consumption, replication rate, and survival.
+
+The nearest payoff algorithm maps an observed patient viral load difference, $L_{obs}$, to the closest previously simulated quantum expected payoff, $p_j^*$ from a set $\Pi$ of all possible payoffs. This process yields both a numeric prediction, $p_j^*$ and a phenotypic characterization, $N_j^*$ for each patient, based on the quantum strategy combination that generated the closest payoff. By embedding these quantum game theoretic outcomes into clinically interpretable features, the approach enhances the dataset with descriptors that capture nontrivial interactions between viral phenotypes, providing a richer basis for downstream analyses such as multi-qubit Hamiltonian modeling.
+
+The key engineered features in the $\texttt{qphen}$ dataset include:
+
+\begin{itemize}
+    \item \textbf{Quantum Payoffs}: The variable \texttt{nearest\_payoff} provides the numerical prediction for a patient's phenotype. It's the value of the closest simulated quantum payoff, or expected outcome, that best fits the patient's viral load difference.
+    \item \textbf{Quantum Strategy Encoding}: This category is crucial for understanding the quantum model's interpretation of a patient's viral dynamics. The variables here encode the specific quantum gates used as strategies by two distinct HIV phenotypes, a low-replication phenotype ($v$) and a high-replication phenotype ($V$).
+    \begin{itemize}
+        \item \texttt{phen\_1} indicates whether the phenotype associated with the nearest payoff is $v$ or $V$.
+        \item \texttt{str1\_2}: represents the primary strategy of the first phenotype, with a binary encoding that corresponds to the Pauli$-X$ gate ($X$), the $T-$gate ($T$), or the $H$ gate.
+        \item \texttt{str1\_3}: is the alternative strategy for the first phenotype, also using binary encoding.
+        \item \texttt{str2\_2}: is the primary strategy of the second phenotype. Its binary encoding corresponds to one of several quantum gates: $H$, $I$, Phase gate ($S$), $T$, $X$, Pauli$-Y$ gate ($Y$), or Pauli$-Z$ gate ($Z$).
+        \item \texttt{str2\_3} to \texttt{str2\_7}: are alternative strategies for the second phenotype. Each variable is a binary indicator ($0$ or $1$) for the presence or absence of a specific quantum gate from the set $\{H, I, S, T, X, Y, Z\}$.
+      \end{itemize}
+      \item \textbf{Batch Indicator:} The $\texttt{batch\_1}$ distinguishes predictions performed on the full dataset (0) versus batch-processed subsets (1).
+\end{itemize}
+
+Other features in the dataset are:
+
+\begin{itemize}
+  \item \textbf{Phenotypic Clustering}: Variables $\texttt{classification\_2}$ through $\texttt{classification\_4}$ are derived from a k-means clustering of standardized viral load and CD4 differences, which groups patients by their phenotypic behavior.
+  \item \textbf{Clinical Differences}: Variables such as $\texttt{vl\_diff}$ and $\texttt{cd\_diff}$ are the raw differences in viral load and CD4 T lymphocyte counts. Standardized versions ($\texttt{vlogs\_diff\_mean}$ and $\texttt{cds\_diff\_mean}$) are also included.
+  \item \textbf{Binary Clinical Indicators}: $\texttt{TB\_1}$ and $\texttt{GR\_1}$ are binary variables that indicate the presence of TB co-infection and genotypic drug resistance, respectively.
+\end{itemize}
+
+For example, the payoff label $\texttt{V\_X\_H\_b}$ translates to: $\texttt{phen\_1} = V$ (high-replication phenotype), $\texttt{str1\_2} = X$ (first strategy is the Pauli$-X$ gate), $\texttt{str2\_2} = H$ (second strategy is the Hadamard gate), and $\texttt{batch\_1} = 1$ (indicating a batch-processed subset).
+
+This synthesis of classical clinical data with features derived with quantum games of phenotypes provides a robust foundation for biomarker discovery and patient stratification using the multi-qubit variational approach.
+
+\subsection{Multi-Qubit VQE Algorithmic Methods}
+
+This section presents the theoretical and algorithmic principles underlying the extension of the VQE to multi-qubit systems. As a hybrid quantum-classical algorithm, VQE enables practical simulations on near-term quantum hardware by preparing shallow quantum circuits while delegating computationally intensive optimization tasks to a classical processor. At its core, VQE leverages quantum simulation and the Schrödinger equation to define a Hamiltonian operator $\hat{\mathcal{H}}$, whose eigenvalues correspond to the system's energy levels. The variational principle ensures that the expectation value of any trial state provides an upper bound to the ground state energy.
+
+VQE iteratively minimizes the expectation value of a parameterized Hamiltonian using a quantum trial state, or ansatz, $U(\vec{\theta})$, for an $n$-qubit system:
+
+\begin{equation}\label{eq:4}
+|\psi(\vec{\theta})\rangle=U(\vec{\theta})|0\rangle^{\otimes n}.
+\end{equation}
+
+VQE iteratively minimizes the expectation value of a parameterized Hamiltonian using a quantum trial state, or ansatz, $U(\vec{\theta})$, for an $n$-qubit system:
+
+\begin{equation}\label{eq:5}
+\hat{\mathcal{H}}=\sum_i c_i P_i,
+\end{equation}
+
+where each $P_i$ is a tensor product of Pauli matrices ($I,X,Y,Z$), and $c_i$ are real coefficients. The expectation value of the Hamiltonian is
+
+\begin{equation}\label{eq:6}
+\langle\hat{\mathcal{H}}\rangle=\langle \psi(\vec{\theta})|\hat{\mathcal{H}}|\psi(\vec{\theta})\rangle=\sum_i c_i \langle \psi(\vec{\theta})|P_i|\psi(\vec{\theta})\rangle = E(\vec{\theta}),
+\end{equation}
+
+with $\langle P_i\rangle$ obtained from projective measurements on the quantum device. By the variational principle, for any normalized trial state $\langle\psi|\psi\rangle = 1$, 
+
+%The variational principle guarantees that for any normalized trial state, the Hamiltonian expectation value is always greater than or equal to the true ground state energy $E_0$:
+
+\begin{equation}\label{eq:7}
+\langle \hat{\mathcal{H}} \rangle %= \frac{\langle \psi | \hat{\mathcal{H}}|\psi \rangle}{\langle \psi | \psi \rangle} 
+\geq E_0,
+\end{equation}
+
+where $E_0$ is the true ground state energy. Minimizing $E(\vec{\theta})$ over trial states provides the best approximation of $E_0$.
+
+In multi-qubit systems, Hamiltonians are decomposed into single-qubit operators (acting on one qubit) and interaction terms (acting on multiple qubits). For a two-qubit system, single-qubit terms include $Z\otimes I$ or $X\otimes I$, whereas interaction terms include $Z\otimes Z$ or $X\otimes X$, which induce correlations between qubits. The identity operator $I$ acts as a placeholder for qubits not directly involved in a term.
+
+%For a normalized state where $\langle\psi|\psi\rangle=1$, this simplifies to $\langle\hat{\mathcal{H}}\rangle\geq E_0$, and the lowest expectation value across trial states provides the best approximation of the ground state energy.
+
+%This hybrid approach avoids the need for fully fault-tolerant quantum hardware, though it faces challenges such as barren plateaus, where gradients vanish exponentially, complicating optimization. Practical VQE implementations require the Hamiltonian to be expressible as a sum of a polynomial number of Pauli operators and their tensor products, allowing independent measurement of each term and classical aggregation of results.
+
+%\subsubsection{Algorithmic Methods}
+
+Expectation values are measured using either analytical or sampling-based approaches. The analytical method involves simulation where the quantum state $|\psi\rangle$ can be represented as a density matrix $\rho = |\psi\rangle \langle \psi|$, and the exact expectation value of a Pauli operator $P$ is:   
+
+%The foundation for extending VQE to multi-qubit systems lies in representing complex Hamiltonians as a linear combination of tensor products of Pauli operators. For the $n-$qubit system, any Hermitian operator can be decomposed into a weighted sum of tensor products of the Pauli matrices $(I,X,Y,Z)$. For a two-qubit system, these terms include single-qubit operators like $Z\otimes I$ and $X\otimes  I$, as well as two-qubit interaction terms such as $Z\otimes Z$ and $X\otimes X$. The single-qubit terminology refers to operators that affect only a single qubit within a larger multi-qubit system. The identity operator $I$ acts as a placeholder, indicating that the qubit it's tensored with is not being operated on. For the $Z \otimes I$ example, the operator applies the Pauli$-Z$ gate to the first qubit and leaves the second qubit unchanged. The operation is local to the first qubit, even though the operator itself acts on a two-qubit space. For the two-qubit terminology, these operators are called "interaction terms" because they apply a non-identity Pauli gate to both qubits simultaneously. This creates a correlation or interaction between the two qubits, which is essential for capturing complex relationships between features in a system. The effect on one qubit is dependent on the state of the other. In the $Z\otimes Z$ example, this operator applies a Pauli$-Z$ gate to both qubits. The effect is not simply the sum of two independent operations; it is a joint operation that creates a distinct two-qubit state. Thus, the terminology is a way to distinguish between operations that affect only one of the qubits in the register (single-qubit operators) versus those that affect multiple qubits in a coupled, interacting way (multi-qubit interaction terms), even though the overall matrix size for the system remains the same.
+
+%Measuring these multi-qubit Hamiltonians requires a transformation of the quantum state's basis to align with a measurement basis (typically the Pauli$-Z$ basis). For single-qubit terms like $X\otimes I$, a Hadamard gate applied to the corresponding qubit is sufficient to transform the measurement basis from $X$ to $Z$. For interaction terms, a sequence of cascading controlled-Not (CNOT) gates is employed. For example, to measure an operator in the $Z\otimes Z$ basis, a CNOT gate is applied to the two qubits, effectively permuting the basis to a form that can be measured in the standard $Z-$basis. This method can be generalized to more than two qubits, where a chain of CNOT gates transforms a measurement of an arbitrary multi-Pauli term (e.g., $Z\otimes Z\otimes Z$) into a form that can be measured term-by-term.
+
+%When measuring Pauli expectation values, two approaches reflecting both the ideal, analytical behavior of a quantum computer simulator and the practical, probabilistic nature of a real physical device are employed.
+
+%The analytical approach leverages the state vector representation of the quantum state, providing an exact calculation of expectation values from the state amplitudes. This is computationally efficient for a small number of qubits and serves as a powerful tool for validation and hyperparameter tuning in a simulated environment. The expectation value for a Pauli operator $P$ is calculated by a trace operation, $\langle P\rangle=\text{Tr}(\rho P)$, where $\rho=|\psi\rangle\langle\psi|$ is the density matrix of the quantum state.
+
+%In contrast, the approach based on samples simulates the behavior of a real quantum computer. It approximates expectation values by performing a finite number of measurements (shots) on the quantum state, after applying rotations. The outcome of these measurements is probabilistic, and the expectation value is estimated from the measured frequencies of each basis state. This approach is essential for demonstrating the feasibility of the algorithm on current and near-term hardware, as it accounts for the inherent noise and statistical limitations of quantum devices.
+
+%These two approaches are bridged in our methodology. The analytical method provides an exact benchmark for evaluating the performance of the algorithm, while the sampling-based method provides a realistic simulation of a hardware run.
+
+%\textbf{Analytical method:} In simulation, the quantum state $|\psi\rangle$ can be represented as a density matrix $\rho = |\psi\rangle \langle \psi|$, and the exact expectation value of a Pauli operator $P$ is
+
+\begin{equation}\label{eq:8}
+\langle P \rangle = \text{Tr}(\rho P).
+\end{equation}
+
+\begin{algorithm}[H]
+\caption{Analytical Pauli Expectation Value Estimation}
+\label{alg:analytical}
+\begin{algorithmic}[1]
+\REQUIRE Quantum state $|\psi\rangle$, Pauli operator $P$
+\STATE Compute $\rho = |\psi\rangle\langle\psi|$
+\STATE Represent $P$ as a matrix
+\STATE Calculate $E = \text{Tr}(\rho P)$
+\RETURN $E$
+\end{algorithmic}
+\end{algorithm}
+
+%\textbf{Sampling-based method:} 
+Alternatively, the sampling-based method is used on real quantum hardware,  where expectation values are estimated probabilistically from $N_\text{shots}$ repeated measurements:
+
+\begin{equation}\label{eq:9}
+\hat{E}_i = \frac{1}{N_{shots}} \sum_{k=1}^{N_{shots}} e_k, \quad e_k \in \{\pm 1\},
+\end{equation}
+
+where $e_k$ is the eigenvalue of $P_i$ for the $k$-th shot after appropriate basis rotations. Specifically, to measure multi-qubit Pauli terms, the state must first be transforming the state with a basis change unitary operator $U_\text{basis}$ to map the observable to the standard computational ($Z$) basis:
+
+\begin{equation}\label{eq:10}
+\langle P_i \rangle = \langle \psi | U_{basis}^\dagger P_i U_{basis} | \psi \rangle_{Z-measurement}.
+\end{equation}
+
+\begin{algorithm}[H]
+\caption{Sampling-Based Pauli Expectation Value Estimation}
+\label{alg:sampling}
+\begin{algorithmic}[1]
+\REQUIRE Quantum state $|\psi\rangle$, Pauli operator $P$, shots $N$
+\STATE Apply basis rotations for measurement in the $Z-$basis
+\STATE Compute probability distribution from state vector
+\STATE Draw $N$ samples to simulate measurement outcomes
+\STATE Map samples to eigenvalues $\pm 1$
+\STATE Average eigenvalues to estimate $\langle P \rangle$
+\RETURN Estimated expectation value
+\end{algorithmic}
+\end{algorithm}
+
+The analytical method provides exact benchmarks for algorithm validation, whereas the sampling-based method simulates realistic hardware execution, accounting for statistical fluctuations.
+
+%The choice between these methods depends on the specific context: analytical methods for precise validation in a simulated environment, and methods based on samples for simulating performance on real hardware. This set up for measuring expectation values ensures a comprehensive evaluation of the proposed multi-qubit VQE model and the construction and optimization of clinical Hamiltonians.
+
+%Here, we introduce a novel technique in which a clinical Hamiltonian is optimized for a fixed, patient specific quantum state. This inverts the traditional VQE paradigm, where the ansatz state is optimized for a fixed Hamiltonian. By encoding patient data as the ansatz parameters, a search for a Hamiltonian that minimizes the discrepancy between its ground state and the patient’s quantum state is performed. The objective function, defined as a delta metric, quantifies this discrepancy as the absolute difference between the estimated expectation value and the true minimum eigenvalue of the Hamiltonian.
+
+%The patient's clinical data are encoded into the angles of a parameterized quantum circuit, or ansatz. For a two-qubit system, this is represented by a qunatum circuit where four clinical features are mapped to the rotation angles $(\theta_1,\phi_1,\theta_2,\phi_2)$.
+The patient’s clinical data are encoded into the parameters of a two-qubit ansatz circuit, mapping four features—viral load mean difference ($\texttt{vl\_diff}$), CD4 mean difference ($\texttt{cd\_diff}$), TB co-infection ($\texttt{TB\_1}$), and genotypic drug resistance ($\texttt{GR\_1}$)—to rotation angles $(\theta_1, \phi_1, \theta_2, \phi_2)$ via min-max normalization:
+%. Four features, viral load mean differences ($vl\_diff$), CD4 counts mean differences ($cd\_diff$), TB co-infection ($TB\_1$), and genotypic drug resistance ($GR\_1$), are encoded into the rotation angles $(\theta_{1}, \phi_{1}, \theta_{2}, \phi_{2})$.
+
+%Each clinical feature $x \in \{vl\_diff, cd\_diff, TB\_1, GR\_1\}$ is normalized to the interval $[0,2\pi]$ using min-max scaling:
+
+\begin{equation}\label{eq:11}
+x^{\ast} = \frac{x - \min(x)}{\max(x) - \min(x)} \cdot 2\pi, \quad x \in \{\texttt{vl\_diff}, \texttt{cd\_diff}, \texttt{TB\_1}, \texttt{GR\_1}\}.
+\end{equation}
+
+Each single-qubit rotation produces amplitudes:
+
+\begin{equation}\label{eq:12}
+R_x(\theta) R_y(\phi) \ket{0} = \alpha(\theta, \phi)\ket{0} + \beta(\theta, \phi)\ket{1}.
+\end{equation}
+
+%where $\min(x)$ and $\max(x)$ denote the minimum and maximum observed values of the feature across the dataset. The resulting normalized features define the rotation parameters of the ansatz:
+%The ansatz applies single-qubit rotations followed by a CNOT to capture correlations:
+The two-qubit ansatz applies these rotations followed by a $CNOT$ to capture correlations:
+
+%\begin{equation}\label{eq:10}
+%\begin{aligned}
+%\theta_{1} &= \frac{vl\_diff - vl\_diff_{\min}}{vl\_diff_{\max} - vl\_diff_{\min}} \cdot 2\pi , \\
+%\phi_{1}   &= \frac{cd\_diff - cd\_diff_{\min}}{cd\_diff_{\max} - cd\_diff_{\min}} \cdot 2\pi , \\
+%\theta_{2} &= \frac{TB\_1 - TB\_1_{\min}}{TB\_1_{\max} - TB\_1_{\min}} \cdot 2\pi , \\
+%\phi_{2}   &= \frac{GR\_1 - GR\_1_{\min}}{GR\_1_{\max} - GR\_1_{\min}} \cdot 2\pi .
+%\end{aligned}
+%\end{equation}
+
+%These parameters are then used to construct the ansatz state as:
+%The two-qubit ansatz initializes both qubits in $\ket{0}$ and applies single-qubit rotations followed by an entangling CNOT to capture feature correlations. The resulting state is:
+
+%This construction produces a superposition across $\{\ket{00},\ket{01},\ket{10},\ket{11}\}$ whose amplitudes are determined by the encoded clinical features. Explicitly, denoting:
+
+%\begin{equation}\label{eq:11}
+%R_{x}(\theta)R_{y}(\phi)\ket{0} = 
+%\alpha(\theta,\phi)\ket{0} + \beta(\theta,\phi)\ket{1},
+%\end{equation}
+
+%then before entanglement the state is:
+
+\begin{equation}\label{eq:13}
+|\psi\rangle =
+\alpha_1 \alpha_2 \ket{00} + \alpha_1 \beta_2 \ket{01} + \beta_1 \alpha_2 \ket{11} + \beta_1 \beta_2 \ket{10},
+\end{equation}
+
+%with $\alpha_j = \alpha(\theta_j,\phi_j)$ and $\beta_j = \beta(\theta_j,\phi_j)$.  
+where $\alpha_j, \beta_j$ are amplitudes from Eq.~\ref{eq:10}, and the $CNOT$ maps $\ket{10}\mapsto \ket{11}$.
+
+%After applying $\mathrm{CX}_{0,1}$, amplitudes of $\ket{10}$ are mapped into $\ket{11}$, yielding entanglement:
+
+%\begin{equation}\label{eq:11}
+%|\psi\rangle =
+%\alpha_1 \alpha_2 \ket{00}
+%+ \alpha_1 \beta_2 \ket{01}
+%+ \beta_1 \alpha_2 \ket{11}
+%+ \beta_1 \beta_2 \ket{10}.
+%\end{equation}
+
+%Thus the $\ket{11}$ component arises only through the interplay of qubit~0 being rotated into $\ket{1}$ and subsequently flipping qubit~1 under the CNOT. This ensures the ansatz reflects both independent patient features and their latent correlations.
+
+%The optimization process is a stochastic search over the space of possible Hamiltonians. A trial Hamiltonian is constructed by randomly selecting a subset of multi-qubit Pauli terms, and their coefficients are determined by the statistical correlations between pairs of clinical features. This approach not only provides a method for clinical classification but also serves as an advanced feature selection technique by identifying the most significant clinical correlations.
+Rather than the standard VQE, where ansatz parameters are optimized for a fixed Hamiltonian, here the paradigm is inverted: the patient-specific quantum state is fixed, and the algorithm searches for a Hamiltonian whose ground state best matches this state. The objective function is the delta metric:
+
+\begin{equation}\label{eq:14}
+\Delta(\hat{\mathcal{H}}_{trial}, |\psi_{patient}\rangle) = \big|\langle \psi_{patient}|\hat{\mathcal{H}}_{trial}|\psi_{patient}\rangle - E_\text{min}(\hat{\mathcal{H}}_{trial})\big|,
+\end{equation}
+
+with $E_\text{min}$ the minimal eigenvalue of the trial Hamiltonian. The optimization problem is
+
+\begin{equation}\label{eq:15}
+\hat{\mathcal{H}}_{best} = \arg\min_{\hat{\mathcal{H}}_\text{trial}} \Delta(\hat{\mathcal{H}}_\text{trial}, |\psi_\text{patient}\rangle),
+\end{equation}
+
+which identifies the Hamiltonian that most accurately represents the patient's encoded state and highlights the most informative features.
+
+\begin{algorithm}%[H]
+\caption{Optimal Clinical Hamiltonian Search for Multi-Qubit Systems}
+\label{alg:clinical_search}
+\begin{algorithmic}[1]
+\REQUIRE Patient record, clinical dataset, threshold $\varepsilon$, max iterations $N_{\max}$
+\STATE Initialize $\Delta_{\min} \leftarrow \infty$, best Hamiltonian $\hat{\mathcal{H}}_{best}$, feature set $F_{best}$, $i \leftarrow 0$
+\STATE Encode patient features into $(\theta_1,\phi_1,\theta_2,\phi_2)$ (Eq.~\ref{eq:11})
+\STATE Prepare ansatz $|\psi(\theta_1,\phi_1,\theta_2,\phi_2)\rangle$
+$$\Qcircuit @C=1em @R=1.5em {   \lstick{\ket{0}} & \gate{R_x(\theta_1)} & \gate{R_y(\phi_1)} & \ctrl{1} & \qw & \rstick{\ket{\psi_0}} \\   \lstick{\ket{0}} & \gate{R_x(\theta_2)} & \gate{R_y(\phi_2)} & \targ & \qw & \rstick{\ket{\psi_1}} }$$
+\WHILE{$\Delta_{\min} > \varepsilon$ and $i < N_{\max}$}
+    \STATE $i \leftarrow i+1$
+    \STATE Generate trial Hamiltonian $\hat{\mathcal{H}}_{trial} = \sum_j c_j P_j$ using feature correlations $c_j = \text{cor}(f_j,f'_j)$
+    \STATE Evaluate $E_{est} = \sum_j c_j \langle P_j \rangle$ via measurement
+    \STATE Compute $E_{\min}(\hat{\mathcal{H}}_{trial})$ classically
+    \STATE $\Delta = |E_{est} - E_{\min}|$
+    \IF{$\Delta < \Delta_{\min}$}
+        \STATE $\Delta_{\min} \leftarrow \Delta$
+        \STATE $\hat{\mathcal{H}}_{best} \leftarrow \hat{\mathcal{H}}_{trial}$
+        \STATE $F_{best} \leftarrow \{f_j, f'_j\}$
+    \ENDIF
+\ENDWHILE
+\RETURN $\hat{\mathcal{H}}_{best}, F_{best}, \Delta_{\min}, i$
+\end{algorithmic}
+\end{algorithm}
+
+This framework integrates the measurement of multi-qubit Pauli terms with a stochastic Hamiltonian optimization that highlights patient-specific feature correlations. The minimum delta is analogous to the ground state energy in conventional VQE, while the selected coefficients indicate the most informative clinical features.
+
+%The VQE can be adapted to model clinical data by defining a clinical Hamiltonian that encodes patient features into a parameterized quantum state. The goal is to identify parameters that minimize the discrepancy, or \textit{delta}, between the expectation value of the Hamiltonian and a target clinical outcome. The optimization process proceeds as follows.
+
+%\medskip
+
+%\textit{Optimal Clinical Hamiltonian Search Algorithm for Multi-Qubit Systems}
+
+%\smallskip
+
+%\begin{enumerate}
+%  \item \textbf{Input}: A new patient record, a clinical dataset, a convergence threshold ($\varepsilon$), and a maximum number of iterations ($N_{\max}$).
+%  \item \textbf{Initialize}: Set the minimum delta $\Delta_{\min}=\infty$, and initialize variables for the best Hamiltonian $\hat{\mathcal{H}}_{best}$ , best feature set $F_{best}$, and iteration counter $i=0$.
+%  \item \textbf{Iterative Search}: While $\Delta_{\min} > \varepsilon$ and $i < N_{\max}$:
+%  \begin{itemize}
+%    \item Increment the iteration counter: $i\leftarrow i+1$.
+%    \item \textbf{Ansatz Preparation}: Construct a parameterized quantum state $|\psi(\vec{\theta})\rangle$ that represents the patient's clinical record. For a two-qubit system, this involves successive rotations on each qubit, followed by an entangling gate. 
+%    \item \textbf{Hamiltonian Generation}: Randomly select a subset of Pauli terms from the set of all possible multi-qubit terms. Select pairs of patient features from the clinical dataset and calculate their correlation to determine the coefficient $c_j$ for each selected Pauli term $P_j$. Construct the trial Hamiltonian:
+%      \begin{equation}\label{eq:6}
+%        \hat{\mathcal{H}}_{clinical} = \sum_j c_j P_j
+%      \end{equation}
+%    \item \textbf{Expectation Evaluation}: Compute the expectation value of the clinical Hamiltonian with respect to the trial state:
+%      \begin{equation}\label{eq:7}
+%        E(\vec{\theta}) = \langle \psi|\hat{\mathcal{H}}_{clinical}|\psi\rangle = \sum_j c_j \langle\psi|P_j|\psi\rangle.
+%      \end{equation}
+%    This is done by measuring each Pauli term $P_j$ individually after applying the necessary basis rotations and then summing their weighted contributions.  
+%    \item \textbf{Delta Computation}: Determine the delta as the absolute difference between the current expectation value and the minimum possible eigenvalue of the clinical Hamiltonian, which is calculated classically.
+%      \begin{equation}\label{eq:8}
+%        \Delta = |E(\vec{\theta}) - E_{\min}(\hat{\mathcal{H}}_{clinical})|
+%      \end{equation}  
+%    \item \textbf{Update}: If the new $\Delta$ is a minimum, store it along with the current Hamiltonian and its corresponding features:
+%    \begin{itemize}
+%      \item $\Delta_{\min}\leftarrow \Delta$
+%      \item $\hat{\mathcal{H}}_{best}\leftarrow \hat{\mathcal{H}}_{clinical}$
+%      \item $F_{best}\leftarrow$ selected features  
+%    \end{itemize}
+%  \end{itemize}
+%  \item \textbf{Output}: Return the optimal Hamiltonian $\hat{\mathcal{H}}_{best}$, the feature set $F_{best}$, the minimum delta $\Delta_{\min}$, and the total iterations $i$.  
+%\end{enumerate}
+
+%\begin{algorithm}[H]
+%\caption{Optimal Clinical Hamiltonian Search Algorithm for Multi-Qubit Systems}
+%\begin{algorithmic}[1]
+%\REQUIRE Patient record, clinical dataset, convergence threshold $\varepsilon$, maximum iterations $N_{\max}$
+%\STATE Initialize $\Delta_{\min} \gets \infty$, $\hat{\mathcal{H}}_{best} \gets$ None, $F_{best} \gets$ None, $i \gets 0$
+%\WHILE{$\Delta_{\min} > \varepsilon$ \textbf{and} $i < N_{\max}$}
+%    \STATE $i \gets i+1$
+%    \STATE \textbf{Ansatz Preparation:} Construct parameterized quantum state $|\psi(\vec{\theta})\rangle$ representing the patient's clinical record
+%    \STATE \textbf{Hamiltonian Generation:}
+%        \STATE Randomly select a subset of Pauli terms $P_j$ from all possible multi-qubit terms
+%        \STATE Select pairs of patient features and compute correlation to determine coefficients $c_j$
+%        \STATE Construct trial Hamiltonian:
+%        \[
+%            \hat{\mathcal{H}}_{clinical} = \sum_j c_j P_j
+%        \]
+%    \STATE \textbf{Expectation Evaluation:}
+%        \STATE Compute expectation value:
+%        \[
+%            E(\vec{\theta}) = \langle \psi|\hat{\mathcal{H}}_{clinical}|\psi\rangle = \sum_j c_j \langle \psi|P_j|\psi\rangle
+%        \]
+%    \STATE \textbf{Delta Computation:}
+%        \STATE $\Delta \gets |E(\vec{\theta}) - E_{\min}(\hat{\mathcal{H}}_{clinical})|$
+%    \STATE \textbf{Update:} If $\Delta < \Delta_{\min}$:
+%        \STATE $\Delta_{\min} \gets \Delta$
+%        \STATE $\hat{\mathcal{H}}_{best} \gets \hat{\mathcal{H}}_{clinical}$
+%       \STATE $F_{best} \gets$ selected features
+%\ENDWHILE
+%\RETURN $\hat{\mathcal{H}}_{best}$, $F_{best}$, $\Delta_{\min}$, $i$
+%\end{algorithmic}
+%\end{algorithm}
+
+%This iterative approach searches the Hamiltonian landscape stochastically, allowing for the efficient identification of the clinical Hamiltonian that best represents the patient's data. The minimum delta is analogous to the ground state energy in traditional VQE, and the corresponding coefficients indicate the most informative patient features for prediction or classification.
+
+The optimal Hamiltonian search described in Algorithm \ref{alg:clinical_search} is extended into a global binary classification routine for predicting a clinical status (e.g., TB co-infection or drug resistance) across an entire patient cohort. In this classification context, the Hamiltonian expectation value for a patient $x$ serves as the direct classification score $E_{score}(x)$ of Equation~\ref{eq:16}.
+
+\begin{equation}\label{eq:16}
+E_{score}(x) = \langle\psi(\phi(x))|\hat{\mathcal{H}}|\psi(\phi(x))\rangle = \sum_{k=1}^N C_k \langle\psi|\hat{P}_k|\psi\rangle.
+\end{equation}
+
+The prediction $\hat{y}$ is then a binary decision derived from this quantum score by applying a classically optimized threshold $\tau$:
+
+\begin{equation}\label{eq:17}
+\hat{y} = 
+\begin{cases}
+1, & \text{if} \,\ E_{score}(x)\geq\tau,\\%\Delta(x)<\varepsilon_{\hat{H}}, \\
+0, & \text{if} \,\ E_{score}(x)<\tau.
+\end{cases}
+\end{equation}
+
+The goal shifts from finding a Hamiltonian that minimizes the $\Delta$ metric (Equation \ref{eq:12}) for feature selection, to finding the optimal ($\hat{\mathcal{H}}^* , \tau^*$) pair that minimizes a selected classification loss function, $\mathcal{L}(\hat{y},y)$, across the entire dataset.
+
+The global optimization of $\hat{\mathcal{H}}$ and $\tau$ is driven by minimizing one of three standard loss metrics over the iteration space:
+
+  1. Simple Error ($\mathcal{L}_{Simple}$): Minimizes the total number of misclassified instances, equivalent to $1-Accuracy$, where the accuracy is the correct classification rate.
+  
+  $$\mathcal{L}_{Simple} = \frac{1}{N_{total}} \sum_j \mathbb{I}(\hat{y}_j\neq y_j).$$
+  
+  \begin{itemize}
+    \item $\hat{y}_j$: The predicted class (0 or 1) for the $j$-th instance
+    \item $y_j$: The true class (0 or 1) for the $j$-th instance
+    \item $N_{Total}$: The total number of instances (patients) in the dataset
+    \item $\mathbb{I}$: The indicator function, which equals 1 if the condition inside is true ($\hat{y}_j\neq y_j$, i.e., misclassification) and 0 otherwise
+  \end{itemize}
+  
+  2. Balanced Error ($\mathcal{L}_{Balanced}$): Minimizes the error based on the average of sensitivity (true positive, TP, rate) and specificity (true negative, TN,  rate), making it robust against class imbalance.
+  
+  $$\mathcal{L}_{Balanced} = 1 - \frac{1}{2} (\text{Sensitivity}+\text{Specificity}).$$
+
+  \begin{itemize}
+    \item $\mathbf{Sensitivity}: \frac{TP}{TP+FN}$
+    \item $\mathbf{Specificity}: \frac{TN}{TN+FP}$
+  \end{itemize}
+  
+  3. Penalized Error ($\mathcal{L}_{Penalized}$): Imposes a higher cost on false negatives (FN) compared to false positives (FP), often critical in medical diagnostics to avoid missing a condition.
+
+  $$\mathcal{L}_{Penalized} = \frac{2\cdot FN + FP}{N_{total}}.$$
+  
+  \begin{itemize}
+    \item $\mathbf{FN}$: The total count of FN (instances that are actually positive, $y=1$, but were predicted negative, $\hat{y}=0$)
+    \item $\mathbf{FP}$: The total count of FP (instances that are actually negative, $y=0$, but were predicted positive, $\hat{y}=1$)
+  \end{itemize}
+  
+The core routine involves a stochastic global search where, at each iteration, a random Hamiltonian is generated, all patient scores are computed, and a classical grid search is performed over the expanded range of possible scores (from $-N$ to $+N$, where $N$ is the number of Pauli terms) to find the threshold $\tau$ that minimizes the chosen loss function.  
+
+\begin{algorithm}[H]
+\caption{Global Multi-Qubit Classifier Search}
+\label{alg:global_classifier}
+\begin{algorithmic}[1]
+\REQUIRE Clinical Dataset $D$, Target Status $y$, Loss Function $L$, Max Iterations $M$, Number of Pauli Terms $N$
+\STATE Initialize $L^*_{\min}\leftarrow\infty, \hat{\mathcal{H}}^*\leftarrow Null, \tau^*\leftarrow Null$
+\STATE Pre-calculate normalization bounds for feature encoding
+\STATE Define threshold grid $T \in \{-N,N\}$
+\FOR{i=1 to M}
+    \STATE Generate Trial Hamiltonian $\hat{\mathcal{H}}^{(i)}$:
+    \STATE  i. Randomly select $N$ Pauli operators $\{P^k\}_{k=1}^N$
+    \STATE  ii. Assign coefficients $C_k$ from random clinical feature correlations
+    \STATE Compute Scores $E^{(i)}$:
+    \STATE  For all patients $x_j\in D$:
+    \STATE  Compute $E_{score}(x_j)$ via the quantum ansatz and measurement routine (Eq. \ref{eq:4})
+    \STATE Optimize Threshold $\tau$ (Grid Search):
+    \STATE  Find $\tau^{(i)}=\text{argmin}_{\tau_r\in T} L(\text{Classification}(E^{(i)},\tau_r),y)$
+    \STATE Compute $L^{(i)}\leftarrow L(\text{Classification}(E^{(i)},\tau^{(i)}),y)$
+    \IF{$L^{(i)}<L_{\min}^*$}
+        \STATE $L_{\min}^*\leftarrow L^{(i)}$
+        \STATE $\hat{\mathcal{H}}^*\leftarrow \hat{\mathcal{H}}^{(i)}$
+        \STATE $\tau^*\leftarrow \tau^{(i)}$
+    \ENDIF
+\ENDFOR
+\RETURN Optimal Classifier $(\hat{\mathcal{H}}^*,\tau^*)$ and $L_{\min}^*$
+\end{algorithmic}
+\end{algorithm}
+
+The output of the routine is the optimal clinical Hamiltonian $\hat{\mathcal{H}}^*$ and the optimal threshold $\tau^*$ that together minimize the predefined classification loss function. This final pair constitutes the predictive quantum classifier for the target clinical status.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Results}
+
+%This section may be divided by subheadings. It should provide a concise and precise description of the experimental results, their interpretation as well as the experimental conclusions that can be drawn.
+%\subsection{Subsection}
+%\subsubsection{Subsubsection}
+
+The search algorithm was applied to three distinct clinical scenarios to identify the optimal, low dimensional clinical Hamiltonian $\hat{\mathcal{H}}_{best}$. This Hamiltonian serves as a personalized quantum biomarker, where its ground state energy $E_{\min}$ provides a measurable risk score, and its Pauli operator structure defines the most critical interaction (entanglement) between clinical features.
+
+\subsection{Stable Patient Scenario}
+  
+%In this scenario, the Hamiltonian search was performed for a clinically stable patient, defined by the absence of TB co-infection (\texttt{TB\_1=0}) and drug resistance (\texttt{GR\_1=0}). The patient exhibits an ideal outcome state ($\theta_2 = 0, \phi_2 = 0$) despite moderate internal viral and immune fluctuations (\texttt{vl\_diff} $\approx 0.81$, \texttt{cd\_diff} $\approx 0.48$). This represents the baseline of maximal clinical stability within the multi-qubit model.
+%  For a first scenario, the Hamiltonian search was performed on a clinically stable patient, defined by the absence of TB co-infection (\texttt{TB\_1==0}) and drug resistance (\texttt{GR\_1==0}). This patient is characterized by an ideal outcome state ($\theta_2=0,\phi_2=0$) despite active internal viral/immune dynamics (\texttt{vl\_diff} $\approx 0.81$ \texttt{cd\_diff} $\approx 0.48$). This represents the baseline for maximal clinical stability within the multi-qubit model.  %low replicating viral phenotype ($v$) playing the Pauli$-X$ gate and a high replication phenotype ($V$) playing the Identity gate (\texttt{payoff\_name==v\_X\_I\_b}), belonging to cluster 2 (\texttt{classification==2}). The patient's record is characterized by non zero viral and immune standardized mean differences , yet their quantum encoding for the outcome qubit is in an ideal state for stabilziation . This scenario represents the baseline for maximal clinical stability within the multi-qubit model. The quantum state $|\psi_{stable}\rangle$ for this patient aligned perfectly with the ground state of the resulting optimal Hamiltonian:
+This scenario establishes the clinical baseline, representing a patient with maximal resilience (no TB: $\texttt{TB\_1=0}$, no drug resistance: $\texttt{GR\_1=0}$). The patient's quantum state $|\psi_{stable}\rangle$ exhibits an ideal outcome state ($\theta_2=0,\phi_2=0$) despite active internal dynamics on qubit 1 ($\theta_1,\phi_1=0$).  
+%  The search algorithm identified the simplest possible Hamiltonian with a single term that perfectly aligns with the patient's state, $|\psi_{stable}\rangle$:
+%The search algorithm identified the simplest Hamiltonian, containing a single term that perfectly aligns with the patient’s state:
+The search algorithm identified the simplest Hamiltonian, certifying the decoupling of the two-qubit system:
+  
+$$\hat{\mathcal{H}}_{best} = 0.2171959\cdot I\otimes I.$$
+  
+%  The $\hat{\mathcal{H}}_{best}$ is a constant energy operator ($E_{\min}=0.2171959$), indicating the patient's state is one of the Hamiltonian's exact eigenstates. This is confirmed by the analytical delta $\Delta=0$ (and the computational $\Delta_{\min}\approx 2.78\times 10^{-17}$), stating the $II$ operator as a quantum stability certificate.  %analytic delta of $\Delta = 0$, further corroborates mathematically that the state $|\psi_{stable}\rangle$ is an exact fit of the eigenstate of $\hat{\mathcal{H}}_{best}$. The clinical interpretation of this result is that of maximal quantum decoupling and intrinsic stability, where the $I\otimes T = II$ operator acts as a quantum stability certificate.
+  
+%Bulleted lists look like this:
+%\begin{itemize}
+%\item	First bullet;
+%\item	Second bullet;
+%\item	Third bullet.
+%\end{itemize}
+
+%Numbered lists can be added as follows:
+%\begin{enumerate}
+%\item	First item; 
+%\item	Second item;
+%\item	Third item.
+%\end{enumerate}
+
+%The text continues here.
+
+%\subsection{Figures, Tables and Schemes}
+
+%All %figures and 
+%tables should be cited in the main text as %Figure~\ref{fig1}, 
+%Table~\ref{tab1}, etc.
+
+%\begin{figure}[H]
+%\isPreprints{\centering}{} % Only used for preprints
+%\includegraphics[width=4.0 cm]{Definitions/logo-mdpi}
+%\caption{This is a figure. Schemes follow the same formatting.\label{fig1}}
+%\end{figure}   
+%\unskip
+
+%The $II$ operator signifies total decoupling between the qubits and their features. The action of $I$ on qubit 1 proves that the active internal dynamics ($\theta_1,\phi_1=0$) are irrelevant to the stable outcome encoded in qubit 2, which is in the ideal state $|0\rangle$. This is the clinical interpretation of maximal resilience.
+
+%The coefficient $C=0.2171959$ provides a crucial insight into the latent structural risk that the system successfully neutralizes. This value originated from the strongest correlation between the patient's phenotypic robustness ($\texttt{n}$) and the most aggressive viral strategy ($\texttt{str2\_7}$), which would form a $ZZ$ interaction term. This risk is neutralized because the patient's actual quantum game strategy classifies the high replication phenotype ($V$) as playing the passive $I$ gate ($\texttt{payoff\_name=v\_X\_I\_b}$), preventing the high-risk $Z$ strategy from being realized.
+
+%This constant energy operator has $E_{\min} = 0.2171959$, and the analytical delta $\Delta = 0$ (with computational $\Delta_{\min} \approx 2.78\times 10^{-17}$), confirming that $|\psi_{stable}\rangle$ is an exact eigenstate. In this context, the $I \otimes I$ operator serves as a **quantum stability certificate**, reflecting the decoupling of qubits and their associated clinical features. Qubit 1 encodes internal dynamics ($\theta_1, \phi_1 \neq 0$), which do not affect the ideal outcome of qubit 2 ($|0\rangle$). Clinically, this represents maximal resilience of the patient system.
+This Identity operator serves as the quantum stability identificator. The analytical delta ($\Delta=0$) confirms that $|\psi_{stable}\rangle$ is an exact eigenstate of $\hat{\mathcal{H}}_{best}$, resulting in a constant, intrinsic energy $E_{\min}=0.2171959$.
+
+%The coefficient $C = 0.2171959$ originates from the correlation between the patient’s phenotypic robustness (\texttt{n}) and the high-risk viral strategy (\texttt{str2\_7}) that would have produced a $ZZ$ interaction term. This structural risk is neutralized because the patient’s quantum strategy maps the high-replication viral phenotype ($V$) to a passive $I$ gate, preventing realization of the high-risk $Z$ strategy.
+
+The $I\otimes I$ result implies that the internal dynamics (qubit 1) do not structurally affect the ideal clinical outcome (qubit 2). The constant coefficient $C$ is the system's baseline energy, derived from the correlation of the highest competing, non-Identity term ($Z_{\texttt{n}}\otimes Z_{\texttt{str2\_7}}$), which is successfully neutralized by the patient's state.
+
+The principal clinical advantage of the $I\otimes I$ Hamiltonian is its zero measurement cost. Following standard VQE shot budgeting, the expected number of measurements $n_{expect}$ is proportional to the variance of the Pauli terms $Var(P_{\gamma})$ \citep{ref-thvqe}. Since $Var(I\otimes I)=0$, the prognostic shot budget is $n_{expect}=0$. This demonstrates the ultimate cost-efficiency achieved when a patient's state certifies maximal clinical resilience (Table~\ref{tab:stable_results}).
+
+\begin{table}%[H]
+\caption{Clinical Hamiltonian Results, Latent Structural Risk and Hardware Analysis for the Stable Patient Scenario.\label{tab:stable_results}}
+\begin{tabularx}{\textwidth}{CCCC}
+\toprule
+\textbf{Metric} & \textbf{Value} & \textbf{Search Parameter} & \textbf{Clinical Implication} \\
+\midrule
+\multicolumn{4}{C}{} \\
+Optimal Hamiltonian & $0.2171959 \cdot I\otimes I$ & 1 term & Defines the Intrinsic Base Energy of Health ($E_{min}$) \\
+Analytic Delta ($\Delta$) & 0 & N/A & Exact Eigenspace Alignment  \\
+Min Delta (Comp.) & $2.78\times 10^{-17}$ & 100{,}000 shots & Minimal computational search error \\
+Qubit 1 Encoding & $\theta_1\approx 3.04,\phi_1\approx 3.64$ & N/A & Active dynamics (non zero VL/CD4 differentials) \\
+Qubit 2 Encoding & $\theta_2=0,\phi_2=0$ & N/A & Ideal outcome state ($|0\rangle$) \\
+\midrule
+\multicolumn{4}{C}{} \\
+Latent Risk Coefficient $C$ & $+0.2171959$ & Cor$(\texttt{n},\texttt{str2\_7})$ & Energy derived from the rejected $Z\otimes Z$ risk term \\
+Feature $Z_1$ & $\texttt{n}$ (Phenotypic Robustness) & $\texttt{n=119}$ & System inertia embedded in the clinical cohort \\
+Feature $Z_2$ & $\texttt{str\_2\_7}$ ($Z$ gate strategy) & N/A & Most aggressive (high-risk) viral strategy \\
+\midrule
+\multicolumn{4}{C}{} \\
+Prognostic Shots $n_{expect}$ & 0 & $Var(I\otimes I)=0$ & Zero Measurement Cost (Eliminates Finite Sampling Error) \\
+Shots for Latent $ZZ$ risk ($\varepsilon=10^{-3}$) & $\approx$ 47{,}710 & $n_{expect}=C^2/\varepsilon^2$ & Budget required to measure the neutralized competing term \\
+\bottomrule
+\end{tabularx}
+\begin{adjustwidth}{+\extralength}{0cm}
+\noindent\footnotesize{}
+\end{adjustwidth}
+\end{table}
+
+%The $II$ operator confirms that the stability is intrinsic and not dependent on the interaction between any pair of features. The patient's satble system tolerates the non zero internal viral/immune dynamics (qubit 1) without compromising the stable outcome (qubit 2).
+
+%The identity operator $II$ signifies total decoupling between the encoded features across the two qubits, leading to the clinical interpretation of maximal resilience. The action of the $I$ operator on qubit 1 indicates that the dynamic fluctuations of the infection are irrelevant to the patient's clinical outcome. Despite the state $\psi_{patient}\rangle$ being a superposition (as the ansatz parameters $\theta_1,\phi_1$ are non zero), these internal dynamics are tolerated by the system without causing instability. The Identity on qubit 2 confirms that the clinical target is the inherent state of the patient's system. No measurement or interaction is required to confirm or stabilize this outcome. The most precise description of the patient's stability necessitates zero correlation rules. The stability is intrinsic, not dependent on the magnitude or interaction of any biomarker pair.
+
+%While the Hamiltonian is $II$, the coefficient $C=0.2171959$ is derived from the correlation of the features in the optimal interaction model that was rejected in favor of $II$. This provides a crucial insight into the structural risk that the stable system successfully neutralizes:
+
+%The text continues here %(Figure~\ref{fig2} 
+%and Table~\ref{tab2}).
+
+% Example of a figure that spans the whole page width and with subfigures. The same concept works for tables, too.
+%\begin{figure}[H]
+%\isPreprints{}{% This command is only used for ``preprints''.
+%\begin{adjustwidth}{-\extralength}{0cm}
+%\centering
+%} % If the paper is ``preprints'', please uncomment this parenthesis.
+%\subfloat[\centering]{\includegraphics[width=7.0cm]{Definitions/logo-mdpi}}
+%\hfill
+%\subfloat[\centering]{\includegraphics[width=7.0cm]{Definitions/logo-mdpi}}\\
+%\subfloat[\centering]{\includegraphics[width=7.0cm]{Definitions/logo-mdpi}}
+%\hfill
+%\subfloat[\centering]{\includegraphics[width=7.0cm]{Definitions/logo-mdpi}}
+%\isPreprints{}{% This command is only used for ``preprints''.
+%\end{adjustwidth}
+%} % If the paper is ``preprints'', please uncomment this parenthesis.
+%\caption{This is a wide figure. Schemes follow the same formatting. If there are multiple panels, they should be listed as: (\textbf{a}) Description of what is contained in the first panel. (\textbf{b}) Description of what is contained in the second panel. (\textbf{c}) Description of what is contained in the third panel. (\textbf{d}) Description of what is contained in the fourth panel. Figures should be placed in the main text near to the first time they are cited. A caption on a single line should be centered.\label{fig2}}
+%\end{figure} 
+
+%\begin{table}[H]
+%\caption{Feature Selection: The Latent Structural Risk.\label{tab2}}
+%\isPreprints{\centering}{% This command is only used for ``preprints''.
+%	\begin{adjustwidth}{-\extralength}{0cm}
+%} % If the paper is ``preprints'', please uncomment this parenthesis.
+%\isPreprints{\begin{tabularx}{\textwidth}{CCCC}}{% This command is only used for ``preprints''.
+%		\begin{tabularx}{\fulllength}{CCCC}
+%} % If the paper is ``preprints'', please uncomment this parenthesis.
+%			\toprule5
+%			\textbf{Correlation Coefficient}	& \textbf{Features}	& \textbf{Definition}     & \textbf{Clinical Interpretation}\\
+%			\midrule
+%\multirow[m]{3}{*}{+0.2171959}	& \texttt{n}			& Number of cases in the patient's cluster (Cluster 2, $n=119$).			& A high value signifies phenotypic robustness and inertia. The stability is supported by a large collective.\\
+%			  	                   & \texttt{str\_2\_7}			& One-hot encoding of the $Z$ gate strategy for the high replication phenotype $V$.			& Represents the most aggressive (highest risk) strategy the virus can adopt.\\
+			             	      %& Data			& Data			& Data\\
+                   %\midrule
+%\multirow[m]{3}{*}{Entry 2}    & Data			& Data			& Data\\
+%			  	                  & Data			& Data			& Data\\
+%			             	     & Data			& Data			& Data\\
+%			\bottomrule
+%		\end{tabularx}
+%		\isPreprints{}{% This command is only used for ``preprints''.
+%	\end{adjustwidth}
+%} % If the paper is ``preprints'', please uncomment this parenthesis.
+	%\noindent{\footnotesize{* Tables may have a footer.}}
+%\end{table}
+
+%\begin{listing}[H]
+%\caption{Title of the listing}
+%\rule{\columnwidth}{1pt}
+%\raggedright Text of the listing. In font size footnotesize, small, or normalsize. Preferred format: left aligned and single spaced. Preferred border format: top border line and bottom border line.
+%\rule{\columnwidth}{1pt}
+%\end{listing}
+
+%Text.
+
+%Text.
+
+%The positive correlation $C\approx 0.217$ suggests that the patient's large, robust cluster (\texttt{n}) has a latent structural tendency to be associated with the high-risk $Z$ viral strategy (\texttt{str2\_7}). However, the clinical Hamiltonian's best term result of $II$ proves that this structural risk is currently inactive and neutralized.
+%The search routine required $\texttt{shots\_qc=100000}$ per term over $\texttt{max\_iter=1000}$ iterations. This budget was essential to accurately measure and reject all competing complex Pauli strings (like the latent $ZZ$ term), ensuring that $II$ was indeed the operator of minimum energy with a perfect fit ($\Delta\approx 0$).
+
+%The Identity operator is not a statistical quantum observable; its expectation value is $\langle\psi|II|\psi\rangle=1$ with zero variance, $Var(II)=0$. Consequently, the estimated number of shots required for the final deterministic prognostic measurement is $n_{expect}=0$. This achieves maximal personalized dimensional reduction and proves that the patient's prognosis is verifiable on any quantum hardware with zero measurement cost.
+
+%The prognosis remains ideal as long as the system's Hamiltonian is $II$. Clinical instability would be marked by a phase transition, where the viral phenotype $V$ switches to an aggressive Pauli$-Z$ strategy, causing the Hamiltonian to collapse to an interaction term (e.g., $ZZ$) defined by a non zero feature correlation.
+
+%This neutralization is explained by the patient's actual quantum game strategy: the patient was classified with \texttt{payoff\_name==v\_X\_I\_b}. Since $V$ is playing $I$, the aggressive $Z$ strategy is not realized, leading to the total decoupling and the $II$ term for the Hamiltonian.
+
+%The personalized dimensional reduction for this patient is maximized. The prognosis remains ideal as long as the system's Hamiltonian is $II$. The primary clinical alert should be triggered by a change in the high replication viral phenotype's strategy. If phenotype $V$ transitions from the passive $I$ strategy to the aggressive Pauli$-Z$ strategy, the Hamiltonian would likely collapse, and the system would transition to a new ground state defined by an interaction term involving single qubit $ZI/IZ$ or multi-qubit $ZZ$ terms. This would mark the beginning of a measurable clinical instability defined by specific feature correlation (any change in the encoding of qubit 2, i.e., the onset of \texttt{TB\_1==1} or \texttt{GR\_1==1} which would immediately invalidate the $|0\rangle$ state).
+
+%The selection $\hat{\mathcal{H}}\propto II$ yields the most cost-effective solution for clinical tracking in a NISQ device. Following the framework for shot estimation in \citep{ref-thvqe}, the expected number of measurements ($n_{expect}$) required to achieve a precision $\varepsilon$ scales with the squared coefficients ($h_{\gamma}^2$) and variance of each Pauli term ($P_{\gamma}$): 
+%Selecting $\hat{\mathcal{H}}_{best} \propto II$ yields the most cost-efficient solution for clinical tracking on a NISQ device. Following standard shot budgeting theory \citep{ref-thvqe}, the expected number of measurements to achieve precision $\varepsilon$ is
+
+%$$n_{expect}=\sum_\gamma \frac{h_{\gamma}^2 Var(P_{\gamma})}{\varepsilon^2}.$$
+
+%For the $II$ operator, the expectation value $\langle\psi_{stable}|\hat{\mathcal{H}}_{best}|\psi_{stable}\rangle$ is identically equal to the coefficient $C=0.2171959$, regardless of the state $|\psi_{stable}\rangle$. Since the Identity operator is not a statistical quantum observable, its variance is zero, $Var(II)=0$. Consequently, the estimated number of shots required for the $II$ term is $n_{expect}=0$. This result eliminates the finite sampling error challenge for the final prognostic measurement, providing a deterministic result on real quantum hardware.
+%For the $II$ operator, $\langle \psi_{stable} | \hat{\mathcal{H}}_{best} | \psi_{stable}\rangle = C$ and $Var(II)=0$, giving $n_{expect}=0$. In contrast, for a latent risk $ZZ$ term with $C\approx 0.217$ and $\varepsilon = 10^{-3}$:
+
+%The benefit of this result is highlighted by considering the shots required if the latent risk term $\hat{\mathcal{H}}_{risk}=C\cdot ZZ$ had been selected. Assuming a realistic precision target of $\varepsilon=10^{-3}$ and $Var(ZZ)\approx 1$:
+
+%$$n_{expect}(ZZ) = \frac{C^2}{\varepsilon^2} = \frac{(0.2171959)^2}{(10^{-3})^2} \approx 47710,$$
+
+%The $II$ result saves the allocation of nearly $50,000$ shots, demonstrating that the patient's state has maximized the dimensional reduction and minimized the cost of clinical diagnosis.
+
+%While the Hamiltonian is $II$, the coefficient $C=0.2171959$ is derived from the correlation of the features in the optimal interaction model that was rejected in favor of $II$. This provides a crucial insight into the structural risk that the stable system successfully neutralizes. The positive correlation $C$ suggests that the patient's large, robust cluster (\texttt{n}) has a latent structural tendency to be associated with the high risk $Z$ viral strategy (\texttt{str2\_7}). However, the final $II$ result proves this structural risk is currently inactive and neutralized by the patient's quantum game strategy ($V$ plays $I$).
+
+%The core of the Hamiltonian search algorithm is the use of the sample-based measuring function, which estimates the expectation value of a proposed Hamiltonian by simulating quantum circuit measurements with a finite number of shots ($100,000$). During $1,000$ iterations of the search the shot budget for competition was sufficient to accurately measure and reject all competing complex Pauli strings. The algorithm uses this budget to ensure that the delta metric for any non trivial Hamiltonian term remains above the 0 threshold, thus confirming that $II$ is indeed the Hamiltonian of minimal energy. 
+
+%If a non trivial term like the latent risk $ZZ$ (with $C\approx 0.217$) had been selected, the $100,000$ shots would yield a measurement precision of approximately $\varepsilon\approx \sqrt{\frac{C^2}{n}}=\sqrt{\frac{0.217^2}{100000}}\approx 6.8\times 10^{-4}$. This simulated precision is relatively high (compared to the set threshold of $10^{-4}$ in the search routine), confirming the difficulty of achieving high precision for non-Identity terms in NISQ devices.
+
+%Since the $II$ operator is not a statistical observable, its variance is zero, and the expected number of measurements required is zero. This means that while the search routine requires $100,000$ shots to confidently eliminate alternative Hamiltonians, the resulting clinical diagnosis ($\hat{\mathcal{H}}_{best}$) can be certified with zero measurement cost on real quantum hardware, maximizing the practical utility of the personalized dimensional reduction. The patient's system has achieved an ideal state of maximal resilience where internal viral/immune dynamics are perfectly tolerated, and the structural risk is neutralized.
+%showing that the $II$ operator reduces measurement cost by nearly 50,000 shots. This illustrates the practical advantage of the Hamiltonian based on Identity gates, as it provides deterministic, zero-variance measurements for prognosis.
+
+%The coefficient $C$ encodes structural risk from feature correlations, which is successfully neutralized in the stable patient. Sample-based expectation evaluation with $100{,}000$ shots over $1{,}000$ iterations confirmed that all competing Pauli terms were above the delta threshold, validating $II$ as the minimal-energy Hamiltonian. If a non-trivial term such as $ZZ$ had been selected, the finite sampling error would limit precision to $\varepsilon \approx 6.8 \times 10^{-4}$, highlighting the practical difficulty of accurately measuring non-identity operators on NISQ hardware.
+
+%In conclusion, the stable patient scenario demonstrates maximal resilience, where the internal viral/immune dynamics are tolerated, latent structural risks are neutralized, and the Hamiltonian can be implemented with minimal quantum resources.
+
+\subsection{TB Co-Infected Patient Scenario}
+
+%In this scenario, the Hamiltonian search was performed for a patient co-infected with TB ($\texttt{TB\_1=1}$) but not drug resistant ($\texttt{GR\_1=0}$). The patient's quantum state is non ideal, characterized by a high-risk outcome qubit encoding ($\theta_2\approx 2\pi$ and $\phi_2=0$) depite stable viral dynamics ($\texttt{vlogs\_diff\_mean}\approx 0.010$). This structural stress due to co-morbidity is captured by the optimal single-term entanglement operator: %and active qubit 1 dynamics ($\theta_1\approx 2.14,\phi_1\approx 2.95$). This state represents a system under significant structural stress due to the co-morbidity.
+
+%The search algorithm identified an entanglement operator as the optimal Hamiltonian:
+
+This scenario examines a patient with TB co-infection ($\texttt{TB\_1=1}$). The patient's state $|\psi_{TB}\rangle$ is characterized by structural stress, evidenced by a high risk outcome qubit encoding ($\theta_2\approx 2\pi,\phi_2=0$) despite currently stable viral load dynamics ($\texttt{vlogs\_diff\_mean}\approx 0.010$).
+
+The optimal search algorithm identified a single entanglement operator that certifies this instability:
+
+$$\hat{\mathcal{H}}_{best} = -0.1041764\cdot Z_{\texttt{str1\_3}}\otimes Z_{\texttt{vlogs\_diff\_mean}}.$$
+
+This $Z\otimes Z$ operator, with $E_{\min}\approx -0.1041764$, is the quantum strategy interaction identificator (Table~\ref{tab:tb_results}). The low analytical delta ($\Delta\approx 2.78\times 10^{-5}$) confirms a strong alignment between the patient state and this Hamiltonian's eigenstate, signifying structural instability by establishing a measurable, inverse correlated entanglement between key features.
+
+%The Hamiltonian search functions as an essential feature reduction filter, collapsing the multi-dimensional patient record into the interaction of two critical variables: $\texttt{str1\_3}$, encoding the alternative Hadamard strategy for the low replicating phenotype $v$; and $\texttt{vlogs\_diff\_mean}$, the mean standardized difference in viral load dynamics. The inverse correlation coefficient ($\approx -0.104$) suggests that viral dynamics are actively suppressing the strategic threat.
+
+The Hamiltonian functions as a feature reduction filter, isolating the crucial interaction between: $Z_{\texttt{str1\_3}}$ (the latent high risk Hadamard strategy for the low replicating viral phenotype) and $Z_{\texttt{vlogs\_diff\_mean}}$ (the active biomarker of viral load dynamics).
+
+%The clinical decision rule is unified into the measurement of the single $ZZ$ expectation value: the patient is stable as long as the measured energy $\langle\hat{\mathcal{H}}_{best}\langle$ remains at $E_{\min}\approx -0.104$. A significant shift toward zero or a positive value signals a loss of suppression, warranting immediate intervention. The $ZZ$ energy provides a single, measurable risk score.
+%The clinical decision rule is now unified into a single quantum measurement, where the $\texttt{str1\_3}$ feature represents a latent high-risk strategy ($H$ gate) that the low-replicating phenotype $v$ could adopt. The patient's record shows this threat is currently dormant ($\texttt{str1\_3}=0$, i.e., low replication phenotype plays the baseline $X$ strategy). The negative coefficient proves that the patient's currently stable viral dynamics are inversely correlated with the realization of this $H$ strategic threat. The patient maintains conditional stability because their physiological response is actively suppressing the high-risk strategic pathway of the infection. The patient remains stable as long as the measured energy $\langle \hat{\mathcal{H}}_{best}\rangle$ is maintained at $E_{\min}\approx -0.104$. A significant shift in this energy (e.g., toward zero or a positive value) signals that the inverse correlation has weakened, indicating a loss of suppression and warranting immediate clinical intervention. The $ZZ$ energy provides a single, measurable risk score.
+
+%This $ZZ$ term proves that the patient's stability is conditionally dependent on the correlation between the infection's strategic risk and the physiological response. The negative coefficient ($C\approx -0.104$) signifies an inverse correlation, suggesting that the patient's current viral dynamics are structured to actively suppress the realization of the high-risk strategy played by a Hadamard gate. The Hamiltonian provides the minimal, two-feature interaction model necessary for prognosis.
+
+\begin{table}%[H] %% Table in wide page
+\caption{Clinical Hamiltonian Results, Strategy Interaction, and Hardware Analysis for the TB Co-Infected Patient Scenario.\label{tab:tb_results}}
+\begin{tabularx}{\textwidth}{CCCC}
+\toprule
+\textbf{Metric} & \textbf{Value} & \textbf{Search Parameter} & \textbf{Clinical Implication} \\
+\midrule
+\multicolumn{4}{C}{} \\
+Optimal Hamiltonian & $-0.1041764\cdot Z\otimes Z$ & 1 term & Defines the Anti-Correlated Energy of Instability ($E_{\min}$) \\
+Analytic Delta ($\Delta$) & $2.78\times 10^{-5}$ & N/A & Good Approximate Eigenspace Alignment \\
+Min Delta (Comp.) & $3.47\times 10^{-5}$ & $10^7$ shots & High fidelity computational search convergence \\
+Qubit 1 Encoding & $\theta_1\approx 2.14,\phi_1\approx 2.95$ & N/A & Active dynamics (non zero VL/CD4 changes) \\
+Qubit 2 Encoding & $\theta_2\approx 2\pi,\phi_2=0$ & N/A & High risk, non ideal outcome state. \\
+\midrule
+\multicolumn{4}{C}{} \\
+Interaction Coefficient C & $-0.1041764$ & Cor$(\texttt{str1\_3},\texttt{vlogs})$ & Inverse correlation (Suppression of strategic risk by dynamics) \\
+Feature $Z_1$ & $\texttt{str1\_3}$ (low replication's $H$ strategy) & $\texttt{str1\_3=0}$ (low replication plays $X$) & Latent strategic risk factor \\
+Feature $Z_2$ & $\texttt{vlogs\_diff\_mean}$ (viral load change) & $\approx 0.010$ & Active biomarker coupled to the strategy \\
+\midrule
+\multicolumn{4}{C}{} \\
+Prognostic Shots $n_{expect} (\varepsilon=10^{-3})$ & $\approx 10853$ & $ZZ$ variance $\approx 1$ & Budget for high assurance clinical prognosis \\
+Prognostic Shots $n_{expect} (\varepsilon=10^{-4})$ & $\approx 1085300$ & $n_{expect} =C_2/\varepsilon^2$ & Budget for cost-efficient NISQ tracking \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%The optimal clinical Hamiltonian acts as a feature selection filter, reducing the complex multi-feature patient record to the interaction of just two critical variables. For qubit 1, the feature $\texttt{str1\_3}$ represents a latent strategic threat, the potential for the low-replicating phenotype ($ν$) to adopt a high-risk strategy (Hadamard gate). In the patient's current state, this risk is dormant ($\texttt{str1\_3=0}$), meaning $ν$ is playing its baseline $X$ strategy, not $H$). 
+
+%For qubit 2, feature $\texttt{vlogs\_diff\_mean}$ represents the active biomarker being measured. The value is small ($\approx 0.010$), indicating stable viral load change. The Hamiltonian's negative coefficient ($C\approx -0.104$) signifies an inverse relationship between this strategic threat and the viral dynamics. Clinically, this means the patient's currently stable viral dynamics are actively suppressing the realization of the $\texttt{str1\_3}$ risk strategy.
+
+%The clinical decision rule is unified into the measurement of the single $ZZ$ expectation value: the patient is stable as long as the measured energy $\langle \hat{\mathcal{H}}_{best}\rangle$ remains near the calculated ground state $E_{\min}$. Any significant shift of $E_{\min}$ toward zero or a positive value would imply that the inverse correlation has weakened (i.e., the strategic threat is no longer being actively suppressed), warranting immediate clinical intervention. The $ZZ$ energy provides a single, measurable risk score.
+
+%The selection of the non trivial $ZZ$ operator fundamentally changes the resource demands compared to a zero-cost $II$ scenario. The $ZZ$ term requires a quantum measurement, introducing finite sampling error. Now, the $ZZ$ term dictates a non-zero shot budget, which is necessary to overcome the sampling error and measure the entanglement.
+
+%To achieve clinical-grade precision, the required shots budget is:
+
+Unlike the $I\otimes I$ scenario, the $Z\otimes Z$ operator requires a non zero shot budget to overcome the finite sampling error (FSE) inherent to quantum measurement.
+
+The $10^7$ shots used in the search phase were an optimization cost to ensure the $ZZ$ Hamiltonian was reliably discovered with minimal FSE. The prognostic shots are the operational cost for the final, single measurement. The required shots for clinical grade precision ($\varepsilon = 10^{-3}$) are calculated as:
+
+$$n_{expect} = \frac{(-0.1041764)^2}{(10^{-3})^2} \approx 10853.$$
+
+%The necessity for this significant, non zero shot budget is the practical manifestation of the patient's quantum interaction. The TB co-infected state has transitioned from cost-free resilience ($II$) to a coupled $ZZ$ state, where stability must be actively measured on a NISQ device. The required shots quantify the added complexity and instability introduced by the co-infection.
+
+%The shots used during the Hamiltonian search algorithm and the shots calculated for the estimated shot budgeting serve two fundamentally different, yet related, purposes in the VQE framework: Simulation/Optimization versus Deployment/Prognosis.
+
+%The core relationship is that the large number of shots in the search algorithm is used to find the optimal Hamiltonian that defines the minimal required shots for the clinical task.
+
+%Value of the search shots in TB case ($10^7$) is used in the classical loop to accurately estimate the energy $\langle\hat{\mathcal{H}}\rangle$ of all candidate Hamiltonians to find the one that minimizes the $\Delta$ metric. The high shot count is used to minimize the sampling error during the search phase, ensuring the energy estimates are as close as possible to the exact analytical values.
+
+%The prognostic shots $n_{expect}\approx 10853$ (for $\varepsilon=10^{-3}$) is the minimal required budget to measure the single, optimal Hamiltonian ($\hat{\mathcal{H}}_{best}$) on a real quantum device with a guaranteed clinical precision ($\varepsilon$). %The finite sampling error is quantified and used in the formula to calculate the smallest number of shots needed to stay within the clinical error bound.
+
+%In the optimal search algorithm approach, the objective is to find the Hamiltonian $\hat{\mathcal{H}}$ that minimizes the distance ($\Delta$) between the patient's state's sampled energy and the Hamiltonian's true ground state energy. To trust that the resulting $\hat{\mathcal{H}}_{best}$ is truly optimal, the energy estimates for all tested Hamiltonians must be highly accurate.
+
+%By setting the shot count to a very high number (e.g., $10^7$), the simulator is mimicking a near-perfect quantum device with minimal noise and finite sampling error. This high fidelity ensures that the search converges to the true analytical minimum, allowing you to trust that the $ZZ$ term found is the most structurally relevant operator. If the shot count were too low (e.g., $10^3$), the search might converge to a false minimum due to random sampling errors.
+
+%The value $n_{expect}\approx 10853$ is a theoretical prediction for the cost of running the final, optimized task on a real quantum computer. Once the optimal Hamiltonian $\hat{\mathcal{H}}_{best}=0.1041764\cdot Z\otimes Z$ is found, the only remaining clinical task is to measure its expectation value, $\langle\hat{\mathcal{H}}_{best}\rangle$.
+
+%The prognostic shot formula calculates the absolute minimum number of measurements required to guarantee that the final clinical result will be within a specified margin of error ($\varepsilon$). In this case, $\approx 10853$ shots are needed to confirm the patient's $ZZ$ energy with an error no greater than $\varepsilon=10^{-3}$.
+
+%The search uses 10 million shots to reliably discover the optimal $ZZ$ interaction, but once discovered, the actual clinical prognosis only requires $10853$ shots for deployment. The search phase is expensive to ensure the deployment phase is efficient, minimal, and clinically meaningful.
+
+%The choice of the error tolerance $\varepsilon$ is a critical trade-off dictated by both clinical necessity and NISQ hardware limitations.
+
+%The value $\varepsilon=10^{-3}$ is often used as a standard for high-fidelity measurements, which defines the cost for a high-assurance clinical prognosis. Given the small coefficient of the $ZZ$ term ($C\approx 0.104$), this precision requires a moderate $10853$ shots.
+
+%In the current NISQ era, achieving $\varepsilon=10^{-3}$ can be prohibitively expensive or impossible due to decoherence and gate errors \citep{ref-shots}. Therefore, for initial deployment or lower risk clinical monitoring, a moderate tolerance is often accepted. If the tolerance is relaxed to $\varepsilon = 10^{-2}$:
+
+This cost quantifies the added complexity introduced by the co-infection. For resource constrained NISQ deployment, relaxing the tolerance to $\varepsilon =10^{-2}$ reduces the cost significantly:
+
+$$n_{expect} = \frac{(-0.1041764)^2}{(10^{-2})^2}\approx 108$$
+
+%The extreme cost sensitivity to $\varepsilon$ confirms that the optimal $ZZ$ Hamiltonian is the key driver of the hardware budget, allowing clinicians to directly choose the cost-efficiency strategy based on the required risk tolerance.
+
+%The key finding is the extreme sensitivity of the cost to the required precision: decreasing the tolerance by one order of magnitude reduces the hardware cost by two orders of magnitude. The optimal $ZZ$ Hamiltonian defines the base energy, and the choice of ε defines the cost-efficiency strategy for clinical tracking on a limited quantum device.
+
+This demonstrates the critical trade-off between clinical precision and hardware budget \citep{ref-shots}.
+
+\subsection{Drug Resistance (GR) Scenario}
+
+%In this scenario, the Hamiltonian search was performed for a patient with Drug Resistance ($\texttt{GR\_1=1}$) but no TB co-infection ($\texttt{TB\_1=0}$). The patient's record shows significant viral load increase ($vl\_diff\approx 0.602$) and CD4 decrease ($cd\_diff\approx -0.488$), leading to an unstable quantum state.
+
+This scenario investigates a patient with resistance to tratment ($\texttt{GR\_1=1}$). The patient's state $|\psi_{GR}\rangle$ is highly unstable, characterized by significant viral load increase and CD4 decrease. The encoding shows the instability is primarily contained within the internal dynamics (qubit 1: $\theta_1\approx 2.69,\phi_1\approx 1.77$).
+
+%The patient's state $|\psi_{GR}\rangle$ is encoded with parameters $\theta_1\approx 2.69, \phi_1\approx 1.77$ (qubit 1 active, unstable dynamics) and $\theta_2\approx 0, \phi_2\approx 2\pi$ (qubit 2 minimal outcome state shift). This encoding highlights a systemic instability that is primarily contained within the dynamics features.
+
+%The optimal search algorithm identified a single entanglement operator as the optimal clinical Hamiltonian:
+
+The optimal search identified an entanglement operator defining the instability:
+
+$$\hat{\mathcal{H}} = -0.102438 \cdot Z_{\texttt{str2\_5}}\otimes Z_{\texttt{payoffs}}$$
+
+%This $Z\otimes Z$ operator, with a ground state energy $E_{\min}\approx -0.102438$, is the quantum conditional payoff certificate. The minimal analytical delta ($\Delta\approx 1.11\times 10^{-6}$) confirms the patient's state $|\psi_{GR}\rangle$ is an excellent approximation of this Hamiltonian's eigenstate, certifying a deep, inverse correlated structural instability due to resistance.
+
+This $Z\otimes Z$ operator is the quantum conditional payoff identificator. The highly accurate analytical delta ($\Delta\approx 1.11\times 10^{-6}$) validates the Hamiltonian as the minimal energy operator, verifying a deep, inverse correlated structural instability linked to viral fitness (Table~\ref{tab:gr_results}).
+
+%The Hamiltonian search isolates the essential coupling that defines the drug resistant state, collapsing the complex physiological and strategic data into two critical interacting features. The first feature encodes the high replicating phenotype V's latent capacity to adopt an $X$ (defensive/baseline) strategy. In the patient's record, the phenotype $V$ is currently playing the Identity gate strategy ($\texttt{str2\_5=0}$). The second feature is the classical estimate of viral fitness (reproductive/survival capacity) under the current dynamics.
+
+The Hamiltonian's features are: $Z_{\texttt{str2\_5}}$ (the latent defensive $X$ strategy for the high replicating phenotype) and $Z_{\texttt{payoffs}}$ (the classical viral fitness score/reproductive capacity).
+
+%The negative coefficient ($C$) signifies that the patient's state is configured such that when the high replicating phenotype $V$ is near its maximum theoretical survival capacity ($\texttt{payoffs}$), the probability of it adopting its $X$ defensive strategy ($\texttt{str2\_5}$) is suppressed. The patient's instability is certified by this inverse link between the phenotype's latent strategy and its actualized classical fitness payoff.
+
+The negative coefficient ($C\approx -0.102$) shows that the patient's drug resistance is defined by an inverse correlation where the viral phenotype's maximum classical survival capacity ($Z_{\texttt{payoffs}}$) suppresses its necessity to adopt a critical defensive strategy ($Z_{\texttt{str2\_5}}$). This is an active strategic instability. %Prognosis relies on measuring $\langle\hat{\mathcal{H}}_{best}\rangle$: a consistent $E_{\min}\approx -0.102$ confirms the persistence of this conditional strategic threat.
+
+Prognosis requires measuring $\langle\hat{\mathcal{H}}_{best}\rangle$: a value near $E_{\min}\approx -0.102$ confirms the persistence of this conditional instability, while a shift towards zero (loss of inverse correlation) would signal a phase transition in the viral strategy, requiring intervention.
+
+\begin{table}%[H] %% Table in wide page
+\caption{Clinical Hamiltonian Results, Strategy Interaction, and Hardware Analysis for the Drug Resistance (GR) Patient Scenario.\label{tab:gr_results}}
+\begin{tabularx}{\textwidth}{CCCC}
+\toprule
+\textbf{Metric} & \textbf{Value} & \textbf{Search Parameter} & \textbf{Clinical Implication} \\
+\midrule
+\multicolumn{4}{C}{\textbf{}} \\
+Optimal Hamiltonian & $-0.102438\cdot Z\otimes Z$ & 1 term & Defines the Conditional Payoff Energy of Instability ($E_{\min}$) \\
+Analytic Delta ($\Delta$) & $1.11\times 10^{-6}$ & N/A & High Approximate Eigenspace Alignment \\
+Min Delta (Comp.) & $1.73\times 10^{-4}$ & $10^7$ shots & Minimal computational search error \\
+Qubit 1 Encoding & $\theta_1\approx 2.69,\phi_1\approx 1.77$ & N/A & Unstable, active dynamics \\
+Qubit 2 Encoding & $\theta_2\approx 0,\phi_2\approx 2\pi$ & N/A & Minimal outcome state shift \\
+\midrule
+\multicolumn{4}{C}{\textbf{}} \\
+Interaction Coefficient $C$ & $-0.102438$ & Cor(str2\_5,payoffs) & Inverse Correlation (Strategy suppression vs. fitness) \\
+Feature $Z_1$ & $\texttt{str2\_5}$ (high replication $X$ strategy) & $\texttt{str2\_5=0}$ (high replication plays $I$) & Latent defensive strategic threat \\
+Feature $Z_2$ & payoffs (Viral Fitness) & $\approx -0.165$ & Active biomarker proxy for reproductive capacity \\
+\midrule
+\multicolumn{4}{C}{\textbf{}} \\
+Prognostic Shots $n_{expect}$ ($\varepsilon =10{-3}$) & $\approx 10494$ & ZZ variance $\approx 1$ & Budget for high assurance clinical prognosis \\
+Prognostic Shots $n_{expect}$ ($\varepsilon =10^{-2}$) & $\approx 105$ & $n_{expect}=C^2/\varepsilon^2$ & Budget for cost-efficient NISQ tracking \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%The $Z\otimes Z$ Hamiltonian mandates a non zero measurement budget, as its expectation value must be sampled from the quantum device. 
+
+%The $10^7$ shots, during the search phase using the sample-based measuring algorithm, are an optimization cost to ensure the $ZZ$ interaction is accurately discovered by minimizing the computational $\Delta$ to $1.73\times 10^{-4}$. In a prognostic phase, the calculated shots are the minimal deployment cost for the single, optimal measurement.
+
+%With the coefficient $C\approx -0.1024$ and the variance of the $ZZ$ operator ($Var(ZZ)\approx 1$), the cost sensitivity is defined for a high-assurance clinical precision reasonable for current NISQ hardware ($\varepsilon =10^{-3}$):
+
+As with the TB scenario, the $Z\otimes Z$ operator requires a substantial budget for high assurance prognosis. The $10^7$ search shots again serve as a high fidelity optimization step. The operational budget is calculated for $\varepsilon =10^{-3}$:
+
+$$n_{expect} = \frac{(-0.102438)^2}{(10^{-3})^2}\approx 10494.$$
+
+%The need for $\approx 10500$ shots for high fidelity prognosis is the quantifiable result of the patient's drug-resistant, $ZZ$ state, which has transitioned from cost-free stability to a coupled state whose instability must be actively measured. The flexibility to use $\approx 10^5$ shots for routine monitoring provides a cost-efficient strategy for NISQ tracking.
+
+This $\approx$ 10,500 shot requirement quantifies the cost of measuring the instability introduced by drug resistance. For routine monitoring, relaxing the precision to $\varepsilon =10^{-2}$ drastically reduces the shot budget:
+
+$$n_{expect} = \frac{(-0.102438)^2}{(10^{-2})^2}\approx 105.$$
+
+This illustrates that the clinical Hamiltonian provides clinicians with a direct, quantifiable mechanism to choose the cost-efficiency strategy based on the required risk tolerance $\varepsilon$.
+
+%\subsection{Formatting of Mathematical Components}
+
+%This is the example 1 of equation:
+%\begin{linenomath}
+%\begin{equation}
+%a = 1,
+%\end{equation}
+%\end{linenomath}
+%the text following an equation need not be a new paragraph. Please punctuate equations as regular text.
+%% If the documentclass option "submit" is chosen, please insert a blank line before and after any math environment (equation and eqnarray environments). This ensures correct linenumbering. The blank line should be removed when the documentclass option is changed to "accept" because the text following an equation should not be a new paragraph.
+
+%This is the example 2 of equation:
+%\isPreprints{}{% This command is only used for ``preprints''.
+%\begin{adjustwidth}{-\extralength}{0cm}
+%} % If the paper is ``preprints'', please uncomment this parenthesis.
+%\begin{equation}
+%a = b + c + d + e + f + g + h + i + j + k + l + m + n + o + p + q + r + s + t + u + v + w + x + y + z
+%\end{equation}
+%\isPreprints{}{% This command is only used for ``preprints''.
+%\end{adjustwidth}
+%} % If the paper is ``preprints'', please uncomment this parenthesis.
+
+%% Example of a page in landscape format (with table and table footnote).
+%\startlandscape
+%\begin{table}[H] %% Table in wide page
+%%\isPreprints{\centering}{} % This command is only used for ``preprints''.
+%\caption{This is a very wide table.\label{tab3}}
+%	\begin{tabularx}{\textwidth}{CCCC}
+%		\toprule
+%		\textbf{Title 1}	& \textbf{Title 2}	& \textbf{Title 3}	& \textbf{Title 4}\\
+%		\midrule
+%		Entry 1		& Data			& Data			& This cell has some longer content that runs over two lines.\\
+%		Entry 2		& Data			& Data			& Data\textsuperscript{1}\\
+%		\bottomrule
+%	\end{tabularx}
+%%\isPreprints{}{% This command is only used for ``preprints''.
+%	\begin{adjustwidth}{+\extralength}{0cm}
+%%} % If the paper is ``preprints'', please uncomment this parenthesis.
+%		\noindent\footnotesize{\textsuperscript{1} This is a table footnote.}
+%%\isPreprints{}{% This command is only used for ``preprints''.
+%	\end{adjustwidth}
+%%} % If the paper is ``preprints'', please uncomment this parenthesis.
+%\end{table}
+%\finishlandscape
+
+
+%Please punctuate equations as regular text. Theorem-type environments (including propositions, lemmas, corollaries etc.) can be formatted as follows:
+%% Example of a theorem:
+%\begin{Theorem}
+%Example text of a theorem.
+%\end{Theorem}
+
+%The text continues here. Proofs must be formatted as follows:
+
+%% Example of a proof:
+%\begin{proof}[Proof of Theorem 1]
+%Text of the proof. Note that the phrase ``of Theorem 1'' is optional if it is clear which theorem is being referred to.
+%\end{proof}
+%The text continues here.
+
+\subsection{Classification Results}
+
+The multi-qubit VQE framework was deployed as a global binary classifier to predict two critical clinical statuses: the genotypic drug resistance status ($\texttt{GR\_1=1}$) and TB co-infection ($\texttt{TB\_1}$). The routine utilizes a single-term Hamiltonian ($N=1$) $\hat{\mathcal{H}}^*=C_1\cdot \hat{P}_1$, optimized over $M=$10,000 iterations to minimize a chosen classification loss function. In both scenarios, the dataset is severely imbalanced, making balanced accuracy the key performance metric. 
+
+%using four encoded clinical features: viral load mean difference ($\texttt{vl\_diff}$), CD4 mean difference ($\texttt{cd\_diff}$), TB co-infection ($\texttt{TB\_1}$), and a quantum game theory derived feature for the closest estimated payoff value ($\texttt{nearest\_payoff}$).
+
+The target class, $\texttt{GR\_1}$, consists of 8 positive cases out of 176 patients (prevalence $\approx 4.5\%$). The four features encoded into the two-qubit ansatz were: $\texttt{vl\_diff}$, $\texttt{cd\_diff}$, $\texttt{TB\_1}$, and $\texttt{nearest\_payoff}$.
+
+%The dataset used for the multi-qubit classification is highly imbalanced with respect to the target class, $\texttt{GR\_1}$. Analysis of the calculated classification metrics (Sensitivity, Specificity) indicates there are $8$ positive cases ($\texttt{GR\_1=1}$) and $168$ negative cases ($\texttt{GR\_1=0}$), resulting in a positive class prevalence of approximately $4.5\%$ in a total of $176$ patients.
+
+%The four clinical features are encoded into the angles of the two-qubit ansatz, $|\psi(\theta_1,\phi_1,\theta_2,\phi_2)\rangle$, using min-max normalization over their respective ranges. The classification routine (Algorithm~\ref{alg:global_classifier}) was run for $M=$10,000 iterations with a single-term Hamiltonian ($N=1$), $\hat{\mathcal{H}}^*=C_1\cdot \hat{P}_1$, where $C_1$ is a correlation coefficient between two features and $\hat{P}_1$ is an optimal two-qubit Pauli operator.
+
+The multi-qubit quantum classifier was optimized to minimize three distinct loss functions: simple error, balanced error, and penalized error. The performance of the optimal classifier $(\hat{\mathcal{H}}^*,\tau^*)$ found for each loss function is presented in Table~\ref{tab3}.
+
+\begin{table}[H] %% Table in wide page
+\caption{Classification performance of the optimal single-term clinical Hamiltonian ($N=1$) when optimized for different loss functions for the $\texttt{GR\_1}$ status.\label{tab3}}
+	\begin{tabularx}{\textwidth}{CCCCC}
+		\toprule
+		\textbf{Loss Function}	& \textbf{Accuracy}	& \textbf{Sensitivity (TPR)}	& \textbf{Specificity (TNR)}	& \textbf{Balanced Accuracy}\\
+		\midrule
+		Simple Error		& 0.960			& 0.125			& 1.000 & 0.563.\\
+		Balanced Error		& 0.909			& 0.875			& 0.923 & 0.899\\
+		Penalized Error		& 0.955			& 0.375			& 0.982 & 0.679\\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+%Given the severe class imbalance in the $\texttt{GR\_1}$ status ($~4.5\%$ positive class), accuracy and specificity are misleading metrics for evaluating the classifier's predictive power. The simple error optimization, for instance, achieves a high accuracy of $0.960$ and perfect specificity of $1.000$ by classifying almost all patients as negative ($\texttt{GR\_1=0}$). This strategy only identifies one of the eight true positive cases (Sensitivity$=0.125$). Penalized error also shows poor perfomance for sensititvity.
+
+%The balanced accuracy provides the most appropriate measure of performance as it equally weights the true positive rate (Sensitivity) and the true negative rate (Specificity). The classifier optimized with the balanced error loss function yielded the best overall and most clinically useful result, achieving a classification of $89.90\%$. This model successfully maintained a high specificity ($92.30\%$) while achieving a high sensitivity ($87.50\%$), correctly identifying 7 out of the 8 drug-resistant patients.
+
+%The optimal classifier corresponds to a single Pauli term Hamiltonian, $\hat{\mathcal{H}}^*=C_1\cdot \hat{P}_1$, with a decision threshold that minimizes the balanced error. This demonstrates the VQE approach can identify a highly relevant single-term quantum operator that captures the feature correlations necessary for robust classification, even in a highly imbalanced setting.
+
+%The performance of the multi-qubit quantum classifier, when optimized for balanced error, validates the capacity of the multi-qubit ansatz to generate patient-specific quantum states with sufficient complexity for drug resistance prediction.
+
+The classifier optimized with the balanced error loss function yielded the best performance, achieving a balanced accuracy of $89.9\%$. This model correctly identified 7 out of the 8 drug-resistant patients (Sensitivity$=0.875$) while maintaining a high true negative rate (Specificity$=0.923$). The poor performance of the simple error model (Sensitivity$=0.125$) highlights the necessity of using loss functions robust to class imbalance in medical diagnostics.
+
+The second task targeted the prediction of the $\texttt{TB\_1}$ co-infection status, which is even more imbalanced, with only 6 positive cases out of 176 patients (prevalence $\approx 3.4\%$). For this prediction, the encoded features were modified to be: $\texttt{vl\_diff}$, $\texttt{cd\_diff}$, $\texttt{GR\_1}$ (using the final status as a predictor), and $\texttt{nearest\_payoff}$. The performance of the optimal classifier $(\hat{\mathcal{H}}^*,\tau^*)$ for the $\texttt{TB\_1}$ prediction is shown in Table~\ref{tab4}.
+
+\begin{table}[H] %% Table in wide page
+\caption{Classification performance of the optimal single-term clinical Hamiltonian ($N=1$) when optimized for different loss functions for the $\texttt{TB\_1}$ status.\label{tab4}}
+	\begin{tabularx}{\textwidth}{CCCCC}
+		\toprule
+		\textbf{Loss Function}	& \textbf{Accuracy}	& \textbf{Sensitivity (TPR)}	& \textbf{Specificity (TNR)}	& \textbf{Balanced Accuracy}\\
+		\midrule
+		Simple Error		& 0.972  			& 0.167			& 1.000 & 0.583.\\
+		Balanced Error		& 0.881			& 0.667			& 0.894 & 0.827\\
+		Penalized Error		& 0.977			& 0.333			& 1.000 & 0.667\\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+Similar to the $\texttt{GR\_1}$ scenario, the classifier optimized for simple error yielded a misleading accuracy$>0.97$ but had low sensitivity (0.167), correctly identifying only 1 out of 6 TB-co-infected patients. The penalized error also failed to achieve robust sensitivity (Sensitivity$=0.333$).
+
+The best predictive performance for $\texttt{TB\_1}$ was achieved using the balanced error loss function, with a balanced accuracy of $82.7\%$. This model successfully identified 4 out of 6 co-infected patients (Sensitivity$=0.667$) while maintaining a high specificity of 0.894.
+
+While the balanced accuracy for $\texttt{TB\_1}$ ($82.7\%$) is lower than that for $\texttt{GR\_1}$ ($89.9\%$), this result is highly significant given the extreme imbalance and the difficulty of predicting TB co-infection using standard clinical markers. The single-term quantum classifier demonstrates an ability to leverage quantum encoded features and their correlations to distinguish between the minority and majority classes with substantial predictive power.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Discussion}
+
+The variational quantum approach, extended here to a multi-qubit framework, has demonstrated significant potential as an interpretable feature discovery and classification tool for complex clinical data, specifically in the highly challenging domain of HIV/TB co-infection and drug resistance.
+
+The present work successfully extends the methodology proposed in earlier single-qubit analyses, which were limited to encoding only two clinical features into the parameters of a state $|\psi(\theta,\phi)\rangle$ \citep{ref-vqesq}. While the single-qubit model validated the core concept that a clinical Hamiltonian's ground state could be used as a classification boundary, its practical application was inherently limited by its low expressivity, failing to capture the complex, multi variate correlations common in biological systems.
+
+The transition to a multi-qubit ansatz with an entangling $CNOT$ gate (as shown in Algorithm~\ref{alg:clinical_search}) addresses this limitation. By encoding four clinical features ($\texttt{vl\_diff}$, $\texttt{cd\_diff}$, $\texttt{nearest\_payoff}$ and $\texttt{TB\_1}$ or $\texttt{GR\_1}$) into the state $|psi(\theta_1,\phi_1,\theta_2,\phi_2)\rangle$, the model explores a vastly richer Hilbert space. The introduction of the entangling $CNOT$ gate is crucial, as it allows the quantum state to encode non-linear correlations between features, which are believed to be essential for accurate prediction of multiple factor diseases and drug resistance. This architectural expansion is the critical step that permits the identification of a single-term Pauli operator, $\hat{\mathcal{H}}^*=C_1\cdot \hat{P}_1$, that acts as a robust classifier.
+
+The success of the multi-qubit model is profoundly linked to the advanced feature engineering derived from the quantum game of infectious phenotypes \citep{ref-qgame}. By converting complex biological dynamics, like the competition of HIV-1 phenotypes, into single, clinically meaningful, one-hot encoded variables (e.g., $\texttt{nearest\_payoff}$, $\texttt{str1\_3}$, or $\texttt{str2\_5}$), the model achieves two primary goals. The first one is an interpretability through dimensionality reduction. This abstraction limits the effective feature space, enabling the optimal Hamiltonian to be found as a minimal single-term operator. A Hamiltonian like $-0.1041764\cdot Z\otimes Z$ (for the TB scenario) or $0.2171959\cdot I\otimes I$ (for the stable patient) is highly interpretable, as its single term and coefficient immediately indicate the key clinical biomarker combination driving the patient's state towards the minimal energy. The secon goal concerns the dentification of clinical biomarkers. The results of the multi-qubit (Tables~\ref{tab:stable_results}, \ref{tab:tb_results} and \ref{tab:gr_results}) model demonstrate how the model pinpoints the specific, most relevant pair of clinical and quantum derived features that define the patient's state (i.e., the variables coupled by the optimal Pauli operator $\hat{P}_1$).
+
+A key aspect enabling the high performance and interpretability of this model is the incorporation of a feature derived from quantum game theory: the $\texttt{nearest\_payoff}$. This is a powerful example of feature engineering where complex, multi-dimensional information (specifically, the competitive dynamics between HIV-1 phenotypes) is abstracted into a single, clinically relevant measure.
+
+By including this one-hot encoded quantum strategy (as a quantum derived feature), the total number of necessary clinical features for robust classification is kept low, which in turn limits the complexity of the optimal Hamiltonian found by the optimal clinical Hamiltonian search algorithm. This reduction in the feature space for the Hamiltonian enhances clinical interpretability, directly highlighting the most influential pairwise correlation for the target outcome offering a clear, interpretable biomarker. Fewer terms in the Hamiltonian lead to fewer required measurements for estimating the expectation value $\langle\psi_{patient}|\hat{\mathcal{H}}_{trial}|\psi_{patient}\rangle$, minimizing the effects of sampling error, a critical challenge in the NISQ era \citep{ref-shots}.
+
+The classification results validated the efficacy of the multi-qubit model. Given the severe class imbalance in the dataset (positive cases were $~4.5\%$ for $\texttt{GR\_1}$ and $~3.4\%$ for $\texttt{TB\_1}$), the standard simple error loss function proved clinically misleading, favoring high accuracy and specificity at the expense of nearly zero sensitivity (e.g., Sensitivity$=0.125$ for $\texttt{GR\_1}$). 
+
+The optimization based on the balanced error loss function, however, delivered highly relevant diagnostic results. For the $\texttt{GR\_1}$ status, a balanced accuracy of $89.9$ successfully identifying 7/8 drug-resistant patients (Sensitivity$=0.875$). For the $\texttt{TB\_1}$ status, a balanced accuracy of $82.7$, successfully identifyied 4/6 co-infected patients (Sensitivity$=0.667$).
+
+This performance confirms that the proposed quantum classifier can effectively distinguish between minority and majority classes by focusing on the underlying feature correlations, thereby providing a clinically valuable result that overcomes the limitations of traditional models in imbalanced settings.
+
+The successful application of this multi-qubit entangling ansatz to a real world imbalanced biomedical classification problem, is a powerful demonstration of the potential of variational quantum algorithms in the NISQ era \citep{ref-raqml}. The model leverages the strengths of quantum computation, the capacity for expressive state preparation and the efficient estimation of Hamiltonian expectation values, while keeping the circuit depth and number of required qubits minimal.
+
+As quantum hardware continues to improve, the move from this two-qubit system to models with $n>2$ qubits will naturally pave the way for further, more accurate models. Higher-qubit ansätze will allow for the encoding of even more clinical and omics features, while the fundamental clinical Hamiltonian principle will continue to serve as a powerful engine for identifying optimal, interpretable, and parsimonious biomarker combinations. This hybrid quantum-classical approach thus represents a promising direction for achieving the goal of precision medicine through quantum machine learning.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\section{Conclusions}
+
+%This section is not mandatory, but can be added to the manuscript if the discussion is unusually long or complex.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\section{Patents}
+
+%This section is not mandatory, but may be added if there are patents resulting from the work reported in this manuscript.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\vspace{6pt} 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% optional
+%\supplementary{The following supporting information can be downloaded at:  \linksupplementary{s1}, Figure S1: title; Table S1: title; Video S1: title.}
+
+% Only for journal Methods and Protocols:
+% If you wish to submit a video article, please do so with any other supplementary material.
+% \supplementary{The following supporting information can be downloaded at: \linksupplementary{s1}, Figure S1: title; Table S1: title; Video S1: title. A supporting video article is available at doi: link.}
+
+% Only used for preprtints:
+% \supplementary{The following supporting information can be downloaded at the website of this paper posted on \href{https://www.preprints.org/}{Preprints.org}.}
+
+% Only for journal Hardware:
+% If you wish to submit a video article, please do so with any other supplementary material.
+% \supplementary{The following supporting information can be downloaded at: \linksupplementary{s1}, Figure S1: title; Table S1: title; Video S1: title.\vspace{6pt}\\
+%\begin{tabularx}{\textwidth}{lll}
+%\toprule
+%\textbf{Name} & \textbf{Type} & \textbf{Description} \\
+%\midrule
+%S1 & Python script (.py) & Script of python source code used in XX \\
+%S2 & Text (.txt) & Script of modelling code used to make Figure X \\
+%S3 & Text (.txt) & Raw data from experiment X \\
+%S4 & Video (.mp4) & Video demonstrating the hardware in use \\
+%... & ... & ... \\
+%\bottomrule
+%\end{tabularx}
+%}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\authorcontributions{Conceptualization; methodology; software; validation; formal analysis; investigation; resources; data curation; writing---original draft preparation; writing---review and editing; visualization; supervision; project administration; Juan Pablo Acuña González, Moisés Sánchez Adame and Oscar Montiel. All authors have read and agreed to the published version of the manuscript.}
+
+\funding{This research received no external funding.}
+
+%\institutionalreview{In this section, you should add the Institutional Review Board Statement and approval number, if relevant to your study. You might choose to exclude this statement if the study did not require ethical approval. Please note that the Editorial Office might ask you for further information. Please add “The study was conducted in accordance with the Declaration of Helsinki, and approved by the Institutional Review Board (or Ethics Committee) of NAME OF INSTITUTE (protocol code XXX and date of approval).” for studies involving humans. OR “The animal study protocol was approved by the Institutional Review Board (or Ethics Committee) of NAME OF INSTITUTE (protocol code XXX and date of approval).” for studies involving animals. OR “Ethical review and approval were waived for this study due to REASON (please provide a detailed justification).” OR “Not applicable” for studies not involving humans or animals.}
+
+%\informedconsent{Any research article describing a study involving humans should contain this statement. Please add ``Informed consent was obtained from all subjects involved in the study.'' OR ``Patient consent was waived due to REASON (please provide a detailed justification).'' OR ``Not applicable'' for studies not involving humans. You might also choose to exclude this statement if the study did not involve humans.
+
+%Written informed consent for publication must be obtained from participating patients who can be identified (including by the patients themselves). Please state ``Written informed consent has been obtained from the patient(s) to publish this paper'' if applicable.}
+
+\dataavailability{The dataset supporting the reported results, known as the $\texttt{qphen}$ data set, is publicly available and accessible through the CRAN R package distribution, via the package $\texttt{qvirus}$ at \url{https://cran.r-project.org/web/packages/qvirus/index.html} and the associated GitHub repository at \url{https://github.com/juanv66x/qvirus}} 
+
+% Only for journal Drones
+%\durcstatement{Current research is limited to the [please insert a specific academic field, e.g., XXX], which is beneficial [share benefits and/or primary use] and does not pose a threat to public health or national security. Authors acknowledge the dual-use potential of the research involving xxx and confirm that all necessary precautions have been taken to prevent potential misuse. As an ethical responsibility, authors strictly adhere to relevant national and international laws about DURC. Authors advocate for responsible deployment, ethical considerations, regulatory compliance, and transparent reporting to mitigate misuse risks and foster beneficial outcomes.}
+
+% Only for journal Nursing Reports
+%\publicinvolvement{Please describe how the public (patients, consumers, carers) were involved in the research. Consider reporting against the GRIPP2 (Guidance for Reporting Involvement of Patients and the Public) checklist. If the public were not involved in any aspect of the research add: ``No public involvement in any aspect of this research''.}
+%
+%% Only for journal Nursing Reports
+%\guidelinesstandards{Please add a statement indicating which reporting guideline was used when drafting the report. For example, ``This manuscript was drafted against the XXX (the full name of reporting guidelines and citation) for XXX (type of research) research''. A complete list of reporting guidelines can be accessed via the equator network: \url{https://www.equator-network.org/}.}
+%
+%% Only for journal Nursing Reports
+%\useofartificialintelligence{Please describe in detail any and all uses of artificial intelligence (AI) or AI-assisted tools used in the preparation of the manuscript. This may include, but is not limited to, language translation, language editing and grammar, or generating text. Alternatively, please state that “AI or AI-assisted tools were not used in drafting any aspect of this manuscript”.}
+
+%\acknowledgments{In this section you can acknowledge any support given which is not covered by the author contribution or funding sections. This may include administrative and technical support, or donations in kind (e.g., materials used for experiments). Where GenAI has been used for purposes such as generating text, data, or graphics, or for study design, data collection, analysis, or interpretation of data, please add “During the preparation of this manuscript/study, the author(s) used [tool name, version information] for the purposes of [description of use]. The authors have reviewed and edited the output and take full responsibility for the content of this publication.”}
+
+\conflictsofinterest{The authors declare no conflicts of interest.} 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Optional
+
+%% Only for journal Encyclopedia
+%\entrylink{The Link to this entry published on the encyclopedia platform.}
+
+\abbreviations{Abbreviations}{
+The following abbreviations are used in this manuscript:
+\\
+
+\noindent 
+\begin{tabular}{@{}ll}
+QML & Quantum Machine Learning\\
+QSAR & Qualitative Structure-Activity Relationship\\
+QNNs & Quantum Neural Networks\\
+EHR & Electronic Health Records\\
+VQE & Variational Quantum Eigensolver\\
+NISQ & Noisy Intermediate-Scale Quantum\\
+QPE & Quantum Phase Estimation\\
+VQC & Variational Quantum Classifier\\
+CNOT & Controlled-Not\\
+QAOA & Quantum Approximate Optimization Algorithm\\
+HIV & Human Immunodeficiency Virus\\
+miRNA & MicroRNA\\
+QUBO & Quadratic Unconstrained Binary Optimization\\
+PrEP & Pre-Exposure Prophylaxis\\
+SARS-CoV-2 & Severe Acute Respiratory Syndrome Coronavirus 2\\ 
+QLSTM & Quantum Long Short-Term Memory\\
+LQNN & Liquid Neural Network\\
+QPCA & Quantum Principal Component Analyisis\\
+LLMs & Large Language Models\\
+TB & Tuberculosis\\
+CRAN & Comprehensive R Archive Network\\
+TP & True Positives\\
+TN & True Negatives\\
+FN & False Negatives\\
+FP & False Positives\\
+FSE & Finite Sampling Error
+\end{tabular}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Optional
+%\appendixtitles{no} % Leave argument "no" if all appendix headings stay EMPTY (then no dot is printed after "Appendix A"). If the appendix sections contain a heading then change the argument to "yes".
+%\appendixstart
+%\appendix
+%\section[\appendixname~\thesection]{}
+%\subsection[\appendixname~\thesubsection]{}
+%The appendix is an optional section that can contain details and data supplemental to the main text---for example, explanations of experimental details that would disrupt the flow of the main text but nonetheless remain crucial to understanding and reproducing the research shown; figures of replicates for experiments of which representative data are shown in the main text can be added here if brief, or as Supplementary Data. Mathematical proofs of results not central to the paper can be added as an appendix.
+
+%\begin{table}[H] 
+%\caption{This is a table caption.\label{tab5}}
+%\newcolumntype{C}{>{\centering\arraybackslash}X}
+%\begin{tabularx}{\textwidth}{CCC}
+%\toprule
+%\textbf{Title 1}	& \textbf{Title 2}	& \textbf{Title 3}\\
+%\midrule
+%Entry 1		& Data			& Data\\
+%Entry 2		& Data			& Data\\
+%\bottomrule
+%\end{tabularx}
+%\end{table}
+
+%\section[\appendixname~\thesection]{}
+%All appendix sections must be cited in the main text. In the appendices, Figures, Tables, etc. should be labeled, starting with ``A''---e.g., Figure A1, Figure A2, etc.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\isPreprints{}{% This command is only used for ``preprints''.
+\begin{adjustwidth}{-\extralength}{0cm}
+%} % If the paper is ``preprints'', please uncomment this parenthesis.
+%\printendnotes[custom] % Un-comment to print a list of endnotes
+
+\reftitle{References}
+
+% Please provide either the correct journal abbreviation (e.g. according to the “List of Title Word Abbreviations” http://www.issn.org/services/online-services/access-to-the-ltwa/) or the full name of the journal.
+% Citations and References in Supplementary files are permitted provided that they also appear in the reference list here. 
+
+%=====================================
+% References, variant A: external bibliography
+%=====================================
+% \bibliography{your_external_BibTeX_file}
+
+%=====================================
+% References, variant B: internal bibliography
+%=====================================
+
+% ACS format
+\isAPAandChicago{}{%
+\begin{thebibliography}{999}
+% Reference 0.1
+\bibitem[Schuld1(2018)]{ref-slqc}
+Schuld, M.; Petruccione, F. \textit{Supervised Learning with Quantum Computers}; Springer: Berlin/Heidelberg, Germany, 2018.
+% Reference 0.2
+\bibitem[Wittek1(2014)]{ref-wqcmdm}
+Wittek, P. \textit{Quantum Machine Learning: What Quantum Computing Means to Data Mining}; Elsevier: Amsterdam, The Netherlands, 2014.
+% Reference 0.3
+\bibitem[Martin1(2022)]{ref-qmlt}
+Martín-Guerrero, J.D.; Lamata, L. Quantum Machine Learning: A tutorial. {\em Neurocomputing} {\bf 2022}, {\em 470}, 457--461.
+% Reference 0.4
+\bibitem[Zhang1(2022)]{ref-raqml}
+Zhang, Y.; Ni, Q. Recent Advances in Quantum Machine Learning. {\em Quantum Eng.} {\bf 2020}, {\em 2}.
+% Reference 0.5
+\bibitem[Ciliberto1(2018)]{ref-qmlcp}
+Ciliberto, C.; Herbster, M.; Ialongo, A.D.; Pontil, M.; Rocchetto, A.; Severini, S.; Wossnig, L. Quantum machine learning: a classical perspective. {\em Proc. R. Soc.} {\bf 2018}, {\em 474}, 20170551.
+% Reference 0.6
+\bibitem[Cerezo1(2022)]{ref-coqml}
+Cerezo, M.; Verdon, G.; Huang, H.Y.; Cincio, L.; Coles, P.J. Challenges and opportunities in quantum machine learning. {\em Nat. Comp. Sci.} {\bf 2022}, {\em 2}, 567--576.
+% Reference 0.7
+\bibitem[Huang1(2016)]{ref-pdqml}
+Huang, H.Y.; Broughton, M.; Mohseni, M.; Babbush, R.; Boixo, S.; Neven, H.; McClean, J.R. Power of data in quantum machine learning. {\em Nat. Commun.} {\bf 2021}, {\em 12}, 2631.
+% Reference 0.8
+\bibitem[Zeguendry1(2023)]{ref-qmlrcs}
+Zeguendry, A.; Jarir, Z.; Quafafou, M. Quantum Machine Learning: A Review and Case Studies. {\em Entropy} {\bf 2023}, {\em 25}, 287.
+% Reference 0.9
+\bibitem[McClean2(2018)]{ref-bpqnn}
+McClean, J.R.; Boixo, S.; Smelyanskiy, V. N.; Babbush, R.; Neven, H. Barren plateaus in quantum neural network training landscapes. {\em Nat. Commun.} {\bf 2018}, {\em 9}, 4812.
+% Reference 0.10
+\bibitem[Maheshwari1(2022)]{ref-qmlabd}
+Maheshwari, D.; Garcia-Zapirain, B.; Sierra-Sosa; D. Quantum Machine Learning Applications in the Biomedical Domain: A Systematic Review. {\em IEEE Access} {\bf 2022}, {\em 10}, 80463--80484.
+% Reference 0.11
+\bibitem[Baiardi1(2024)]{ref-qcbm}
+Baiardi, A.; Christandl, M.; Reiher, M. Quantum Computing for Molecular Biology. {\em ChemBioChem} {\bf 2024}, {\em 24}, e202300120 (1 of 24).
+% Reference 0.12
+\bibitem[Chiang1(2025)]{ref-qqsar}
+Chiang, W.Y.; Kao, P.Y.; Yeh, T.L.; Yang, Y.C.; Lin, Y.C.; Zhavoronkov, A. Enhancing Drug Discovery: Quantum Machine Learning for QSAR Prediction with Incomplete Data. {\em arXiv} {\bf 2025}, {\em arXiv:2501.13395}.
+% Reference 0.13
+\bibitem[Li1(2018)]{ref-qascb}
+Li, R. Y.; Di Felice, R.; Rohs, R.; Lidar, D. A. Quantum annealing versus classical machine learning applied to a simplified computational biology problem. {\em npj Quantum Information} {\bf 2018}, {\em 4}.
+% Reference 0.14
+\bibitem[Li2(2021)]{ref-qpiml}
+Li, R. Y.; Gujja, S.; Bajaj, S. R.; Gamel, O. E.; Cilfone, N.; Gulcher, J. R.; Lidar, D. A.; Chittenden, T. W. Quantum processor-inspired machine learning in the biomedical sciences. {\em Patterns} {\bf 2021}, {\em 2}, 100246.
+% Reference 0.15
+\bibitem[Priyadharshini1(2025)]{ref-qproteo}
+Priyadharshini, M.; Raju, B. D.; Banu, A. F.; Kumar, P. J.; Murugesh, V.; Rybin, O. A quantum machine learning framework for predicting drug sensitivity in multiple myeloma using proteomic data. {\em Scientific Reports} {\bf 2025}, {\em 15}, 26553.
+% Reference 0.16
+\bibitem[Prajapati1(2023)]{ref-qmlbc}
+Prajapati, J.B., Paliwal, H., Prajapati, B.G., Saikia, S., Pandey, R. Quantum Machine Learning in Prediction of Breast Cancer. In {\em Quantum Computing: A Shift from Bits to Qubits. Studies in Computational Intelligence}; Pandey, R., Srivastava, N., Singh, N.K., Tyagi, K., Eds; Springer, Singapore, 2023; pp 351--382. 
+% Reference 0.17
+\bibitem[Singh1(2025)]{ref-qmlgda}
+Singh, N.; Pokhrel, S. R. Modeling Quantum Machine Learning for Genomic Data Analysis. {\em arXiv} {\bf 2025}, {\em arXiv:2501.08193}.
+% Reference 0.18
+\bibitem[Pomarico1(2025)]{ref-qmllsm}
+Pomarico, D.; Fanizzi, A.; Amoroso, N.; Bellotti, R.; Biafora, A.; Bove, S.; Didonna, V.; La Forgia, D.; Pastena, M.I.; Tamborra, P.; Zito, A.; Lorusso, V.; Massafra, R. A Proposal of Quantum-Inspired Machine Learning for Medical Purposes: An Application Case. {\em Mathematics} {\bf 2021}, {\em 9} , 410.
+% Reference 0.19
+\bibitem[Flother1(2025)]{ref-qcebd}
+Fl\"other, F. F.; Blankenberg, D.; Demidik, M.; Jansen, K.; Krishnakumar, R.; Krishnakumar, R.; Laanait, N.; Parida, L.; Saab, C.; Utros, F. How quantum computing can enhance biomarker discovery for multi-factorial diseases. {\em Patterns} {\bf 2025}, {\em 6}, 101236.
+% Reference 0.20
+\bibitem[Peruzzo1(2014)]{ref-VQE}
+Peruzzo, A.; McClean, J.; Shadbolt, P.; Yung, M. H.; Zhou, X. Q.; Love, P. J.; Aspuru-Guzik, A.; O'Brien, J. L. A variational eigenvalue solver on a photonic quantum processor. {\em Nat. Commun.} {\bf 2014}, {\em 5}, 4213.
+% Reference 0.21
+\bibitem[McClean1(2016)]{ref-thvqe}
+McClean, J.R.; Romero, J.; Babbush, R.; Aspuru-Guzik, A. The theory of variational hybrid quantum-classical algorithms. {\em New J. Phys.} {\bf 2016}, {\em 18}, 023023.
+% Reference 0.22
+\bibitem[Kuroiwa1(2021)]{ref-pmvqe}
+Kuroiwa, K.; Nakagawa, Y.O. Penalty methods for a variational quantum eigensolver. {\em Phys. Rev. Res.} {\bf 2021}, {\em 3}, 013197.
+% Reference 0.23
+\bibitem[Huggins1(2021)]{ref-novqe}
+Huggins, W. J.; Lee, J.; Baek, U.; O'Gorman, B.; Whaley, K. B. A non-orthogonal variational quantum eigensolver. {\em New J. Phys.} {\bf 2020}, {\em 22}, 073009.
+% Reference 0.24
+\bibitem[Zhang2(2022)]{ref-vqercc}
+Zhang, Y.; Cincio, L.; Negre, C.F.A.; Czarnik, P.; Coles, P.J.; Anisimov, P.M.; Mniszewski, S.M.; Tretiak, S.; Dub, P.A. Variational quantum eigensolver with reduced circuit complexity. {\em npj Quantum Inf.} {\bf 2022}, {\em 8}, 96.
+% Reference 0.25
+\bibitem[Ferguson1(2021)]{ref-mbvqe}
+Ferguson, R.R.; Dellantonio, L.; Al Balushi, A.; Jansen, K.; Dür, W.; Muschik, C.A. A measurement-based variational quantum eigensolver. {\em Phys. Rev. Lett.} {\bf 2021}, {\em 126}, 407.
+% Reference 0.26
+\bibitem[Liu1(2019)]{ref-vqefq}
+Liu, J.G.; Zhang, Y.H.; Wan, Y.; Wang, L. Variational quantum eigensolver with fewer qubits. {\em Phys. Rev. Res.} {\bf 2021}, {\em 1}, 023025.
+% Reference 0.27
+\bibitem[Wang1(2019)]{ref-avqe}
+Wang, D.; Higgott, O.; Brierley, S. Accelerated Variational Quantum Eigensolver. {\em Phys. Rev. Lett.} {\bf 2019}, {\em 122}, 140504.
+% Reference 0.28
+\bibitem[Kandala1(2017)]{ref-vqemm}
+Kandala, A.; Mezzacapo, A.; Temme, K.; Takita, M.; Brink, M.; Chow, J.M.; Gambetta, J.M. Hardware-efficient variational quantum eigensolver for small molecules and quantum magnets. {\em Nature} {\bf 2017}, {\em 549}, 242--246.
+% Reference 0.29
+\bibitem[Tilly1(2022)]{ref-vqermvp}
+Tilly, J.; Chen, H.; Cao, S.; Picozzi, D.; Setia, K.; Li, Y.; Grant, E.; Wossnig, L.; Rungger, I.; Booth, G.H.; Tennyson J. The Variational Quantum Eigensolver: A review of methods and best practices. {\em Phys. Rep.} {\bf 2022}, {\em 986}, 1--128.
+% Reference 0.30
+\bibitem[Narnavaram1(2025)]{ref-qsmd}
+Narnavaram, K.M.; Lo, D.C.T.; Zhang, X.; Deng, B. Quantum Synthetic Molecular Dynamics: Advanced Medical Innovations through Entangled Phenomena of Nucleic Acids. {\em EasyChair Preprint 13837} {\bf 2025}, \textit{In press}.
+% Reference 0.31
+\bibitem[Villalba1(2025)]{ref-qgnn}
+Villalba-Díez, J. Quantum drug discovery: a hybrid quantum graph neural network–variational quantum eigensolver framework for serine neutralization.  {\em Eur. Phys. J. D} {\bf 2025}, {\em 79} 81.
+% Reference 0.32
+\bibitem[Roosan1(2025)]{ref-mbqnn}
+Roosan, D.; Khan, R.; Nirzhor, S.; Khou, T.; Hai, F. Classifying Hotspots Mutations for Biosimulation with Quantum Neural Networks and Variational Quantum Eigensolver. {\em arXiv physics.chem-ph} {\bf 2025}, {\em arXiv:2507.00072}.
+% Reference 0.33
+\bibitem[Doga1(2024)]{ref-qctdo}
+Doga, W. R.; Bose, A.; Sahin M. E.; Bettencourt-Silva, J.; Pham, A.; Kim, E.; Andress, A.; Saxena, S.; Parida, L.; Robertus, J. L.; Kawaguchi, H.; Soliman, R.; Blankenberg, D. How can quantum computing be applied in clinical trial design and optimization? {\em Trends Pharmacol. Sci.} {\bf 2024}, {\bf 45}, 880--891.
+% Reference 0.34
+\bibitem[Khan1(2025)]{ref-dpvqc}
+Khan, W. R.; Kamran, M. A.; Khan M. U.; Ibrahim, M. U.; Kim, K. S.; Ali, M. U. Diabetes Prediction Using an Optimized Variational Quantum Classifier {\em Int. J. Intell. Syst.} {\bf 2025}, {\bf 1}.
+% Reference 0.35
+\bibitem[Noor1(2025)]{ref-qfscad}
+Noor, F.; Nabi, G. Quantum-Enhanced Feature Selection and Classification for Asthma Diagnosis Using a Variational Quantum Classifier. {\em MDPI AG} {\bf 2025}, \textit{In press}.
+% Reference 0.36
+\bibitem[Yadalam1(2025)]{ref-vagpi}
+Yadalam, P. K.; Natarajan, P. M.; Saeed, M. H.; Ardila, C. M. Variational Approaches for Drug-Disease-Gene Links in Periodontal Inflammation. {\em Int Dent J} {\bf 2025}, {\em 75}, 185--194  
+% Reference 0.37
+\bibitem[Rajput1(2025)]{ref-qspmd}
+Rajput, N. K.; Bansal, R. Quantum State Preparation for Medical Data: Comprehensive Methods, Implementation Challenges, and Clinical Prospects. {\em arXiv quant-ph} {\bf 2025}, {\em arXiv:2508.05063}.
+% Reference 0.38
+\bibitem[Basu1(2023)]{ref-qcct}
+Basu, S.; Born, J.; Bose, A.; Capponi, S.; Chalkia, D.; Chan, T.A.; Doga, H.; Flöther, F.F.; Getz, G.; Goldsmith, M.; Gujarati, T.; Guzmán-Sáenz, A.; Iliopoulos, D.; Jones, G.O.; Knecht, S.; Madan, D.; Maniscalco, S.; Mariella, N.; Morrone, J.A.; Najafi, K.; Pati, P.; Platt, D.; Rapsomaniki, M.A.; Ray, A.; Rhrissorrakrai, K.; Shehab, O.; Tavernelli, I.; Tolunay, M.; Utro, F.; Woerner, S.; Zhuk, S.; Garcia, J.M.; Parida, L. Towards quantum-enabled cell-centric therapeutics. {\em arXiv quant-ph} {\bf 2023}, {\em arXiv:2307.05734}. 
+% Reference 0.39
+\bibitem[Manjili1(2024)]{ref-qmtca}
+Manjili, M. H.; Manjili, S. H. The quantum model of T-cell activation: Revisiting immune response theories. {\em Scand. J. Immunol.} {\bf 2024}, {\em 100}, e:13375
+% Reference 0.40
+\bibitem[Fujii1(2020)]{ref-qmirna}
+Fujii, Y. R. The Quantum microRNA Immunity in Human Virus-Associated Diseases: Virtual Reality of HBV, HCV and HIV-1 Infection, and Hepatocellular Carcinogenesis with AI Machine Learning. {\em Arch. Clin. Biomed. Res.} {\bf 2020}, {\em 4}, 089--129.
+% Reference 0.41
+\bibitem[Roosan2(2025)]{ref-qaoahiv}
+Roosan, D.; Nirzhor, S.; Khan R.; Hai, F.; Haidar M. R. Quantum Approximate Optimization Algorithm for Spatiotemporal Forecasting of HIV Clusters. {\em arXiv cs.LG} {\bf 2025}, {\em arXiv:2507.00848}.
+% Reference 0.42
+\bibitem[Choppara1(2025)]{ref-qlstm}
+Choppara, P.; Lokesh, B. Leveraging Quantum LSTM for High-Accuracy Prediction of Viral Mutations. {\em IEEE Access} {\bf 2025}, {\em 12}, 25282--25300.
+% Reference 0.43
+\bibitem[Roosan3(2025)]{ref-psqf}
+Roosan, D.; Khan, R.; Khou, T.; Nirzhor, S.; Hai, F.; Provencher, B. Bridging Classical Molecular Dynamics and Quantum Foundations for Comprehensive Protein Structural Analysis. {\em arXiv q-bio.BM} {\bf 2025}, {\em arXiv:2506.20830}.
+% Reference 0.44
+\bibitem[Roosan4(2025)]{ref-plaq2}
+Roosan, D.; Samrose, S.; Khan, R.; Nirzhor, S.; Provencher, B. Quantum analysis of protein-ligand binding by integrating structural resolution, sequence homology, and ligand properties. In Proceedings of the Obesity, Fitness and Wellness Week, Atlanta GA, USA, 19 07 2025.
+% Reference 0.45
+\bibitem[Roosan5(2025)]{ref-phqr}
+Roosan, D.; Nirzhor, S.; Khan, R. Integrating Pharmacokinetics and Pharmacodynamics Modeling with Quantum Regression for Predicting Herbal Compound Toxicity. In Proceedings of the 2025 World Congress in Computer Science, Computer Engineering, and Applied Computing, Las Vegas, USA, 22 07 2025.   
+% Reference 0.46
+\bibitem[Roosan6(2025)]{ref-nqnn}
+Roosan, D.; Khou, T.; Nirzhor, S.; Khan, R.; Hai, F.; Essien-Aleksi, I.; Baskys, A. Harnessing Quantum and Liquid Neural Networks for Drug Repurposing in Neurology. In {\em Management Science and Industrial Engineering}; Gaol, F. L., Xu, Y., Dessouky, Y. Eds.; Advances in Transdisciplinary Engineering: Bai Island, Indonesia, 2025; pp. 29--36.
+% Reference 0.47
+\bibitem[Roosan7(2025)]{ref-cqvt}
+Roosan, D.; Khan, R.; Ashakin, M. R.; Khou, T.; Nirzhor, S.; Haider, M. R. Quantum Variational Transformer Model for Enhanced Cancer Classification. In Proceedings of the 7th International conference on Industrial Engineering and Artificial Intelligence, Krabi, Thailand, 23-25 04 2026.
+% Reference 0.48
+\bibitem[Roosan8(2025)]{ref-oqgo}
+Roosan, D.; Nirzhor, S.; Khan, R.; Hai, F. Quantum Gradient Optimized Drug Repurposing Prototype for Omics Data. In Proceedings of the 14th International Conference on Data Science, Technology and Applications, Bilbao, Spain, 10-12 06 2025.
+% Reference 0.49
+\bibitem[Acuña1(2025)]{ref-vqesq}
+Acuña González, J.P.; Sánchez Adame, M.; Montiel Ross, O.H. Variational Quantum Eigensolver for Clinical Biomarker Classification: A Hybrid Quantum-Classical Approach to HIV/TB Co-Infection and Drug Resistance Prediction. In Proceedings of the Seminar of Artificial Intelligence and Quantum Computing, Tijuana, Mexico, 16 10 2025.
+% Reference 50
+\bibitem[Acuña2(2025)]{ref-qvirus}
+Acuña González, J.P. \textit{qvirus: Quantum Computing for Analyzing CD4 Lymphocytes and Antiretroviral Therapy}, version 0.0.4; CRAN, 2025.
+% Reference 51
+\bibitem[RCore1(2025)]{ref-cran}
+R Core Team, R: A Language and Environment for Statistical Computing. R Foundation for Statistical Computing, Vienna, Austria, 2025. Available online: https://www.R-project.org/ (accessed Sep 21, 2025).
+% Reference 52
+\bibitem[Ozluer1(2022)]{ref-qgame}
+Ozluer Baser, B. Analyzing the Competition of HIV-1 Phenotypes with Quantum Game Theory. {\em GU J Sci} {\bf 2022}, {\em 35}, 1190-1198.
+% Reference 53
+\bibitem[Crawford1(2021)]{ref-shots}
+Crawford, O.; Straaten, B.V.; Wang, D.; Parks, T.; Campbell, E.; Brierley, S. Efficient quantum measurement of pauli operators in the presence of finite sampling error. {\em Quantum} {\bf 2021}, {\em 5}, 385
+
+% Reference 1
+%\bibitem[Author1(year)]{ref-journal}
+%Author~1, T. The title of the cited article. {\em Journal Abbreviation} {\bf 2008}, {\em 10}, 142--149.
+% Reference 2
+%\bibitem[Author2(year)]{ref-book1}
+%Author~2, L. The title of the cited contribution. In {\em The Book Title}; Editor 1, F., Editor 2, A., Eds.; Publishing House: City, Country, 2007; pp. 32--58.
+% Reference 3
+%\bibitem[Author1 and Author2 (year)]{ref-book2}
+%Author 1, A.; Author 2, B. \textit{Book Title}, 3rd ed.; Publisher: Publisher Location, Country, 2008; pp. 154--196.
+% Reference 4
+%\bibitem[Author4(year)]{ref-unpublish}
+%Author 1, A.B.; Author 2, C. Title of Unpublished Work. \textit{Abbreviated Journal Name} year, \textit{phrase indicating stage of publication (submitted; accepted; in press)}.
+% Reference 5
+%\bibitem[Author8(year)]{ref-url}
+%Title of Site. Available online: URL (accessed on Day Month Year).
+% Reference 6
+%\bibitem[Author6(year)]{ref-proceeding}
+%Author 1, A.B.; Author 2, C.D.; Author 3, E.F. Title of presentation. In Proceedings of the Name of the Conference, Location of Conference, Country, Date of Conference (Day Month Year); Abstract Number (optional), Pagination (optional).
+% Reference 7
+%\bibitem[Author7(year)]{ref-thesis}
+%Author 1, A.B. Title of Thesis. Level of Thesis, Degree-Granting University, Location of University, Date of Completion.
+\end{thebibliography}
+}
+
+% Chicago format (Used for journal: arts, genealogy, histories, humanities, jintelligence, laws, literature, religions, risks, socsci)
+\isChicagoStyle{%
+\begin{thebibliography}{999}
+% Reference 1
+%\bibitem[Aranceta-Bartrina(1999a)]{ref-journal}
+%Aranceta-Bartrina, Javier. 1999a. Title of the cited article. \textit{Journal Title} 6: 100--10.
+% Reference 2
+%\bibitem[Aranceta-Bartrina(1999b)]{ref-book1}
+%Aranceta-Bartrina, Javier. 1999b. Title of the chapter. In \textit{Book Title}, 2nd ed. Edited by Editor 1 and Editor 2. Publication place: Publisher, vol. 3, pp. 54–96.
+% Reference 3
+%\bibitem[Baranwal and Munteanu {[1921]}(1955)]{ref-book2}
+%Baranwal, Ajay K., and Costea Munteanu. 1955. \textit{Book Title}. Publication place: Publisher, pp. 154--96. First published 1921 (op-tional).
+% Reference 4
+%\bibitem[Berry and Smith(1999)]{ref-thesis}
+%Berry, Evan, and Amy M. Smith. 1999. Title of Thesis. Level of Thesis, Degree-Granting University, City, Country. Identifi-cation information (if available).
+% Reference 5
+%\bibitem[Cojocaru et al.(1999)]{ref-unpublish}
+%Cojocaru, Ludmila, Dragos Constatin Sanda, and Eun Kyeong Yun. 1999. Title of Unpublished Work. \textit{Journal Title}, phrase indicating stage of publication.
+% Reference 6
+%\bibitem[Driver et al.(2000)]{ref-proceeding}
+%Driver, John P., Steffen Rohrs, and Sean Meighoo. 2000. Title of Presentation. In \textit{Title of the Collected Work} (if available). Paper presented at Name of the Conference, Location of Conference, Date of Conference.
+% Reference 7
+%\bibitem[Harwood(2008)]{ref-url}
+%Harwood, John. 2008. Title of the cited article. Available online: URL (accessed on Day Month Year).
+\end{thebibliography}
+}{}
+
+% APA format (Used for journal: admsci, behavsci, businesses, econometrics, economies, education, ejihpe, games, humans, ijfs, journalmedia, jrfm, languages, psycholint, publications, tourismhosp, youth)
+\isAPAStyle{%
+\begin{thebibliography}{999}
+% Reference 1
+\bibitem[\protect\citeauthoryear{Azikiwe \BBA\ Bello}{{2020a}}]{ref-journal}
+Azikiwe, H., \& Bello, A. (2020a). Title of the cited article. \textit{Journal Title}, \textit{Volume}(Issue), 
+Firstpage--Lastpage/Article Number.
+% Reference 2
+\bibitem[\protect\citeauthoryear{Azikiwe \BBA\ Bello}{{2020b}}]{ref-book1}
+Azikiwe, H., \& Bello, A. (2020b). \textit{Book title}. Publisher Name.
+% Reference 3
+\bibitem[Davison(1623/2019)]{ref-book2}
+Davison, T. E. (2019). Title of the book chapter. In A. A. Editor (Ed.), \textit{Title of the book: Subtitle} 
+(pp. Firstpage--Lastpage). Publisher Name. (Original work published 1623) (Optional).
+% Reference 4
+\bibitem[Fistek et al.(2017)]{ref-proceeding}
+Fistek, A., Jester, E., \& Sonnenberg, K. (2017, Month Day). Title of contribution [Type of contribution]. Conference Name, Conference City, Conference Country.
+% Reference 5
+\bibitem[Hutcheson(2012)]{ref-thesis}
+Hutcheson, V. H. (2012). \textit{Title of the thesis} [XX Thesis, Name of Institution Awarding the Degree].
+% Reference 6
+\bibitem[Lippincott \& Poindexter(2019)]{ref-unpublish}
+Lippincott, T., \& Poindexter, E. K. (2019). \textit{Title of the unpublished manuscript} [Unpublished manuscript/Manuscript in prepara-tion/Manuscript submitted for publication]. Department Name, Institution Name.
+% Reference 7
+\bibitem[Harwood(2008)]{ref-url}
+Harwood, J. (2008). \textit{Title of the cited article}. Available online: URL (accessed on Day Month Year).
+\end{thebibliography}
+}{}
+
+% If authors have biography, please use the format below
+%\section*{Short Biography of Authors}
+%\bio
+%{\raisebox{-0.35cm}{\includegraphics[width=3.5cm,height=5.3cm,clip,keepaspectratio]{Definitions/author1.pdf}}}
+%{\textbf{Firstname Lastname} Biography of first author}
+%
+%\bio
+%{\raisebox{-0.35cm}{\includegraphics[width=3.5cm,height=5.3cm,clip,keepaspectratio]{Definitions/author2.jpg}}}
+%{\textbf{Firstname Lastname} Biography of second author}
+
+% For the MDPI journals use author-date citation, please follow the formatting guidelines on http://www.mdpi.com/authors/references
+% To cite two works by the same author: \citeauthor{ref-journal-1a} (\citeyear{ref-journal-1a}, \citeyear{ref-journal-1b}). This produces: Whittaker (1967, 1975)
+% To cite two works by the same author with specific pages: \citeauthor{ref-journal-3a} (\citeyear{ref-journal-3a}, p. 328; \citeyear{ref-journal-3b}, p.475). This produces: Wong (1999, p. 328; 2000, p. 475)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% for journal Sci
+%\reviewreports{\\
+%Reviewer 1 comments and authors’ response\\
+%Reviewer 2 comments and authors’ response\\
+%Reviewer 3 comments and authors’ response
+%}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\PublishersNote{}
+%\isPreprints{}{% This command is only used for ``preprints''.
+\end{adjustwidth}
+%} % If the paper is ``preprints'', please uncomment this parenthesis.
+\end{document}
+

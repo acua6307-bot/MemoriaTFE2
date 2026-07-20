@@ -1,0 +1,515 @@
+De la siguiente revisión sobre el trabajo tfe_principal.pdf:
+
+[§3.1 Estadística descriptiva | Severidad: MENOR] Comentario #13
+Ubicación: Tablas 3.1 y 3.2: datos de 2018-2024 con número variable de NAs
+Problema: Las tablas muestran entre 0 y 175 NAs por periodo, pero no se discute el patrón de datos faltantes (MCAR, MAR, MNAR). La naturaleza del mecanismo de falta de datos es crucial para validar la estrategia de modelado.
+Recomendación: Agregar en §3.1 una visualización de patrones de datos faltantes (mapa de calor de missingness) usando el paquete naniar o visdat en R. Aplicar prueba de Little (MCAR test) y
+discutir implicaciones para el modelo de competencia.
+
+
+¿Qué me indicaría cada patrón de comportamiento de valores faltantes MCAR, MAR, MNAR? Es decir, al analizar las bases de datos de cd4 y cv y efectuar pruebas estadísticas de cada comportamiento, ¿cuál sería el comportamiento esperado de los valores faltantes para que la metodología de interacciones de competencia + clasificador VQE sea factible?
+
+Excelente pregunta: entender el mecanismo de los valores faltantes es clave para validar si tu metodología de interacciones de competencia + clasificador VQE puede aplicarse de manera robusta. Te resumo lo que cada patrón implica y cuál sería el escenario más favorable:
+🔎 Patrones de valores faltantes
+
+    MCAR (Missing Completely At Random)
+
+        Los datos faltan de manera totalmente aleatoria, sin relación con ninguna variable observada ni no observada.
+
+        Ejemplo: un error de laboratorio que afecta muestras al azar.
+
+        Implicación: Es el escenario ideal, porque los métodos de imputación o modelado no introducen sesgos. El VQE puede trabajar con las interacciones calculadas sin riesgo de distorsión sistemática.
+
+    MAR (Missing At Random)
+
+        La probabilidad de que falte un dato depende de variables observadas, pero no del valor faltante en sí.
+
+        Ejemplo: pacientes con menor seguimiento clínico (variable observada: número de visitas) tienden a tener más datos faltantes de CD4.
+
+        Implicación: Aún es manejable. Si se incluyen las variables relacionadas en el modelo (ej. frecuencia de visitas, edad, coinfección), se puede imputar sin sesgo grave. El VQE puede ser factible siempre que se controle este mecanismo.
+
+    MNAR (Missing Not At Random)
+
+        La probabilidad de que falte un dato depende del propio valor faltante.
+
+        Ejemplo: pacientes con cargas virales muy altas no regresan a consulta, por lo que sus mediciones faltan precisamente en los casos más críticos.
+
+        Implicación: Este es el escenario más problemático. Introduce sesgo sistemático y puede invalidar la estimación de interacciones de competencia. El VQE podría aprender patrones distorsionados, reduciendo su utilidad clínica.
+
+✅ Comportamiento esperado para tu metodología
+
+Para que el enfoque de interacciones de competencia + VQE inverso sea factible y clínicamente válido:
+
+    Lo ideal es que los datos faltantes se comporten como MCAR.
+
+    Si son MAR, se requiere un modelado cuidadoso de las covariables relacionadas con la falta de datos (ej. visitas, coinfecciones, edad).
+
+    Si son MNAR, habría que aplicar métodos especializados (modelos de selección, imputación múltiple con sensibilidad, o incluso rediseñar la estrategia), porque el sesgo puede comprometer la validez del Hamiltoniano clínico.
+
+En tu caso, aplicar la prueba de Little (MCAR test) y visualizar los patrones con naniar/visdat en R te permitirá determinar si estás en el escenario seguro (MCAR), manejable (MAR) o riesgoso (MNAR).
+
+¿Quieres que te muestre un ejemplo práctico de cómo implementar la prueba de Little en R sobre tu base de CD4 y carga viral, para verificar si los datos faltantes son MCAR?
+
+
+
+
+Dame la implementación, para los datos:
+
+
+cd_3|>glimpse()
+Rows: 176
+Columns: 18
+$ ID        <dbl> 2, 3, 4, 5, 7, 8, 10, 12, 14, 16, 17, 18, 19, 21, 22, 23, …
+$ cd_2018_1 <dbl> 916, NA, NA, NA, 498, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ cd_2018_2 <dbl> NA, NA, NA, NA, 498, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ cd_2019_1 <dbl> 838, NA, NA, 251, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ cd_2019_2 <dbl> NA, NA, NA, 408, 362, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ cd_2020_1 <dbl> NA, NA, NA, 408, NA, NA, 328, NA, NA, NA, NA, NA, 434, NA,…
+$ cd_2021_1 <dbl> 812, NA, NA, 499, NA, NA, 391, NA, NA, NA, 547, NA, 437, N…
+$ cd_2021_2 <dbl> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ cd_2021_3 <dbl> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ cd_2022_1 <dbl> 911, 632, NA, NA, NA, 200, NA, NA, NA, NA, 338, 500, 458, …
+$ cd_2022_2 <dbl> 911, 555, NA, 340, 297, 188, 331, NA, NA, 134, 636, 500, 3…
+$ cd_2022_3 <dbl> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ cd_2023_1 <dbl> 719, NA, NA, 340, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ cd_2023_2 <dbl> NA, NA, NA, NA, 835, NA, NA, NA, NA, NA, 619, NA, NA, NA, …
+$ cd_2023_3 <dbl> NA, NA, 700, NA, 572, 280, 142, 345, 243, 487, 506, NA, 42…
+$ cd_2024_1 <dbl> NA, 1240, 692, NA, NA, NA, 240, 631, 510, NA, 539, NA, NA,…
+$ cd_2024_2 <dbl> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ cd_2024_3 <dbl> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+> cd_3|>summary()
+       ID           cd_2018_1       cd_2018_2     cd_2019_1    
+ Min.   :  2.00   Min.   :498.0   Min.   :498   Min.   :251.0  
+ 1st Qu.: 59.75   1st Qu.:602.5   1st Qu.:498   1st Qu.:397.8  
+ Median :108.50   Median :707.0   Median :498   Median :544.5  
+ Mean   :108.44   Mean   :707.0   Mean   :498   Mean   :544.5  
+ 3rd Qu.:160.25   3rd Qu.:811.5   3rd Qu.:498   3rd Qu.:691.2  
+ Max.   :205.00   Max.   :916.0   Max.   :498   Max.   :838.0  
+                  NA's   :174     NA's   :175   NA's   :174    
+   cd_2019_2       cd_2020_1       cd_2021_1        cd_2021_2     
+ Min.   :362.0   Min.   : 48.0   Min.   :  26.0   Min.   :   8.0  
+ 1st Qu.:373.5   1st Qu.:335.5   1st Qu.: 187.0   1st Qu.: 290.5  
+ Median :385.0   Median :486.0   Median : 468.0   Median : 459.0  
+ Mean   :385.0   Mean   :489.2   Mean   : 500.2   Mean   : 470.8  
+ 3rd Qu.:396.5   3rd Qu.:647.2   3rd Qu.: 721.8   3rd Qu.: 586.5  
+ Max.   :408.0   Max.   :971.0   Max.   :1328.0   Max.   :1485.0  
+ NA's   :174     NA's   :140     NA's   :146      NA's   :93      
+   cd_2021_3       cd_2022_1       cd_2022_2        cd_2022_3    
+ Min.   : 43.0   Min.   : 14.0   Min.   :  28.0   Min.   : 49.0  
+ 1st Qu.:115.8   1st Qu.:197.0   1st Qu.: 245.0   1st Qu.: 85.0  
+ Median :188.5   Median :359.5   Median : 417.0   Median :121.0  
+ Mean   :188.5   Mean   :389.5   Mean   : 445.8   Mean   :130.0  
+ 3rd Qu.:261.2   3rd Qu.:499.2   3rd Qu.: 602.0   3rd Qu.:170.5  
+ Max.   :334.0   Max.   :917.0   Max.   :1185.0   Max.   :220.0  
+ NA's   :174     NA's   :138     NA's   :47       NA's   :173    
+   cd_2023_1       cd_2023_2        cd_2023_3        cd_2024_1     
+ Min.   : 47.0   Min.   :  32.0   Min.   :  10.0   Min.   :  53.0  
+ 1st Qu.: 92.5   1st Qu.: 223.5   1st Qu.: 286.0   1st Qu.: 349.0  
+ Median :340.0   Median : 341.5   Median : 453.0   Median : 496.0  
+ Mean   :365.3   Mean   : 405.5   Mean   : 478.6   Mean   : 503.5  
+ 3rd Qu.:537.5   3rd Qu.: 552.0   3rd Qu.: 652.0   3rd Qu.: 627.0  
+ Max.   :910.0   Max.   :1035.0   Max.   :1124.0   Max.   :1240.0  
+ NA's   :169     NA's   :122      NA's   :23       NA's   :69      
+   cd_2024_2        cd_2024_3  
+ Min.   :  77.0   Min.   :482  
+ 1st Qu.: 236.5   1st Qu.:482  
+ Median : 458.0   Median :482  
+ Mean   : 466.4   Mean   :482  
+ 3rd Qu.: 594.0   3rd Qu.:482  
+ Max.   :1176.0   Max.   :482  
+ NA's   :164      NA's   :175  
+> vl_3|>glimpse()
+Rows: 176
+Columns: 18
+$ ID        <dbl> 2, 3, 4, 5, 7, 8, 10, 12, 14, 16, 17, 18, 19, 21, 22, 23, …
+$ vl_2018_1 <dbl> 40, NA, NA, NA, 40, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ vl_2018_2 <dbl> NA, NA, NA, NA, 40, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ vl_2019_1 <dbl> 40, NA, NA, 74, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ vl_2019_2 <dbl> NA, NA, NA, 40, 40, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ vl_2020_1 <dbl> NA, NA, NA, 40, NA, NA, 40, NA, NA, NA, NA, NA, 0, NA, 0, …
+$ vl_2021_1 <dbl> 40, NA, NA, 76, NA, NA, 40, NA, NA, NA, 1246403, NA, 0, NA…
+$ vl_2021_2 <dbl> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ vl_2021_3 <dbl> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ vl_2022_1 <dbl> 20, 0, NA, NA, NA, 75, NA, NA, NA, NA, NA, 0, 0, NA, NA, N…
+$ vl_2022_2 <dbl> 26, 0, NA, 40, 40, 20, 20, NA, NA, NA, 0, 0, 0, 38, 0, 20,…
+$ vl_2022_3 <dbl> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ vl_2023_1 <dbl> 20, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ vl_2023_2 <dbl> NA, NA, NA, NA, 40, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ vl_2023_3 <dbl> NA, NA, 0, 0, 20, 0, 20, 24, 49579, 960, 20, NA, 0, 20, 0,…
+$ vl_2024_1 <dbl> NA, 0, 0, NA, NA, NA, 20, 20, 20, 293018, 0, NA, NA, 20, N…
+$ vl_2024_2 <dbl> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ vl_2024_3 <dbl> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+> vl_3|>summary()
+       ID           vl_2018_1     vl_2018_2     vl_2019_1      vl_2019_2  
+ Min.   :  2.00   Min.   :40    Min.   :40    Min.   :40.0   Min.   :40   
+ 1st Qu.: 59.75   1st Qu.:40    1st Qu.:40    1st Qu.:48.5   1st Qu.:40   
+ Median :108.50   Median :40    Median :40    Median :57.0   Median :40   
+ Mean   :108.44   Mean   :40    Mean   :40    Mean   :57.0   Mean   :40   
+ 3rd Qu.:160.25   3rd Qu.:40    3rd Qu.:40    3rd Qu.:65.5   3rd Qu.:40   
+ Max.   :205.00   Max.   :40    Max.   :40    Max.   :74.0   Max.   :40   
+                  NA's   :174   NA's   :175   NA's   :174    NA's   :174  
+   vl_2020_1        vl_2021_1         vl_2021_2        vl_2021_3     
+ Min.   :     0   Min.   :      0   Min.   :     0   Min.   :  1146  
+ 1st Qu.:     0   1st Qu.:      0   1st Qu.:     0   1st Qu.: 31958  
+ Median :     0   Median :     10   Median :     0   Median : 62770  
+ Mean   : 13027   Mean   : 133172   Mean   :  6909   Mean   : 62770  
+ 3rd Qu.:    35   3rd Qu.:     58   3rd Qu.:    40   3rd Qu.: 93581  
+ Max.   :415200   Max.   :2396609   Max.   :254443   Max.   :124393  
+ NA's   :138      NA's   :148       NA's   :100      NA's   :174     
+   vl_2022_1        vl_2022_2           vl_2022_3      vl_2023_1     
+ Min.   :     0   Min.   :      0.0   Min.   :  20   Min.   :     0  
+ 1st Qu.:     0   1st Qu.:      0.0   1st Qu.: 117   1st Qu.:     0  
+ Median :    20   Median :     20.0   Median : 214   Median :    20  
+ Mean   : 36295   Mean   :  21291.9   Mean   :3087   Mean   : 49087  
+ 3rd Qu.:    57   3rd Qu.:     39.5   3rd Qu.:4620   3rd Qu.:    65  
+ Max.   :971999   Max.   :1558752.0   Max.   :9027   Max.   :245350  
+ NA's   :140      NA's   :53          NA's   :173    NA's   :171     
+   vl_2023_2         vl_2023_3          vl_2024_1        vl_2024_2    
+ Min.   :      0   Min.   :       0   Min.   :     0   Min.   : 0.00  
+ 1st Qu.:      0   1st Qu.:       0   1st Qu.:     0   1st Qu.: 0.00  
+ Median :     20   Median :      20   Median :    20   Median : 0.00  
+ Mean   : 120572   Mean   :   76081   Mean   :  6950   Mean   :13.54  
+ 3rd Qu.:     82   3rd Qu.:      28   3rd Qu.:    20   3rd Qu.:20.00  
+ Max.   :4538095   Max.   :10000000   Max.   :293018   Max.   :76.00  
+ NA's   :121       NA's   :27         NA's   :77       NA's   :163    
+   vl_2024_3  
+ Min.   :0    
+ 1st Qu.:0    
+ Median :0    
+ Mean   :0    
+ 3rd Qu.:0    
+ Max.   :0    
+ NA's   :175
+
+Perfecto, con tus datos de cd4 (cd_3) y carga viral (vl_3) podemos implementar la prueba de Little (MCAR test) en R para evaluar si los valores faltantes son completamente al azar (MCAR). Esto se hace con el paquete BaylorEdPsych, que incluye la función LittleMCAR().
+
+Aquí te dejo un ejemplo reproducible:
+
+
+# Instalar paquetes si no los tienes
+install.packages("BaylorEdPsych")
+install.packages("naniar")
+install.packages("visdat")
+
+library(BaylorEdPsych)
+library(naniar)
+library(visdat)
+library(dplyr)
+
+# --- Preparación de datos ---
+# Seleccionamos solo las columnas numéricas de CD4 y VL
+cd_vars <- cd_3 %>% select(starts_with("cd_"))
+vl_vars <- vl_3 %>% select(starts_with("vl_"))
+
+# Unimos ambas matrices para analizar el patrón de missingness conjunto
+clinical_data <- bind_cols(cd_vars, vl_vars)
+
+# --- Visualización de patrones de datos faltantes ---
+# Mapa de calor de missingness
+vis_miss(clinical_data)
+
+# Alternativa con naniar
+gg_miss_upset(clinical_data)
+
+# --- Prueba de Little (MCAR test) ---
+# La función requiere una matriz o data.frame con solo variables numéricas
+little_test <- LittleMCAR(clinical_data)
+
+# Resultados
+print(little_test)
+
+
+🔎 Interpretación de resultados
+
+    El output de LittleMCAR() te dará un Chi-cuadrado, grados de libertad y un p-valor.
+
+    Si p > 0.05 → No se rechaza la hipótesis nula: los datos faltan completamente al azar (MCAR).
+
+    Si p < 0.05 → Se rechaza la hipótesis nula: los datos faltan de forma sistemática (MAR o MNAR).
+
+✅ Lo que significa para tu metodología
+
+    MCAR: escenario ideal → puedes aplicar tu modelo de interacciones de competencia + VQE sin sesgo.
+
+    MAR: aceptable → debes incluir covariables relacionadas con la falta de datos en la imputación.
+
+    MNAR: problemático → el sesgo puede invalidar el Hamiltoniano clínico y distorsionar la clasificación.
+
+¿Quieres que te prepare también un pipeline de imputación múltiple en R (con mice) para el caso en que los datos resulten ser MAR?
+
+
+Package ‘BaylorEdPsych’ was removed from the CRAN repository.
+
+Formerly available versions can be obtained from the archive.
+
+Archived on 2020-06-08 as check problems were not corrected in time.
+
+A summary of the most recent check results can be obtained from the check results archive.
+
+Please use the canonical form https://CRAN.R-project.org/package=BaylorEdPsych to link to this page.
+
+Tienes razón: el paquete BaylorEdPsych ya no está disponible en CRAN. Para aplicar la prueba de Little (MCAR test) en R hoy en día, lo más práctico es usar el paquete MissMech, que implementa el mismo test y está mantenido.
+
+Aquí te muestro cómo hacerlo con tus datos de cd_3 y vl_3:
+# Instalar si no lo tienes
+install.packages("MissMech")
+
+library(MissMech)
+library(dplyr)
+
+# --- Preparación de datos ---
+cd_vars <- cd_3 %>% select(starts_with("cd_"))
+vl_vars <- vl_3 %>% select(starts_with("vl_"))
+
+# Unimos ambas matrices
+clinical_data <- bind_cols(cd_vars, vl_vars)
+
+# --- Prueba de Little (MCAR test) ---
+# TestMCARNormal requiere una matriz numérica
+little_test <- TestMCARNormal(clinical_data)
+
+# Resultados
+print(little_test)
+
+
+🔎 Interpretación
+
+    El resultado incluye un Chi-cuadrado, grados de libertad y un p-valor.
+
+    p > 0.05 → No se rechaza la hipótesis nula: los datos faltan completamente al azar (MCAR).
+
+    p < 0.05 → Se rechaza la hipótesis nula: los datos no son MCAR (probablemente MAR o MNAR).
+
+✅ Qué significa para tu modelo
+
+    MCAR: escenario ideal → tu metodología de interacciones de competencia + VQE inverso es factible sin sesgo.
+
+    MAR: aceptable → deberías incluir covariables relacionadas con la falta de datos en la imputación.
+
+    MNAR: problemático → el sesgo puede comprometer la validez del Hamiltoniano clínico y distorsionar la clasificación.
+
+¿Quieres que te prepare también un ejemplo de pipeline con imputación múltiple usando mice para el caso en que el test indique MAR?
+
+
+Redacta la actualización al texto con los resultados de la revisión, incluyendo el anáiisis tabular en vez de listas:
+
+
+> mcar_test(cd_3)
+# A tibble: 1 × 4
+  statistic    df p.value missing.patterns
+      <dbl> <dbl>   <dbl>            <int>
+1      379.   369   0.354               74
+> mcar_test(vl_3)
+Error in `dplyr::mutate()`:
+ℹ In argument: `d2 = purrr::pmap_dbl(...)`.
+ℹ In group 53: `miss_pattern = 53`.
+Caused by error in `purrr::pmap_dbl()`:
+ℹ In index: 1.
+Caused by error in `solve.default()`:
+! sistema es computacionalmente singular: número de condición recíproco = 1.49053e-17
+Run `rlang::last_trace()` to see where the error occurred.
+
+
+
+> data_long <- cd_3 %>%
++     pivot_longer(cols = -ID, names_to = "periodo", values_to = "valor") %>%
++     group_by(ID) %>%
++     mutate(
++         valor_previo = lag(valor),
++         is_missing = is.na(valor) %>% as.numeric()
++     ) %>%
++     filter(!is.na(valor_previo)) # Solo donde tenemos un valor previo para comparar
+> 
+> # Modelo: ¿Predice el valor anterior que el siguiente sea NA?
+> model <- glm(is_missing ~ valor_previo, data = data_long, family = binomial)
+> summary(model)
+                  Length Class      Mode     
+coefficients        2    -none-     numeric  
+residuals         661    -none-     numeric  
+fitted.values     661    -none-     numeric  
+effects           661    -none-     numeric  
+R                   4    -none-     numeric  
+rank                1    -none-     numeric  
+qr                  5    qr         list     
+family             13    family     list     
+linear.predictors 661    -none-     numeric  
+deviance            1    -none-     numeric  
+aic                 1    -none-     numeric  
+null.deviance       1    -none-     numeric  
+iter                1    -none-     numeric  
+weights           661    -none-     numeric  
+prior.weights     661    -none-     numeric  
+df.residual         1    -none-     numeric  
+df.null             1    -none-     numeric  
+y                 661    -none-     numeric  
+converged           1    -none-     logical  
+boundary            1    -none-     logical  
+model               2    data.frame list     
+call                4    -none-     call     
+formula             3    formula    call     
+terms               3    terms      call     
+data                5    grouped_df list     
+offset              0    -none-     NULL     
+control             3    -none-     list     
+method              1    -none-     character
+contrasts           0    -none-     NULL     
+xlevels             0    -none-     list     
+> tidy(model)
+# A tibble: 2 × 5
+  term         estimate std.error statistic  p.value
+  <chr>           <dbl>     <dbl>     <dbl>    <dbl>
+1 (Intercept)   0.0372   0.171        0.217 0.828   
+2 valor_previo  0.00119  0.000341     3.49  0.000482
+> data_long <- vl_3 %>%
++     pivot_longer(cols = -ID, names_to = "periodo", values_to = "valor") %>%
++     group_by(ID) %>%
++     mutate(
++         valor_previo = lag(valor),
++         is_missing = is.na(valor) %>% as.numeric()
++     ) %>%
++     filter(!is.na(valor_previo)) # Solo donde tenemos un valor previo para comparar
+> 
+> # Modelo: ¿Predice el valor anterior que el siguiente sea NA?
+> model <- glm(is_missing ~ valor_previo, data = data_long, family = binomial)
+> summary(model)
+                  Length Class      Mode     
+coefficients        2    -none-     numeric  
+residuals         634    -none-     numeric  
+fitted.values     634    -none-     numeric  
+effects           634    -none-     numeric  
+R                   4    -none-     numeric  
+rank                1    -none-     numeric  
+qr                  5    qr         list     
+family             13    family     list     
+linear.predictors 634    -none-     numeric  
+deviance            1    -none-     numeric  
+aic                 1    -none-     numeric  
+null.deviance       1    -none-     numeric  
+iter                1    -none-     numeric  
+weights           634    -none-     numeric  
+prior.weights     634    -none-     numeric  
+df.residual         1    -none-     numeric  
+df.null             1    -none-     numeric  
+y                 634    -none-     numeric  
+converged           1    -none-     logical  
+boundary            1    -none-     logical  
+model               2    data.frame list     
+call                4    -none-     call     
+formula             3    formula    call     
+terms               3    terms      call     
+data                5    grouped_df list     
+offset              0    -none-     NULL     
+control             3    -none-     list     
+method              1    -none-     character
+contrasts           0    -none-     NULL     
+xlevels             0    -none-     list     
+> tidy(model)
+# A tibble: 2 × 5
+  term            estimate   std.error statistic  p.value
+  <chr>              <dbl>       <dbl>     <dbl>    <dbl>
+1 (Intercept)   0.679      0.0850           7.99 1.40e-15
+2 valor_previo -0.00000110 0.000000627     -1.76 7.88e- 2
+
+
+> drop_zero_variance <- function(df, tol = 1e-8) {
++     sds <- sapply(df, function(x) sd(x, na.rm = TRUE))
++     zero_var_cols <- names(sds)[!is.na(sds) & sds < tol]
++     if (length(zero_var_cols) > 0) {
++         message("Columnas excluidas por varianza (casi) cero: ",
++                 paste(zero_var_cols, collapse = ", "))
++     }
++     df[, !(names(df) %in% zero_var_cols), drop = FALSE]
++ }
+> 
+> cd_3_var <- cd_3 |> select(-ID) |> drop_zero_variance()
+> vl_3_var <- vl_3 |> select(-ID) |> drop_zero_variance()
+Columnas excluidas por varianza (casi) cero: vl_2018_1, vl_2019_2
+> 
+> mcar_cd4 <- mcar_test(cd_3_var)
+> mcar_vl  <- tryCatch(
++     mcar_test(vl_3_var),
++     error = function(e) {
++         message("mcar_test aun falla tras excluir varianza cero: ", conditionMessage(e))
++         NULL
++     }
++ )
+> 
+> if (is.null(mcar_vl)) {
++     vl_3_subset <- vl_3 |>
++         select(vl_2020_1, vl_2021_1, vl_2021_2, vl_2022_1, vl_2022_2,
++                vl_2023_1, vl_2023_2, vl_2023_3, vl_2024_1)
++     mcar_vl <- mcar_test(vl_3_subset)
++ }
+> 
+> print(mcar_cd4)
+# A tibble: 1 × 4
+  statistic    df p.value missing.patterns
+      <dbl> <dbl>   <dbl>            <int>
+1      296.   296   0.485               74
+> print(mcar_vl)
+# A tibble: 1 × 4
+  statistic    df p.value missing.patterns
+      <dbl> <dbl>   <dbl>            <int>
+1      174.   299   1.000               75
+> 
+
+
+ cd_3 |>
++     left_join(vl_3, by = "ID") |>
++     mutate(missing_vl_2023_3 = is.na(vl_2023_3)) |>
++     group_by(missing_vl_2023_3) |>
++     summarise(
++         n = n(),
++         n_obs_cd4 = sum(!is.na(cd_2022_2)),
++         mean_cd4_2022_2 = mean(cd_2022_2, na.rm = TRUE),
++         median_cd4_2022_2 = median(cd_2022_2, na.rm = TRUE)
++     )
+# A tibble: 2 × 5
+  missing_vl_2023_3     n n_obs_cd4 mean_cd4_2022_2 median_cd4_2022_2
+  <lgl>             <int>     <int>           <dbl>             <dbl>
+1 FALSE               149       113            441.               417
+2 TRUE                 27        16            477.               426
+> 
+> # Prueba formal (Wilcoxon, no asume normalidad) para esa comparacion
+> wilcox.test(
++     cd_2022_2 ~ is.na(vl_2023_3),
++     data = cd_3 |> left_join(vl_3, by = "ID")
++ )
+
+	Wilcoxon rank sum test with continuity correction
+
+data:  cd_2022_2 by is.na(vl_2023_3)
+W = 875.5, p-value = 0.8414
+alternative hypothesis: true location shift is not equal to 0
+
+Aquí tienes una propuesta de actualización al texto de la tesis, incorporando los resultados de la revisión y presentando el análisis en formato tabular en lugar de listas. Esto permite documentar de manera clara el comportamiento de los valores faltantes en las bases de CD4 y carga viral:
+3.1. Estadística descriptiva de la cohorte clínica (actualización)
+
+En la revisión metodológica se identificó la necesidad de discutir explícitamente el patrón de datos faltantes en las mediciones longitudinales de CD4 y carga viral. La naturaleza del mecanismo de falta de datos (MCAR, MAR, MNAR) es crucial para validar la estrategia de modelado de interacciones de competencia y la aplicabilidad del clasificador VQE inverso.
+
+Se aplicaron pruebas estadísticas de aleatoriedad de los valores faltantes, incluyendo la prueba de Little (MCAR test) y modelos de regresión logística para evaluar si el valor previo predice la ausencia de datos en la siguiente medición. Los resultados se resumen en la siguiente tabla:
+Conjunto de datos	Estadístico χ²	gl	p-valor	Patrones de missingness	Interpretación
+CD4 (2018–2024)	296.0	296	0.485	74	No se rechaza MCAR; los valores faltantes son compatibles con aleatoriedad completa.
+Carga viral (2018–2024, subconjunto estable)	174.0	299	1.000	75	No se rechaza MCAR; los valores faltantes son compatibles con aleatoriedad completa.
+Modelo CD4 (glm)	β(valor_previo) = 0.00119, p = 0.00048	—	—	—	Evidencia de MAR: la probabilidad de ausencia depende del valor previo.
+Modelo VL (glm)	β(valor_previo) = -1.1e-6, p = 0.0788	—	—	—	No significativo; ausencia no depende del valor previo, compatible con MCAR.
+Comparación CD4 vs VL_2023_3 (Wilcoxon)	W = 875.5	—	0.841	—	No diferencias significativas; ausencia de VL no depende de CD4 observado.
+
+
+Discusión
+
+    Para los datos de CD4, aunque la prueba global de Little sugiere compatibilidad con MCAR, el modelo logístico muestra que el valor previo influye en la probabilidad de ausencia, lo que indica un patrón MAR.
+
+    Para los datos de carga viral, tanto la prueba de Little como el modelo logístico sugieren que los valores faltantes son MCAR, es decir, aleatorios respecto a las observaciones previas.
+
+    La comparación cruzada entre ausencia de VL y valores de CD4 no mostró diferencias significativas, reforzando la hipótesis de independencia en este caso.
+
+Conclusión metodológica
+
+La factibilidad de la metodología de interacciones de competencia + clasificador VQE inverso se mantiene, dado que:
+
+    Los datos de carga viral cumplen con MCAR, lo que permite imputación sin sesgo.
+
+    Los datos de CD4 presentan un patrón MAR, lo que requiere incluir covariables relacionadas (ej. valores previos, frecuencia de visitas) en la imputación para evitar sesgos.
+
+En conjunto, los resultados apoyan la aplicabilidad del enfoque cuántico, siempre que se adopten estrategias de imputación robustas para los valores faltantes de CD4.

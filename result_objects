@@ -1,0 +1,554 @@
+> correlations|>head();counts|>head();cpg_data|>head();create_3qubit_pauli_matrices;create_pauli_matrices
+
+cg00381604_BC11 cg21870274_BC21 cg00002271_BC21 cg00004581_TC21 cg09261435_BC21 
+    -0.03769869      0.19462244     -0.18083107     -0.29546603      0.41128244 
+cg00005473_TC21 
+     0.15880312 
+
+  0   1   2   3   4   5 
+207 233  34  39  29  35 
+^C
+> cpg_data|>dim()
+
+[1]     20 886004
+> cpg_data|>class()
+
+[1] "data.frame"
+> cpg_data[1:6,1:6]
+
+  cg00381604_BC11 cg21870274_BC21 cg00002271_BC21 cg00004581_TC21
+1      0.04549298       0.5864547       0.4678291       0.4053787
+2      0.04661041       0.6435714       0.3755743       0.2971550
+3      0.05182132       0.6111574       0.5107149       0.3364493
+4      0.05438599       0.5857034       0.4511332       0.2888298
+5      0.04663519       0.5988126       0.4390782       0.4397539
+6      0.07834961       0.6483414       0.5313580       0.3820035
+  cg09261435_BC21 cg00005473_TC21
+1      0.11788750       0.8814727
+2      0.12014344       0.8784865
+3      0.10701362       0.8918120
+4      0.09765864       0.8821705
+5      0.11990789       0.9106893
+6      0.15951545       0.8712498
+> create_3qubit_pauli_matrices;create_pauli_matrices
+
+function() {
+  PauliX <- matrix(c(0, 1, 1, 0), 2, 2)
+  PauliY <- matrix(c(0, -1i, 1i, 0), 2, 2)
+  PauliZ <- matrix(c(1, 0, 0, -1), 2, 2)
+  Identity <- diag(2)
+  
+  pauli_ops <- list('I'=Identity, 'X'=PauliX, 'Y'=PauliY, 'Z'=PauliZ)
+  pauli_terms <- list()
+  
+  # Generar todos los 64 términos: P0 P1 P2 (Qubit 0, Qubit 1, Qubit 2)
+  for (p0_name in names(pauli_ops)) {
+    for (p1_name in names(pauli_ops)) {
+      for (p2_name in names(pauli_ops)) {
+        term_name <- paste0(p0_name, p1_name, p2_name)
+        # El orden del Kronecker product es esencial: 
+        # I(Q2) X I(Q1) X I(Q0) para la representación canónica 
+        # En R el kronecker(A, B) es A X B. Para que P0 (Q0) sea el primer caracter,
+        # y P2 (Q2) el último, y la base sea |q2 q1 q0>, se invierte el orden.
+        # Asumo que el código base usa el orden de lectura de la cadena (P0 P1 P2)
+        # para q0, q1, q2, respectivamente, siguiendo la lógica 2-qubit provista.
+        term_matrix <- kronecker(pauli_ops[[p0_name]], kronecker(pauli_ops[[p1_name]], pauli_ops[[p2_name]]))
+        pauli_terms[[term_name]] <- term_matrix
+      }
+    }
+  }
+  return(pauli_terms)
+}
+<bytecode: 0x60c2273f6998>
+function() {
+  PauliX <- matrix(c(0, 1, 1, 0), 2, 2)
+  PauliY <- matrix(c(0, -1i, 1i, 0), 2, 2)
+  PauliZ <- matrix(c(1, 0, 0, -1), 2, 2)
+  Identity <- diag(2)
+  
+  pauli_matrices <- list(
+    "II" = kronecker(Identity, Identity), # Excluded from sampling in main function
+    "XI" = kronecker(PauliX, Identity),
+    "YI" = kronecker(PauliY, Identity),
+    "ZI" = kronecker(PauliZ, Identity),
+    "IX" = kronecker(Identity, PauliX),
+    "IY" = kronecker(Identity, PauliY),
+    "IZ" = kronecker(Identity, PauliZ),
+    "XX" = kronecker(PauliX, PauliX),
+    "YY" = kronecker(PauliY, PauliY),
+    "ZZ" = kronecker(PauliZ, PauliZ),
+    "XY" = kronecker(PauliX, PauliY),
+    "XZ" = kronecker(PauliX, PauliZ),
+    "YX" = kronecker(PauliY, PauliX),
+    "ZX" = kronecker(PauliZ, PauliX),
+    "YZ" = kronecker(PauliY, PauliZ),
+    "ZY" = kronecker(PauliZ, PauliY)
+  )
+  return(pauli_matrices)
+}
+<bytecode: 0x60c2272ebbd8>
+> current_delta                       
+ current_terms_list
+
+[1] 1.754199
+[[1]]
+[[1]]$pauli_term
+[1] "ZYI"
+
+[[1]]$feature1
+[1] "Theta_2"
+
+[[1]]$feature2
+[1] "Theta_2"
+
+[[1]]$correlation_coefficient
+[1] 1
+
+
+[[2]]
+[[2]]$pauli_term
+[1] "ZXY"
+
+[[2]]$feature1
+[1] "Theta_2"
+
+[[2]]$feature2
+[1] "Theta_0"
+
+[[2]]$correlation_coefficient
+[1] -0.04445234
+
+
+[[3]]
+[[3]]$pauli_term
+[1] "XIY"
+
+[[3]]$feature1
+[1] "Theta_0"
+
+[[3]]$feature2
+[1] "Theta_0"
+
+[[3]]$correlation_coefficient
+[1] 1
+
+
+[[4]]
+[[4]]$pauli_term
+[1] "ZZY"
+
+[[4]]$feature1
+[1] "Theta_2"
+
+[[4]]$feature2
+[1] "Theta_2"
+
+[[4]]$correlation_coefficient
+[1] 1
+
+
+> data|>head()                                
+ data_base|>head()                           
+ data_corr|>head()                           
+ data_enc|>head()                            
+ data_ideal_final|>head()                    
+ data_notb|>head()                           
+ data_tb|>head()
+
+    Theta_0  Theta_1   Theta_2
+1 0.7772875 5.235988 1.2071131
+2 3.2385006 5.235988 4.1029367
+3 2.0887871 6.283185 2.7156985
+4 1.1213898 5.235988 2.5150136
+5 1.3478556 5.235988 0.1129625
+6 4.7815272 3.141593 1.7116640
+> dmr_matrix_t|>dim()
+
+[1]     30 886005
+> dmr_matrix_t[1:6,1:6]
+
+  cg00381604_BC11 cg21870274_BC21 cg00002271_BC21 cg00004581_TC21
+1      0.04549298       0.5864547       0.4678291       0.4053787
+2      0.04661041       0.6435714       0.3755743       0.2971550
+3      0.04693729       0.5682047       0.4439968       0.3290635
+4      0.05182132       0.6111574       0.5107149       0.3364493
+5      0.05438599       0.5857034       0.4511332       0.2888298
+6      0.04996859       0.6579562       0.4455214       0.2427284
+  cg09261435_BC21 cg00005473_TC21
+1      0.11788750       0.8814727
+2      0.12014344       0.8784865
+3      0.10050337       0.8561209
+4      0.10701362       0.8918120
+5      0.09765864       0.8821705
+6      0.08336707       0.8857956
+> eigenvalues_zzz                      
+encode_record_multi                 
+ENCODING_FEATURES|>head()                   
+encoding_metadata|>dim()                   
+estimated_expectation               
+expectation_value                   
+expr1|>dim()                               
+feature_names                       
+feature_pair|>head()                        
+features_cell|>head()                       
+features_cell_fixed|>hed()                 
+features_cell_unmapped|>head()              
+features_epi|>head()                        
+final_pred|>head()                          
+final_vqe_dataset|>head()                   
+final_vqe_dataset_unnormalized|>head()      
+find_optimal_clinical_hamiltonian_3q
+
+[1]  1 -1 -1  1 -1  1  1 -1
+function(new_record, vl_diff_min, 
+vl_diff_max, cd_diff_min, cd_diff_max,
+tb_1_min, tb_1_max, np_min, np_max) {
+  theta1_new <- (new_record$vl_diff - vl_diff_min) / 
+  (vl_diff_max - vl_diff_min) * 2 * pi
+  phi1_new <- (new_record$cd_diff - cd_diff_min) / 
+  (cd_diff_max - cd_diff_min) * 2 * pi
+theta2_new <- (new_record$TB_1 - tb_1_min) / 
+(tb_1_max - tb_1_min) * 2 * pi
+  phi2_new <- (new_record$nearest_payoff - np_min) / 
+  (np_max - np_min) * 2 * pi
+  return(data.frame(theta1_new, phi1_new, theta2_new, phi2_new))
+}
+[1] "F0_DMR_Score" "F1_Mono_Prop" "F2_Age_Accel"
+[1] 20  4
+[1] 0.02157779
+[1] -0.004
+[1] 886004     61
+[1] "Theta_0" "Theta_1" "Theta_2"
+[1] "Theta_2" "Theta_2"
+            Sample_ID F1_Mono_Prop
+1 207895920065_R01C01       0.0242
+2 207895920065_R02C01       0.0242
+3 207895920065_R03C01       0.0242
+4 207895920065_R04C01       0.0243
+5 207895920065_R05C01       0.0242
+6 207895920065_R06C01       0.0242
+Error in hed(features_cell_fixed) : could not find function "hed"
+> eigenvalues_zzz
+encode_record_multi                 
+ENCODING_FEATURES|>head()                   
+encoding_metadata|>dim()                   
+estimated_expectation               
+expectation_value                   
+expr1|>dim()                               
+feature_names                       
+feature_pair|>head()                        
+features_cell|>head()                       
+features_cell_fixed|>head()                 
+features_cell_unmapped|>head()              
+features_epi|>head()                        
+final_pred|>head()                          
+final_vqe_dataset|>head()                   
+final_vqe_dataset_unnormalized|>head()      
+find_optimal_clinical_hamiltonian_3q
+
+[1]  1 -1 -1  1 -1  1  1 -1
+function(new_record, vl_diff_min, 
+vl_diff_max, cd_diff_min, cd_diff_max,
+tb_1_min, tb_1_max, np_min, np_max) {
+  theta1_new <- (new_record$vl_diff - vl_diff_min) / 
+  (vl_diff_max - vl_diff_min) * 2 * pi
+  phi1_new <- (new_record$cd_diff - cd_diff_min) / 
+  (cd_diff_max - cd_diff_min) * 2 * pi
+theta2_new <- (new_record$TB_1 - tb_1_min) / 
+(tb_1_max - tb_1_min) * 2 * pi
+  phi2_new <- (new_record$nearest_payoff - np_min) / 
+  (np_max - np_min) * 2 * pi
+  return(data.frame(theta1_new, phi1_new, theta2_new, phi2_new))
+}
+[1] "F0_DMR_Score" "F1_Mono_Prop" "F2_Age_Accel"
+[1] 20  4
+[1] 0.02157779
+[1] -0.004
+[1] 886004     61
+[1] "Theta_0" "Theta_1" "Theta_2"
+[1] "Theta_2" "Theta_2"
+            Sample_ID F1_Mono_Prop
+1 207895920065_R01C01       0.0242
+2 207895920065_R02C01       0.0242
+3 207895920065_R03C01       0.0242
+4 207895920065_R04C01       0.0243
+5 207895920065_R05C01       0.0242
+6 207895920065_R06C01       0.0242
+            Sample_ID F1_Mono_Prop
+1 207895920065_R01C01       0.0242
+2 207895920065_R02C01       0.0242
+3 207895920065_R03C01       0.0242
+4 207895920065_R04C01       0.0243
+5 207895920065_R05C01       0.0242
+6 207895920065_R06C01       0.0242
+              Chip_ID F1_Mono_Prop
+1 207895920065_R01C01       0.0242
+2 207895920065_R02C01       0.0242
+3 207895920065_R03C01       0.0242
+4 207895920065_R04C01       0.0243
+5 207895920065_R05C01       0.0242
+6 207895920065_R06C01       0.0242
+     Sample_ID F0_DMR_Score
+1 MHALC-002-CO    0.3159738
+2 MHALC-011-CO    0.3450909
+3 MHALC-012-CO    0.3075710
+4 MHALC-013-CO    0.3314894
+5 MHALC-017-CO    0.3200447
+6 MHALC-023-CO    0.3539624
+[1] 0 0 0 0 0 0
+     Sample_ID   Theta_0  Theta_1   Theta_2 Target_Risk
+1 MHALC-002-CO 0.7772875 5.235988 1.2071131           0
+2 MHALC-011-CO 3.2385006 5.235988 4.1029367           1
+3 MHALC-013-CO 2.0887871 6.283185 2.7156985           1
+4 MHALC-017-CO 1.1213898 5.235988 2.5150136           1
+5 MHALC-025-CO 1.3478556 5.235988 0.1129625           0
+6 MHALC-028-CO 4.7815272 3.141593 1.7116640           0
+     Sample_ID F0_DMR_Score F1_Mono_Prop Target_Risk F2_Age_Accel
+1 MHALC-002-CO    0.3159738       0.0242           0   -5.1040119
+2 MHALC-011-CO    0.3450909       0.0242           1    8.1837391
+3 MHALC-013-CO    0.3314894       0.0243           1    1.8182698
+4 MHALC-017-CO    0.3200447       0.0242           1    0.8974087
+5 MHALC-025-CO    0.3227239       0.0242           0  -10.1246219
+6 MHALC-028-CO    0.3633455       0.0240           0   -2.7888343
+function(new_record, data, thresh = 0.01, max_iter = 1000, shots_qc = 1000, num_terms = 8) {
+  
+  # --- Configuración Inicial ---
+  # Extracción de los 3 ángulos de codificación del paciente
+  theta0 <- new_record$Theta_0
+  theta1 <- new_record$Theta_1
+  theta2 <- new_record$Theta_2
+ansatz_qc <- three_qubit_ansatz(theta0, theta1, theta2)
+  
+  # 2. Pre-calcular las matrices de Pauli de 3 Qubits (8x8)
+  pauli_matrices <- create_3qubit_pauli_matrices()
+  pauli_terms <- names(pauli_matrices)
+  
+  # Inicialización de variables
+  min_delta <- Inf
+  best_hamiltonian <- NULL
+  best_hamiltonian_terms_list <- list() 
+  
+  # Excluir Sample_ID y Target_Risk para el cálculo de correlación de coeficientes
+  feature_names <- names(data)[!names(data) %in% c("Sample_ID", "Target_Risk", "F0_DMR_Score", "F1_Mono_Prop", "F2_Age_Accel")] # Incluirá Theta_i si están en 'data'
+  
+  # --- Step 2: Búsqueda Aleatoria del Hamiltoniano ---
+# --- Step 2: Búsqueda Aleatoria del Hamiltoniano ---
+  
+  for (i in 1:max_iter) {
+    # Seleccionar un subconjunto aleatorio de términos de Pauli
+    selected_paulis <- sample(pauli_terms, num_terms, replace = FALSE)
+    
+    # Seleccionar features de la data para los coeficientes (correlación)
+    selected_features <- sample(feature_names, 
+                                length(selected_paulis) * 2, 
+                                replace = TRUE) 
+    
+    H_qphen_current <- matrix(0, 8, 8) # Hamiltoniano 8x8 (3 Qubits)
+    estimated_expectation <- 0
+    current_terms_list <- list() 
+    
+    for (j in 1:length(selected_paulis)) {
+      term <- selected_paulis[j]
+      
+      # Calcular el coeficiente de correlación entre dos features
+      feature_pair <- selected_features[((j-1)*2+1):(j*2)]
+      coeff <- cor(data[[feature_pair[1]]], data[[feature_pair[2]]], use = "complete.obs")
+      
+      current_terms_list[[j]] <- list(
+        pauli_term = term,
+        feature1 = feature_pair[1],
+        feature2 = feature_pair[2],
+        correlation_coefficient = coeff
+      )
+      
+      # Construir el Hamiltoniano
+      pauli_matrix <- pauli_matrices[[term]]
+      H_qphen_current <- H_qphen_current + coeff * pauli_matrix
+      
+      # --- Aplicar el Cambio de Base para Medición (3 Qubits) ---
+      basis_changed_qc <- ansatz_qc
+      
+      # Qubit 0 (Character 1)
+      if (grepl("X", substr(term, 1, 1))) {
+        basis_changed_qc <- h.qc(basis_changed_qc, 0)
+      } else if (grepl("Y", substr(term, 1, 1))) {
+        basis_changed_qc <- sdag.qc(basis_changed_qc, 0)
+        basis_changed_qc <- h.qc(basis_changed_qc, 0)
+      }
+      
+      # Qubit 1 (Character 2)
+      if (grepl("X", substr(term, 2, 2))) {
+        basis_changed_qc <- h.qc(basis_changed_qc, 1)
+      } else if (grepl("Y", substr(term, 2, 2))) {
+        basis_changed_qc <- sdag.qc(basis_changed_qc, 1)
+        basis_changed_qc <- h.qc(basis_changed_qc, 1)
+      }
+
+      # Qubit 2 (Character 3)
+      if (grepl("X", substr(term, 3, 3))) {
+        basis_changed_qc <- h.qc(basis_changed_qc, 2)
+      } else if (grepl("Y", substr(term, 3, 3))) {
+        basis_changed_qc <- sdag.qc(basis_changed_qc, 2)
+        basis_changed_qc <- h.qc(basis_changed_qc, 2)
+      }
+      
+      # Calcular el valor de expectación para este término
+      term_expectation <- coeff * three_qubit_pauli_expectation(basis_changed_qc, term, shots_qc)
+      estimated_expectation <- estimated_expectation + term_expectation
+    }
+min_eigval <- min(Re(eigen(H_qphen_current, symmetric = TRUE)$values))
+current_delta <- abs(estimated_expectation - min_eigval)
+if (current_delta < min_delta) {
+      min_delta <- current_delta
+      best_hamiltonian <- H_qphen_current
+      best_hamiltonian_terms_list <- current_terms_list
+      
+      cat(sprintf("New best fit at iteration %d: Delta = %.4f\n", i, min_delta))
+      
+      # Parar si se cumple el umbral
+      if (min_delta <= thresh) {
+        break
+      }
+    }
+  }
+  
+  # Retornar el mejor resultado
+  return(list(
+    min_delta = min_delta,
+    best_hamiltonian = best_hamiltonian,
+    best_terms_summary = best_hamiltonian_terms_list, 
+    iterations = i
+  ))
+}
+<bytecode: 0x60c22763eb48>
+> fit                                 
+FN                                  
+FP                                  
+geo_id_line|>dim()                         
+ghz_state                           
+GRAMD1C_PROBE|>dim()                       
+group_values|>dim()                        
+gsm_ids|>dim()
+
+
+Call:
+lm(formula = Age_Epigenetic ~ Age_Chronological, data = pheno_data_final)
+
+Coefficients:
+      (Intercept)  Age_Chronological  
+          58.4574             0.2952  
+
+[1] 0
+[1] 42
+NULL
+function(n) {
+  if (n < 3) {
+    stop("GHZ state requires at least 3 qubits.")
+  }
+  psi_0 <- zeros(n)
+  psi_1 <- oapply(Hadamard(), psi_0, 0)
+  for (i in 1:(n - 1)) {
+    psi_1 <- oapply(Cnot(0, i), psi_1, 0)
+  }
+  return(psi_1)
+}
+NULL
+NULL
+NULL
+> HDAC4_PROBE|>dim()                         
+high_dim_dmr_search_dataset|>dim()  
+
+NULL
+[1]     20 886006
+> pheno_data|>head()
+
+                  Sample_GEO_ID  TB_Group Age_Chronological
+MHALC-002-CO_beta    GSM9143660     No TB                40
+MHALC-011-CO_beta    GSM9143661 Active TB                47
+MHALC-012-CO_beta    GSM9143662 Latent TB                25
+MHALC-013-CO_beta    GSM9143663 Active TB                52
+MHALC-017-CO_beta    GSM9143664 Active TB                44
+MHALC-023-CO_beta    GSM9143665 Latent TB                36
+> pheno_data_final|>head()
+
+             Sample_GEO_ID  TB_Group Age_Chronological Age_Epigenetic
+MHALC-002-CO    GSM9143660     No TB                40       65.16257
+MHALC-011-CO    GSM9143661 Active TB                47       80.51693
+MHALC-012-CO    GSM9143662 Latent TB                25       68.96874
+MHALC-013-CO    GSM9143663 Active TB                52       75.62761
+MHALC-017-CO    GSM9143664 Active TB                44       72.34491
+MHALC-023-CO    GSM9143665 Latent TB                36       62.62944
+             Age_Acceleration
+MHALC-002-CO       -5.1040119
+MHALC-011-CO        8.1837391
+MHALC-012-CO        3.1306058
+MHALC-013-CO        1.8182698
+MHALC-017-CO        0.8974087
+MHALC-023-CO       -6.4562225
+> pheno_data_final2|>head()
+
+       rowname Sample_GEO_ID  TB_Group Age_Chronological Age_Epigenetic
+1 MHALC-002-CO    GSM9143660     No TB                40       65.16257
+2 MHALC-011-CO    GSM9143661 Active TB                47       80.51693
+3 MHALC-012-CO    GSM9143662 Latent TB                25       68.96874
+4 MHALC-013-CO    GSM9143663 Active TB                52       75.62761
+5 MHALC-017-CO    GSM9143664 Active TB                44       72.34491
+6 MHALC-023-CO    GSM9143665 Latent TB                36       62.62944
+  Age_Acceleration
+1       -5.1040119
+2        8.1837391
+3        3.1306058
+4        1.8182698
+5        0.8974087
+6       -6.4562225
+> pheno_data_final3|>head()
+
+     Sample_ID Sample_GEO_ID  TB_Group Age_Chronological Age_Epigenetic
+1 MHALC-002-CO    GSM9143660     No TB                40       65.16257
+2 MHALC-011-CO    GSM9143661 Active TB                47       80.51693
+3 MHALC-012-CO    GSM9143662 Latent TB                25       68.96874
+4 MHALC-013-CO    GSM9143663 Active TB                52       75.62761
+5 MHALC-017-CO    GSM9143664 Active TB                44       72.34491
+6 MHALC-023-CO    GSM9143665 Latent TB                36       62.62944
+  Age_Acceleration
+1       -5.1040119
+2        8.1837391
+3        3.1306058
+4        1.8182698
+5        0.8974087
+6       -6.4562225
+> vqe_features_merged|>head()
+
+     Sample_ID F0_DMR_Score F1_Mono_Prop
+1 MHALC-002-CO    0.3159738       0.0242
+2 MHALC-011-CO    0.3450909       0.0242
+3 MHALC-012-CO    0.3075710       0.0242
+4 MHALC-013-CO    0.3314894       0.0243
+5 MHALC-017-CO    0.3200447       0.0242
+6 MHALC-023-CO    0.3539624       0.0242
+> pheno_data_clean|>head()
+
+        Sample Sample_GEO_ID  TB_Group Age_Chronological
+1 MHALC-002-CO    GSM9143660     No TB                40
+2 MHALC-011-CO    GSM9143661 Active TB                47
+3 MHALC-012-CO    GSM9143662 Latent TB                25
+4 MHALC-013-CO    GSM9143663 Active TB                52
+5 MHALC-017-CO    GSM9143664 Active TB                44
+6 MHALC-023-CO    GSM9143665 Latent TB                36
+> data_ideal_final|>dim()
+
+[1]  20 505
+> data_base|>dim()
+
+[1]  20 502
+> data_notb|>dim()
+
+[1]  10 505
+> data_tb|>dim()
+
+[1]  10 505
+> 
+
+
+
+

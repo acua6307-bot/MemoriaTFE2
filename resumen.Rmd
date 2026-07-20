@@ -2,4 +2,4 @@
 output: pdf_document
 ---
 
-Resumen...
+Esta tesis aborda la falta de datos clínicos completos en pacientes con VIH, particularmente en relación con los linfocitos T CD4 y la carga viral. La carencia de estos datos puede conducir a diagnósticos incompletos y decisiones médicas deficientes. Se propone el uso de algoritmos cuánticos para simular con precisión los valores faltantes, lo que beneficiaría a los médicos tratantes y mejoraría la atención médica de esta población vulnerable. Los objetivos del estudio incluyen analizar la dinámica de los linfocitos T CD4 y la carga viral, estudiar la evolución numérica de estos indicadores y probar diferentes algoritmos para predecir estos valores y mejorar la calidad de la atención médica para personas que viven con VIH.

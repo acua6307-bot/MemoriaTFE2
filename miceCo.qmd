@@ -1,0 +1,171 @@
+---
+title: "MI"
+format: typst
+editor: visual
+---
+
+## Introducción
+
+Los datos para el análisis de seguimiento longitudinal consisten en dos marcos de datos: vl_3_f2 (carga viral) y cd_3_f3 (recuento de linfocitos CD4), integrados con variables clave de comorbilidad clínica. Ambos conjuntos contienen mediciones repetidas registradas a lo largo del periodo 2018-2024. Los valores faltantes están representados explícitamente como NA.
+
+```{r, message=FALSE, warning=FALSE}
+library(readr)
+library(mice)
+library(VIM)        # marginplot
+library(lattice)    # para gráficos de mice
+cd_3_f3 <- read_csv("cd_3_f3_joined.csv")
+cd_3_f3[,-1]
+vl_3_f2 <- read_csv("vl_3_f2_joined.csv")
+vl_3_f2[,-1]
+vl_3_f2[,c("TB_1", "GR_1")]|>table()
+```
+
+Es fundamental destacar que el análisis incorpora variables de coinfección por tuberculosis (`TB_1`) y resistencia (`GR_1`), las cuales exhiben un marcado desbalance: se registran 199 casos sin coinfección frente a 8 casos confirmados con ambos factores, configurando un escenario de eventos raros y severos críticos para las estrategias de erradicación del VIH. La presencia de estas variables, caracterizadas por su extrema escasez en el conjunto de datos, condiciona la necesidad de técnicas de imputación que preserven la estructura de estos eventos minoritarios frente a la alta proporción de datos faltantes en las series temporales.
+
+El número y la estructura de los valores faltantes pueden ser cuantificados y visualizados mediante el patrón de datos faltantes.
+
+Es imperativo describir la estructura de los datos faltantes no solo como un volumen, sino como un fenómeno dinámico del estudio longitudinal, e integrar la complejidad del patrón de ausencia con la justificación para el uso de técnicas de imputación múltiple.
+
+La evaluación del conjunto de datos, antes de su fusión, revela desafíos estructurales críticos para el análisis longitudinal (2018-2024). Mediante la inspección de los patrones de datos faltantes (md.pattern), se identifican, en ambos conjuntos, la ausencia de datos no es uniforme. El conjunto vl_3_f2 (carga viral) exhibe una dispersión vinculada a la intermitencia en la toma de muestras y al abandono del seguimiento. Por su parte, cd_3_f3 (linfocitos CD4) muestra una estructura que sugiere entradas y salidas (atrición) de los pacientes en el estudio, con una acumulación de ausencias más severa en los años iniciales (2018-2019) y finales del periodo. Se observa una baja tasa de registros completos (solo 11 individuos en ambos grupos), lo que invalida estrategias de análisis de casos completos (complete case analysis) debido a la alta probabilidad de sesgo por selección y pérdida sustancial de potencia estadística. La integración de las variables de coinfección por tuberculosis (TB_1) y resistencia al tratamiento (GR_1) presenta un escenario de eventos raros. Con una distribución desequilibrada (199 casos sin coinfección frente a 8 confirmados), cualquier técnica de imputación debe garantizar la preservación de la estructura de estas variables minoritarias, evitando su dilución ante la alta tasa de datos faltantes en las series temporales de biomarcadores.
+
+Dada la naturaleza irregular del seguimiento longitudinal y la interdependencia entre las variables de carga viral y recuento de CD4, la imputación múltiple mediante el paquete mice es la estrategia idónea para mitigar el sesgo potencial. 
+
+```{r}
+md.pattern(vl_3_f2[,-1]) 
+```
+
+```{r}
+md.pattern(cd_3_f3[,-1]) 
+```
+
+
+## Análisis de la estructura de datos faltantes por pares
+
+La metodología de inspección de patrones por pares propuesta por van Buuren mediante el análisis de los resultados de md.pairs() para los conjuntos integrados cd_3_f3 y vl_3_f2, proporciona una visión granular sobre la estructura de la no respuesta. Esta función descompone la matriz de datos en cuatro submatrices que detallan la configuración de los valores observados y faltantes para cada par de variables. Este análisis es fundamental para evaluar la viabilidad de los modelos de imputación, ya que revela la disponibilidad de información conjunta necesaria para establecer relaciones entre variables a lo largo del tiempo y evalúa el impacto de la incorporación de variables clínicas estáticas.En los conjuntos cd_3_f3 y vl_3_f2, la matriz $rr$ (ambas variables observadas) muestra una heterogeneidad marcada en el componente longitudinal. Se observa una diagonal principal con valores que corresponden al conteo de casos observados en cada punto temporal. Las celdas fuera de la diagonal indican la cantidad de pares de observaciones disponibles para estimar las correlaciones; por ejemplo, en cd_3_f3, los pares centrales temporales como (cd_2022_2, cd_2023_3) presentan 118 registros compartidos, lo que confiere una base sólida para la imputación iterativa.El aspecto más destacable tras la fusión (join) de los datos es la integración de las variables de coinfección y resistencia (TB_1, GR_1). Al registrar 213 observaciones completas (diagonal de la matriz $rr$), garantizan una masa crítica de información transversal. Por ejemplo, la interacción cruzada revela 156 observaciones conjuntas entre TB_1 y cd_2023_3, y 132 con cd_2022_2. Por el contrario, los pares que involucran variables con atrición extrema, como cd_2024_3, muestran una disponibilidad casi nula (solo 6 registros observados), complicando la estimación de sus relaciones exclusivas con otras mediciones.Las matrices $rm$ (primera observada, segunda faltante) y $mr$ (primera faltante, segunda observada) revelan una profunda asimetría en el flujo longitudinal de los datos, indicativa de la entrada y salida de los sujetos en el seguimiento clínico. La inclusión de TB_1 y GR_1 acentúa la visibilidad de este fenómeno: al cruzar la variable basal observada frente a los periodos de seguimiento temporal, la matriz $rm$ cuantifica el volumen exacto de pérdida de información posterior a un diagnóstico conocido. Por ejemplo, en 57 de los casos donde el estatus de TB_1 está documentado, la medición de cd_2023_3 se encuentra ausente; una cifra que asciende a 211 abandonos o faltas de registro si se cruza contra el periodo inicial cd_2018_1. Este comportamiento confirma la intermitencia estructural del estudio.Finalmente, la matriz $mm$ cuantifica la proporción de pares donde ambos datos están ausentes de forma simultánea. Los valores elevados en esta matriz resaltan las regiones críticas que desafían la convergencia de la imputación. Por ejemplo, al cruzar variables de años distantes como cd_2018_1 y cd_2024_3, observamos 205 registros simultáneamente ausentes, lo que implica que la relación transversal entre el inicio y el final de la serie es computacionalmente inalcanzable de forma directa. Sin embargo, el beneficio principal de los datos joined se evidencia en las filas y columnas correspondientes a TB_1 y GR_1, donde la matriz $mm$ arroja un valor absoluto de 0. Al no existir ausencia conjunta con ninguna otra variable, estas covariables fungen como anclas deterministas para los algoritmos iterativos.En conjunto, este desglose confirma que, si bien la estructura de datos faltantes es en gran medida no aleatoria y presenta atrición severa en los extremos (2018 y 2024), la retención en los periodos centrales (2021-2023) junto con la completitud de las variables de comorbilidad estáticas (TB y GR) proporciona un soporte paramétrico suficiente para el uso de mice. Este diagnóstico sugiere que las series de 2024 deben ser tratadas con precaución durante la convergencia, posiblemente requiriendo especificaciones conservadoras para evitar la amplificación de ruido estadístico derivado de la escasez muestral en esos nodos.
+
+```{r}
+md.pairs(cd_3_f3[,-1])
+```
+
+
+```{r}
+md.pairs(vl_3_f2[,-1])
+```
+
+
+## Marginplots
+
+En la visualización del diagnóstico de datos faltantes mediante el paquete VIM, bservamos que la mayoría de los datos se concentran en el valor 0.0, lo cual es esperado en variables indicadoras de condición clínica específica. La presencia de puntos azules en 1.0 confirma que contamos con un subconjunto suficiente de pacientes con las condiciones TB_1 y GR_1 para que el modelo pueda establecer relaciones predictivas. En ambos gráficos, tanto para la carga viral como para el recuento de linfocitos CD4, las cajas azules (datos observados) y rojas (datos donde la otra variable está ausente) en el eje vertical muestran una superposición considerable. La proximidad entre las medianas de las cajas rojas y azules sugiere que, para estas variables de comorbilidad, el mecanismo de pérdida de datos no presenta un sesgo extremo en los niveles ni de CD4 ni de carga viral. Esto fortalece la validez del supuesto MAR (Missing at Random), ya que la información sobre las comorbilidades está capturada de forma que permite ajustar el modelo de imputación sin violar gravemente la aleatoriedad de los datos faltantes. Los puntos azules indican la "masa" de datos que servirá de ancla para la imputación iterativa, mientras que la dispersión en los ejes (específicamente la marca roja en los márgenes) cuantifica los casos donde la falta de registro del linfocito es independiente del estatus de la variable clínica.
+
+```{r}
+# Asegurar que las variables sean numéricas para el plot
+vl_3_f2$TB_1 <- as.numeric(as.character(vl_3_f2$TB_1))
+vl_3_f2$GR_1 <- as.numeric(as.character(vl_3_f2$GR_1))
+
+# Marginplot sin el parámetro 'trans'
+marginplot(vl_3_f2[, c("TB_1", "vl_2022_1")], 
+           col = mdc(1:2), pch = 19, 
+           main = "Impacto de TB_1 en la completitud de vl_2022_1")
+
+marginplot(vl_3_f2[, c("GR_1", "vl_2022_2")], 
+           col = mdc(1:2), pch = 19, 
+           main = "Completitud de VL según estatus de resistencia (GR_1)")
+```
+
+
+```{r}
+# Asegurar que las variables sean numéricas para el plot
+cd_3_f3$TB_1 <- as.numeric(as.character(cd_3_f3$TB_1))
+cd_3_f3$GR_1 <- as.numeric(as.character(cd_3_f3$GR_1))
+
+# Marginplot sin el parámetro 'trans'
+marginplot(cd_3_f3[, c("TB_1", "cd_2022_1")], 
+           col = mdc(1:2), pch = 19, 
+           main = "Impacto de TB_1 en la completitud de cd_2022_1")
+
+marginplot(cd_3_f3[, c("GR_1", "cd_2023_3")], 
+           col = mdc(1:2), pch = 19, 
+           main = "Completitud de CD4 según estatus de resistencia (GR_1)")
+```
+
+
+## Imputación
+
+La generación de imputaciones múltiples se realiza mediante el paquete mice. Dado que trabajamos con un conjunto de datos longitudinales (2018-2024) que exhiben una estructura compleja de valores ausentes, el proceso requiere una inspección previa detallada antes de la integración (joined) de las bases de carga viral (vl_3_f2) y recuento de linfocitos CD4 (cd_3_f3). Para manejar esta estructura, empleamos la imputación múltiple, la cual captura la incertidumbre de los valores ausentes mediante la generación de $m = 5$ conjuntos de datos.
+
+Para el conjunto de datos de linfocitos CD4:
+
+```{r}
+cd_dat <- cd_3_f3[,-1]
+impcd <- mice(cd_dat, seed = 23109)
+print(impcd)
+```
+
+
+Para el conjunto de carga viral, dada su alta dimensionalidad y la necesidad de manejar correlaciones temporales en una matriz dispersa, aplicamos una penalización Ridge para mejorar la estabilidad:
+
+
+```{r}
+vl_dat <- vl_3_f2[,-1]
+impvl <- mice(vl_dat, seed = 23109, ridge = 0.01)
+print(impvl)
+```
+
+
+La imputación se basa en el método Predictive Mean Matching (PMM) para variables numéricas, el cual preserva la distribución original al seleccionar valores observados similares. El análisis mediante md.pairs() confirmó que, aunque existen regiones con escasez de datos (ej. pares involucrando cd_2024_3), las variables de comorbilidad (TB_1, GR_1) actúan como "anclas" deterministas al no presentar ausencia conjunta con otras variables, facilitando la convergencia del proceso iterativo.  
+
+## Diagnóstico
+
+```{r}
+# Imputación múltiple (ajustando m=50 para mayor precisión)
+imp_cd <- mice(cd_dat, m=50, seed = 23109)
+```
+
+```{r}
+# Ajuste del modelo sobre los datos imputados (ejemplo: cd_2022_1 ~ vl_2021_1 + cd_2021_2)
+fit_long <- with(imp_cd, glm(GR_1 ~ cd_2023_1+cd_2022_1, family = "binomial")) # Ajustar según su hipótesis
+
+# Agrupación de resultados
+pooled_results <- pool(fit_long)
+print(summary(pooled_results))
+```
+
+
+```{r}
+# Ajuste del modelo sobre los datos imputados (ejemplo: cd_2022_1 ~ vl_2021_1 + cd_2021_2)
+fit_long_vl <- with(impvl, glm(GR_1 ~ vl_2021_1+vl_2022_2, family = "binomial")) # Ajustar según su hipótesis
+
+# Agrupación de resultados
+pooled_results_vl <- pool(fit_long_vl)
+print(summary(pooled_results_vl))
+```
+
+
+##
+
+```{r}
+# Extraer la primera base de datos imputada (m=1)
+cd_imputado <- complete(imp_cd, action = 1)
+# Si deseas verla junto con el ID original (que eliminaste al crear cd_dat)
+# Puedes unir el ID de la base original:
+cd_3_f3_final <- cbind(ID = cd_3_f3$ID, cd_imputado)
+# Visualizar el resultado
+library(tibble)
+as_tibble(cd_3_f3_final[,-c(1:5,9,12:13)])|>as.data.frame()
+library(readr)
+write_csv(cd_3_f3_final[,-c(1:5,9,12:13)],"cd_3_f3_final.csv")
+```
+
+
+```{r}
+# Extraer la primera base de datos imputada (m=1)
+vl_imputado <- complete(impvl, action = 1)
+# Si deseas verla junto con el ID original (que eliminaste al crear cd_dat)
+# Puedes unir el ID de la base original:
+vl_3_f2_final <- cbind(ID = vl_3_f2$ID, vl_imputado)
+# Visualizar el resultado
+library(tibble)
+as_tibble(vl_3_f2_final[,-c(1:5,7,9,12)])|>as.data.frame()
+write_csv(vl_3_f2_final[,-c(1:5,7,9,12)],"vl_3_f2_final.csv")
+```
+

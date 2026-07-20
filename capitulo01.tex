@@ -1,0 +1,880 @@
+\documentclass[12pt,a4paper,]{book}
+\def\ifdoblecara{} %% set to true
+\def\ifprincipal{} %% set to true
+\let\ifprincipal\undefined %% set to false
+\def\ifcitapandoc{} %% set to true
+\let\ifcitapandoc\undefined %% set to false
+\usepackage{lmodern}
+% sin fontmathfamily
+\usepackage{amssymb,amsmath}
+\usepackage{ifxetex,ifluatex}
+%\usepackage{fixltx2e} % provides \textsubscript %PLLC
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else % if luatex or xelatex
+  \ifxetex
+    \usepackage{mathspec}
+  \else
+    \usepackage{fontspec}
+  \fi
+  \defaultfontfeatures{Ligatures=TeX,Scale=MatchLowercase}
+\fi
+% use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+% use microtype if available
+\IfFileExists{microtype.sty}{%
+\usepackage{microtype}
+\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\usepackage[margin = 2.5cm]{geometry}
+\usepackage{hyperref}
+\hypersetup{unicode=true,
+            pdfauthor={Juan Pablo Acuña González},
+              pdfborder={0 0 0},
+              breaklinks=true}
+\urlstyle{same}  % don't use monospace font for urls
+    \usepackage[numbers]{natbib}
+  \bibliographystyle{apa-good}
+  \usepackage[usenames,dvipsnames]{xcolor}  %new PLLC
+\IfFileExists{parskip.sty}{%
+\usepackage{parskip}
+}{% else
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+}
+\setlength{\emergencystretch}{3em}  % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{5}
+% Redefines (sub)paragraphs to behave more like sections
+\ifx\paragraph\undefined\else
+\let\oldparagraph\paragraph
+\renewcommand{\paragraph}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+\let\oldsubparagraph\subparagraph
+\renewcommand{\subparagraph}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+
+%%% Use protect on footnotes to avoid problems with footnotes in titles
+\let\rmarkdownfootnote\footnote%
+\def\footnote{\protect\rmarkdownfootnote}
+
+
+  \title{}
+    \author{Juan Pablo Acuña González}
+      \date{23/05/2025}
+
+
+%%%%%%% inicio: latex_preambulo.tex PLLC
+
+
+%% UTILIZA CODIFICACIÓN UTF-8
+%% MODIFICARLO CONVENIENTEMENTE PARA USARLO CON OTRAS CODIFICACIONES
+
+
+%\usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands,es-tabla]{babel}
+% Ver: es-tabla (en: https://osl.ugr.es/CTAN/macros/latex/contrib/babel-contrib/spanish/spanish.pdf)
+% es-tabla (en: https://tex.stackexchange.com/questions/80443/change-the-word-table-in-table-captions)
+ 
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+% Solucion: ! LaTeX Error: Command \counterwithout already defined.
+% https://tex.stackexchange.com/questions/425600/latex-error-command-counterwithout-already-defined
+\let\counterwithout\relax
+\let\counterwithin\relax
+\usepackage{chngcntr}
+%\usepackage{microtype}  %antes en template PLLC
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc} % Usa codificación 8-bit que tiene 256 glyphs
+
+%\usepackage[dvipsnames]{xcolor}
+%\usepackage[usenames,dvipsnames]{xcolor}  %new
+\usepackage{pdfpages}
+%\usepackage{natbib}
+
+
+
+
+% Para portada: latex_paginatitulo_mod_ST02.tex (inicio)
+\usepackage{tikz}
+\usepackage{epigraph}
+\input{portadas/latex_paginatitulo_mod_ST02_add.sty}
+% Para portada: latex_paginatitulo_mod_ST02.tex (fin)
+
+% Para portada: latex_paginatitulo_mod_OV01.tex (inicio)
+\usepackage{cpimod}
+% Para portada: latex_paginatitulo_mod_OV01.tex (fin)
+
+% Para portada: latex_paginatitulo_mod_OV03.tex (inicio)
+\usepackage{KTHEEtitlepage}
+% Para portada: latex_paginatitulo_mod_OV03.tex (fin)
+
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\listfigurename}{Índice de figuras}
+\renewcommand{\listtablename}{Índice de tablas}
+\newcommand{\bcols}{}
+\newcommand{\ecols}{}
+\newcommand{\bcol}[1]{\begin{minipage}{#1\linewidth}}
+\newcommand{\ecol}{\end{minipage}}
+\newcommand{\balertblock}[1]{\begin{alertblock}{#1}}
+\newcommand{\ealertblock}{\end{alertblock}}
+\newcommand{\bitemize}{\begin{itemize}}
+\newcommand{\eitemize}{\end{itemize}}
+\newcommand{\benumerate}{\begin{enumerate}}
+\newcommand{\eenumerate}{\end{enumerate}}
+\newcommand{\saltopagina}{\newpage}
+\newcommand{\bcenter}{\begin{center}}
+\newcommand{\ecenter}{\end{center}}
+\newcommand{\beproof}{\begin{proof}} %new
+\newcommand{\eeproof}{\end{proof}} %new
+%De: https://texblog.org/2007/11/07/headerfooter-in-latex-with-fancyhdr/
+% \fancyhead
+% E: Even page
+% O: Odd page
+% L: Left field
+% C: Center field
+% R: Right field
+% H: Header
+% F: Footer
+%\fancyhead[CO,CE]{Resultados}
+
+%OPCION 1
+% \fancyhead[LE,RO]{\slshape \rightmark}
+% \fancyhead[LO,RE]{\slshape \leftmark}
+% \fancyfoot[C]{\thepage}
+% \renewcommand{\headrulewidth}{0.4pt}
+% \renewcommand{\footrulewidth}{0pt}
+
+%OPCION 2
+% \fancyhead[LE,RO]{\slshape \rightmark}
+% \fancyfoot[LO,RE]{\slshape \leftmark}
+% \fancyfoot[LE,RO]{\thepage}
+% \renewcommand{\headrulewidth}{0.4pt}
+% \renewcommand{\footrulewidth}{0.4pt}
+%%%%%%%%%%
+\usepackage{calc,amsfonts}
+% Elimina la cabecera de páginas impares vacías al finalizar los capítulos
+\usepackage{emptypage}
+\makeatletter
+
+%\definecolor{ocre}{RGB}{25,25,243} % Define el color azul (naranja) usado para resaltar algunas salidas
+\definecolor{ocre}{RGB}{0,0,0} % Define el color a negro (aparece en los teoremas
+
+%\usepackage{calc} 
+
+
+%era if(csl-refs) con dolares
+% metodobib: true
+
+
+\usepackage{lipsum}
+
+%\usepackage{tikz} % Requerido para dibujar formas personalizadas
+
+%\usepackage{amsmath,amsthm,amssymb,amsfonts}
+\usepackage{amsthm}
+
+
+% Boxed/framed environments
+\newtheoremstyle{ocrenumbox}% % Theorem style name
+{0pt}% Space above
+{0pt}% Space below
+{\normalfont}% % Body font
+{}% Indent amount
+{\small\bf\sffamily\color{ocre}}% % Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\color{ocre}\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries\color{black}---\nobreakspace#3.}} % Optional theorem note
+\renewcommand{\qedsymbol}{$\blacksquare$}% Optional qed square
+
+\newtheoremstyle{blacknumex}% Theorem style name
+{5pt}% Space above
+{5pt}% Space below
+{\normalfont}% Body font
+{} % Indent amount
+{\small\bf\sffamily}% Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily{\tiny\ensuremath{\blacksquare}}\nobreakspace\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries---\nobreakspace#3.}}% Optional theorem note
+
+\newtheoremstyle{blacknumbox} % Theorem style name
+{0pt}% Space above
+{0pt}% Space below
+{\normalfont}% Body font
+{}% Indent amount
+{\small\bf\sffamily}% Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries---\nobreakspace#3.}}% Optional theorem note
+
+% Non-boxed/non-framed environments
+\newtheoremstyle{ocrenum}% % Theorem style name
+{5pt}% Space above
+{5pt}% Space below
+{\normalfont}% % Body font
+{}% Indent amount
+{\small\bf\sffamily\color{ocre}}% % Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\color{ocre}\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries\color{black}---\nobreakspace#3.}} % Optional theorem note
+\renewcommand{\qedsymbol}{$\blacksquare$}% Optional qed square
+\makeatother
+
+
+
+% Define el estilo texto theorem para cada tipo definido anteriormente
+\newcounter{dummy} 
+\numberwithin{dummy}{section}
+\theoremstyle{ocrenumbox}
+\newtheorem{theoremeT}[dummy]{Teorema}  % (Pedro: Theorem)
+\newtheorem{problem}{Problema}[chapter]  % (Pedro: Problem)
+\newtheorem{exerciseT}{Ejercicio}[chapter] % (Pedro: Exercise)
+\theoremstyle{blacknumex}
+\newtheorem{exampleT}{Ejemplo}[chapter] % (Pedro: Example)
+\theoremstyle{blacknumbox}
+\newtheorem{vocabulary}{Vocabulario}[chapter]  % (Pedro: Vocabulary)
+\newtheorem{definitionT}{Definición}[section]  % (Pedro: Definition)
+\newtheorem{corollaryT}[dummy]{Corolario}  % (Pedro: Corollary)
+\theoremstyle{ocrenum}
+\newtheorem{proposition}[dummy]{Proposición} % (Pedro: Proposition)
+
+
+\usepackage[framemethod=default]{mdframed}
+
+
+
+\newcommand{\intoo}[2]{\mathopen{]}#1\,;#2\mathclose{[}}
+\newcommand{\ud}{\mathop{\mathrm{{}d}}\mathopen{}}
+\newcommand{\intff}[2]{\mathopen{[}#1\,;#2\mathclose{]}}
+\newtheorem{notation}{Notation}[chapter]
+
+
+\mdfdefinestyle{exampledefault}{%
+rightline=true,innerleftmargin=10,innerrightmargin=10,
+frametitlerule=true,frametitlerulecolor=green,
+frametitlebackgroundcolor=yellow,
+frametitlerulewidth=2pt}
+
+
+% Theorem box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+backgroundcolor=black!5,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+leftmargin=0cm,
+rightmargin=0cm,
+innerbottommargin=5pt]{tBox}
+
+% Exercise box	  
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+backgroundcolor=ocre!10,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+innerbottommargin=5pt,
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt]{eBox}	
+
+% Definition box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%0pt
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt,
+innerbottommargin=0pt]{dBox}	
+
+% Corollary box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+linecolor=gray,
+backgroundcolor=black!5,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt,
+innerbottommargin=5pt]{cBox}
+
+% Crea un entorno para cada tipo de theorem y le asigna un estilo 
+% con ayuda de las cajas coloreadas anteriores
+\newenvironment{theorem}{\begin{tBox}\begin{theoremeT}}{\end{theoremeT}\end{tBox}}
+\newenvironment{exercise}{\begin{eBox}\begin{exerciseT}}{\hfill{\color{ocre}\tiny\ensuremath{\blacksquare}}\end{exerciseT}\end{eBox}}				  
+\newenvironment{definition}{\begin{dBox}\begin{definitionT}}{\end{definitionT}\end{dBox}}	
+\newenvironment{example}{\begin{exampleT}}{\hfill{\tiny\ensuremath{\blacksquare}}\end{exampleT}}		
+\newenvironment{corollary}{\begin{cBox}\begin{corollaryT}}{\end{corollaryT}\end{cBox}}	
+
+%	ENVIRONMENT remark
+\newenvironment{remark}{\par\vspace{10pt}\small 
+% Espacio blanco vertical sobre la nota y tamaño de fuente menor
+\begin{list}{}{
+\leftmargin=35pt % Indentación sobre la izquierda
+\rightmargin=25pt}\item\ignorespaces % Indentación sobre la derecha
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!25,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{N}}; \end{tikzpicture}} % R naranja en un círculo (Pedro)
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+% Espaciado de línea más estrecho y espacio en blanco después del comentario
+
+
+\newenvironment{solutionExe}{\par\vspace{10pt}\small 
+\begin{list}{}{
+\leftmargin=35pt 
+\rightmargin=25pt}\item\ignorespaces 
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!25,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{S}}; \end{tikzpicture}} 
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+
+\newenvironment{solutionExa}{\par\vspace{10pt}\small 
+\begin{list}{}{
+\leftmargin=35pt 
+\rightmargin=25pt}\item\ignorespaces 
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!55,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{S}}; \end{tikzpicture}} 
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+
+\usepackage{tcolorbox}
+
+\usetikzlibrary{trees}
+
+\theoremstyle{ocrenum}
+\newtheorem{solutionT}[dummy]{Solución}  % (Pedro: Corollary)
+\newenvironment{solution}{\begin{cBox}\begin{solutionT}}{\end{solutionT}\end{cBox}}	
+
+
+\newcommand{\tcolorboxsolucion}[2]{%
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black,title=#1] 
+ #2
+ %\tcblower  % pone una línea discontinua
+\end{tcolorbox}
+}% final definición comando
+
+\newtcbox{\mybox}[1][green]{on line,
+arc=0pt,outer arc=0pt,colback=#1!10!white,colframe=#1!50!black, boxsep=0pt,left=1pt,right=1pt,top=2pt,bottom=2pt, boxrule=0pt,bottomrule=1pt,toprule=1pt}
+
+
+
+\mdfdefinestyle{exampledefault}{%
+rightline=true,innerleftmargin=10,innerrightmargin=10,
+frametitlerule=true,frametitlerulecolor=green,
+frametitlebackgroundcolor=yellow,
+frametitlerulewidth=2pt}
+
+
+
+
+
+\newcommand{\betheorem}{\begin{theorem}}
+\newcommand{\eetheorem}{\end{theorem}}
+\newcommand{\bedefinition}{\begin{definition}}
+\newcommand{\eedefinition}{\end{definition}}
+
+\newcommand{\beremark}{\begin{remark}}
+\newcommand{\eeremark}{\end{remark}}
+\newcommand{\beexercise}{\begin{exercise}}
+\newcommand{\eeexercise}{\end{exercise}}
+\newcommand{\beexample}{\begin{example}}
+\newcommand{\eeexample}{\end{example}}
+\newcommand{\becorollary}{\begin{corollary}}
+\newcommand{\eecorollary}{\end{corollary}}
+\newcommand{\beproposition}{\begin{proposition}}
+\newcommand{\eeproposition}{\end{proposition}}
+
+
+\newcommand{\besolutionExe}{\begin{solutionExe}}
+\newcommand{\eesolutionExe}{\end{solutionExe}}
+\newcommand{\besolutionExa}{\begin{solutionExa}}
+\newcommand{\eesolutionExa}{\end{solutionExa}}
+
+
+%%%%%%%%
+
+
+% Caja Salida Markdown
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+backgroundcolor=GreenYellow!10,
+linecolor=GreenYellow!80,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+innerbottommargin=5pt,
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt]{mBox}	
+
+%% RMarkdown
+\newenvironment{markdownsal}{\begin{mBox}}{\end{mBox}}	
+
+\newcommand{\bmarkdownsal}{\begin{markdownsal}}
+\newcommand{\emarkdownsal}{\end{markdownsal}}
+
+
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{subfig} %new
+%\usepackage{booktabs,dcolumn,rotating,thumbpdf,longtable}
+\usepackage{dcolumn,rotating}  %new
+\usepackage[graphicx]{realboxes} %new de: https://stackoverflow.com/questions/51633434/prevent-pagebreak-in-kableextra-landscape-table
+
+%define el interlineado vertical
+%\renewcommand{\baselinestretch}{1.5}
+
+%define etiqueta para las Tablas o Cuadros
+%\renewcommand\spanishtablename{Tabla}
+
+%%\bibliographystyle{plain} %new no necesario
+
+
+%%%%%%%%%%%% PARA USO CON biblatex
+% \DefineBibliographyStrings{english}{%
+%   backrefpage = {ver pag.\adddot},%
+%   backrefpages = {ver pags.\adddot}%
+% }
+
+% \DefineBibliographyStrings{spanish}{%
+%   backrefpage = {ver pag.\adddot},%
+%   backrefpages = {ver pags.\adddot}%
+% }
+% 
+% \DeclareFieldFormat{pagerefformat}{\mkbibparens{{\color{red}\mkbibemph{#1}}}}
+% \renewbibmacro*{pageref}{%
+%   \iflistundef{pageref}
+%     {}
+%     {\printtext[pagerefformat]{%
+%        \ifnumgreater{\value{pageref}}{1}
+%          {\bibstring{backrefpages}\ppspace}
+%          {\bibstring{backrefpage}\ppspace}%
+%        \printlist[pageref][-\value{listtotal}]{pageref}}}}
+% 
+%%% de kableExtra
+\usepackage{booktabs}
+\usepackage{longtable}
+%\usepackage{array}
+%\usepackage{multirow}
+%\usepackage{wrapfig}
+%\usepackage{float}
+%\usepackage{colortbl}
+%\usepackage{pdflscape}
+%\usepackage{tabu}
+%\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+%\usepackage{xcolor}
+
+%%%%%%% fin: latex_preambulo.tex PLLC
+
+
+\begin{document}
+
+
+
+
+\raggedbottom
+
+\ifdefined\ifprincipal
+\else
+\setlength{\parindent}{1em}
+\pagestyle{fancy}
+\setcounter{tocdepth}{4}
+\tableofcontents
+
+\fi
+
+\ifdefined\ifdoblecara
+\fancyhead{}{}
+\fancyhead[LE,RO]{\scriptsize\rightmark}
+\fancyfoot[LO,RE]{\scriptsize\slshape \leftmark}
+\fancyfoot[C]{}
+\fancyfoot[LE,RO]{\footnotesize\thepage}
+\else
+\fancyhead{}{}
+\fancyhead[RO]{\scriptsize\rightmark}
+\fancyfoot[LO]{\scriptsize\slshape \leftmark}
+\fancyfoot[C]{}
+\fancyfoot[RO]{\footnotesize\thepage}
+\fi
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\chapter{Introducción}\label{introducciuxf3n}
+
+En los últimos años, el poder de la computación cuántica ha aumentado de
+manera constante, lo que ha resultado en un creciente interés por los
+algoritmos cuánticos. Para que la comunidad en crecimiento pueda avanzar
+en esta tecnología emergente, es fundamental contar con marcos de
+trabajo y herramientas accesibles. Uno de los factores limitantes en las
+tareas computacionales es el número de qubits \citep{IBMQuantum2025}.
+
+El término NISQ (Noisy Intermediate-Scale Quantum) se usa para describir
+la era actual de procesadores cuánticos, pero que aún no son lo
+suficientemente avanzados para ser tolerantes a fallos ni lo
+suficientemente grandes para alcanzar la supremacía cuántica. Sin
+embargo, con la ruta de desarrollo tecnológico de IBM y otras compañías,
+se prevé que la computación cuántica logre una mejor estabilidad y
+escalabilidad en los próximos años \citep{IBMQuantum2024, Paliulis2024}.
+
+IBM Quantum, Google Quantum AI \citep{GoogleQuantumAI}, Azure Quantum
+\citep{AzureQuantum}, Amazon Braket \citep{AmazonBraket} y Nvidia
+CuQuantum \citep{NvidiaCuQuantum} son algunas de las soluciones de
+computación cuántica más conocidas y accesibles al público, operando en
+diferentes tipos de hardware cuántico. Es importante hacer una
+distinción clave: los cálculos cuánticos pueden realizarse a través de
+simulaciones en entornos locales o en la nube, o bien ejecutarse en una
+computadora cuántica real. Esto requiere soluciones de software
+compatibles con ambas opciones o especializadas en tareas particulares.
+
+Por ejemplo, Qiskit \citep{Qiskit, Qiskit2019}, un paquete de desarrollo
+de software en Python \citep{Python}, proporciona soporte para
+primitivas nativas, servicios en la nube y hardware cuántico, así como
+simuladores locales. A pesar de su versatilidad, Qiskit sigue estando
+altamente vinculado a IBM, lo que lo hace dependiente de esta
+plataforma. En contraste el marco de trabajo PennyLane
+\citep{PennyLane, Bergholm2018}, también en Python, es independiente del
+hardware y permite el uso de algoritmos variacionales mediante circuitos
+parametrizados.
+
+La computación cuántica en R \citep{R-base2, CRAN} ha avanzado
+significativamente en los últimos años, consolidándose como un entorno
+viable para la exploración de algoritmos cuánticos en aplicaciones
+biomédicas. Diversos paquetes han sido desarrollados para expandir las
+capacidades de simulación, optimización y aprendizaje cuántico dentro de
+este ecosistema. Entre ellos, qsimulatR \citep{qsimulatR} proporciona
+herramientas de simulación cuántica en R, permitiendo la construcción y
+manipulación de circuitos cuánticos; QCSimulator \citep{QCSimulator} es
+un simulador de 5 qubits que permite evaluar circuitos con compuertas de
+1 y 2 qubits, ideal para experimentación conceptual; QuantumOps
+\citep{QuantumOps} facilita la gestión de estados y puertas cuánticas;
+mientras que QGameTheory \citep{QGameTheory} permite la implementación
+de teoría de juegos cuánticos, un enfoque particularmente útil para
+modelar dinámicas de interacción en sistemas biológicos complejos, como
+las respuestas fenotípicas del virus de la inmunodeficiencia humana
+(VIH). Además, QWDAP \citep{QWDAP} se centra en métodos variacionales
+para la optimización cuántica, lo que amplía el potencial de estrategias
+computacionales en problemas biomédicos. Particularmente relevante para
+este trabajo es qvirus \citep{qvirus}, un paquete diseñado
+específicamente para el análisis de datos relacionados con el VIH, que
+integra técnicas de optimización bioinspiradas y algoritmos de
+aprendizaje cuántico para modelar la evolución del virus y la dinámica
+de los linfocitos CD4. La creciente madurez de R en el ámbito de la
+computación cuántica permite no solo la simulación de algoritmos
+avanzados, sino también su aplicación práctica en el análisis y
+clasificación de datos biomédicos, lo que abre nuevas perspectivas para
+mejorar la comprensión y tratamiento del VIH mediante modelos cuánticos
+adaptativos.
+
+El análisis de datos clínicos del VIH ha evolucionado significativamente
+con el uso de enfoques clásicos de modelación, y ha mostrado la
+capacidad de los datos para recordar patrones clave para el pronóstico y
+las estrategias de intervención clínica \citep{fractal}. El
+discriminante lineal ha ayudado a identificar patrones de incidencia con
+eventos específicos \citep{covid}, y se han logrado identificar grupos
+con distintos comportamientos usando k-medias \citep{cluster}.
+
+Estos resultados de los patrones observados a lo largo del tiempo
+sugieren la existencia de una memoria inmunológica que puede ser
+aprovechada clínicamente. Sin embargo, estos métodos presentan
+limitaciones en la gestión de incertidumbre y datos biomédicos de alta
+dimensionalidad, lo que motiva el desarrollo de nuevas estrategias
+computacionales.
+
+Ante la necesidad de herramientas computacionales especializadas que
+permitan comprender la dinámica del VIH y predecir resultados clínicos
+relevantes, la \emph{Viralsuite}
+\citep{qvirus, viraldomain2024, viralmodels2025, viralx2024, viruslearner2024}
+surge como un conjunto de paquetes interconectados en R, inspirada en la
+filosofía del Tidyverse \citep{tidyverse} y aprovechando las capacidades
+de modelación de Tidymodels \citep{tidymodels_website}. Con el continuo
+desarrollo de la computación cuántica en R, se busca integrar esta
+tecnología en el dominio biomédico para mejorar la precisión en los
+modelos y optimizar la predicción de progresión clínica.
+
+La teoría de juegos cuánticos ha sido utilizada para representar la
+supervivencia del VIH a nivel molecular, considerando reglas de la
+mecánica cuántica para describir procesos evolutivos
+\citep{Ozluer_Baser2022-ys}. Paralelamente, los algoritmos
+variacionales, como el Eigensolver Variacional Cuántico (VQE), han
+demostrado ser eficaces en la simulación molecular mediante la
+minimización de la energía fundamental en sistemas representados como
+Hamiltonianos cuánticos \citep{Peruzzo2013-ei}.
+
+El VQE ha demostrado su utilidad optimizando estructuras biomoleculares,
+incluyendo técnicas con ansatzes de bajo costo computacional
+\citep{Qiskit_nature, Anaya2022-nb, Casares2021-fp, Robert2021-pc}. La
+adaptación de modelos biomédicos para encontrar configuraciones de
+mínima energía en un sistema de Hamiltonianos derivados de variables de
+carga viral y linfocitos T CD4, puede proporcionar representaciones más
+informativas que los modelos clásicos para predecir estados fenotípicos
+y respuesta a terapia antirretroviral (ART).
+
+El desarrollo de estrategias de cura para el VIH se ha basado en dos
+enfoques principales: erradicación viral y remisión funcional. La
+erradicación viral busca la eliminación total del virus del cuerpo,
+impidiendo su replicación y eliminando la necesidad de ART. Por otro
+lado, la remisión funcional busca mantener el virus en niveles
+indetectables, modulando el sistema inmunológico para impedir la
+replicación viral de manera sostenida \citep{De_Bellis2025-lg}.
+
+Además, estrategias inspiradas en CRISPR-Cas han demostrado ser eficaces
+en la modificación del genoma del VIH mediante el bloqueo de expresión
+de genes \citep{Hussein2023-np}. Con estas mecánicas de supresión
+selectiva y adaptación viral, se podrían representar configuraciones
+óptimas de resistencia a ART, permitiendo la optimización de
+evaluaciones clínicas con Hamiltonianos bio inspirados.
+
+Finalmente, la Evaluación de Tecnologías en Salud (ETES), es clave para
+determinar los impactos en términos de eficacia, seguridad,
+costo-efectividad e impacto organizacional, considerando enfoques como
+Six Sigma para garantizar su viabilidad en el análisis de datos clínicos
+\citep{Lizcano-Jaramillo2021-ko, Martinez-Licona2021-po}.
+
+La optimización de simulaciones cuánticas aplicadas a VIH, fortalecida
+con la capacidad de modelar correlaciones biomédicas y patrones de
+resistencia viral podrán contribuir a la formulación de políticas
+públicas en salud, mejorando la toma de decisiones en el tratamiento
+personalizado de VIH y la predicción de fenotipos de resistencia.
+
+\section{Planteamiento del Problema}\label{planteamiento-del-problema}
+
+La falta de datos clínicos completos en la atención médica de personas
+con VIH dificulta la toma de decisiones médicas precisas, lo que puede
+llevar a diagnósticos incompletos y tratamientos inadecuados. La
+medición precisa de linfocitos T CD4 y la carga viral es esencial para
+guiar las decisiones clínicas. Por lo tanto, es necesario desarrollar
+modelos que permitan la estimación de valores faltantes y la mejora de
+la precisión de las evaluaciones clínicas. Los algoritmos de
+clasificación cuántica ofrecen una alternativa prometedora a los
+enfoques clásicos, ya que pueden manejar problemas de optimización y
+aprendizaje de manera más eficiente.
+
+\section{Justificación}\label{justificaciuxf3n}
+
+Esta investigación se centra en la evaluación de algoritmos de
+clasificación cuántica en comparación con los clásicos en el análisis de
+datos clínicos del VIH. Se espera que los enfoques cuánticos mejoren la
+precisión, estabilidad y escalabilidad de los modelos de clasificación,
+contribuyendo al desarrollo de herramientas computacionales avanzadas
+para la medicina personalizada.
+
+\section{Objetivos}\label{objetivos}
+
+Objetivo General: Desarrollar una metodología de análisis de datos
+clínicos del VIH mediante simulación de algoritmos VQE.
+
+Los objetivos específicos de la investigación son:
+
+\begin{itemize}
+\item
+  Revisión de la literatura científica sobre los algoritmos de
+  clasificación implementables en computación cuántica, con énfasis en
+  técnicas variacionales.
+\item
+  Identificación de algoritmos relevantes para el análisis de datos
+  biomédicos, considerando métodos bioinspirados.
+\item
+  Selección de conjuntos de datos adecuados para la evaluación de los
+  algoritmos de clasificación, con énfasis en datos clínicos de VIH.
+\item
+  Construir un modelo de Hamiltoniano clínico basado en el conjunto de
+  datos.
+\item
+  Simular el algoritmo VQE para encontrar estados óptimos que minimicen
+  el riesgo clínico.
+\item
+  Comparación de algoritmos clásicos y algoritmos cuánticos en términos
+  de precisión en tareas de clasificación.
+\item
+  Validar la aplicabilidad del enfoque en subconjuntos con resistencia
+  al tratamiento.
+\item
+  Presentación de resultados y recomendaciones sobre la aplicabilidad de
+  los algoritmos cuánticos en el análisis biomédico.
+\end{itemize}
+
+\section{Hipótesis}\label{hipuxf3tesis}
+
+El algoritmo VQE puede encontrar configuraciones de mínima energía
+clínica en un sistema de Hamiltonianos derivados de variables de carga
+viral y linfocitos T CD4, proporcionando representaciones más
+informativas que los modelos clásicos para predecir estados fenotípicos
+y respuesta a ART.
+
+\section{Metodología de Optimización Cuántica de Estados
+Clínicos}\label{metodologuxeda-de-optimizaciuxf3n-cuuxe1ntica-de-estados-cluxednicos}
+
+La metodología se basa en la adaptación de modelos biomédicos para
+evaluar la resistencia a ART en VIH. Se integrarán simulaciones
+cuánticas para modelar escenarios de erradicación y remisión, y se
+adaptarán los principios de modelación biomédica para diseñar
+Hamiltonianos clínicos.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{Codificación Cuántica}: Se utilizará la codificación de amplitud
+  para representar datos clínicos en estados cuánticos (diferencias
+  normalizadas de carga viral -\(vl\)- y linfocitos T CD4 -\(cd\)-), lo
+  que permite una representación compacta y eficiente de la información.
+\end{enumerate}
+
+\[\theta = \pi \cdot \frac{cd_i}{\max(cd)} \,\,\,\,\,\,\,\,\,\ \phi = \pi \cdot \frac{vl_i}{\max(vl)} \,\ , \,\ \theta, \phi \in [0, \pi]\]
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  \emph{Formulación del Hamiltoniano Clínico}: Se construirán
+  Hamiltonianos cuánticos para modelar las interacciones entre variables
+  clínicas, como la carga viral y los linfocitos T CD4.
+\end{enumerate}
+
+\[H = \sum_k c_k P_k, \,\,\,\ \text{donde} \,\ c_k \,\ \text{son} \,\ \text{interacciones} \,\ \text{y} \,\ P_k \,\ \text{son} \,\ \text{matrices} \,\ \text{de} \,\ \text{Pauli}.\]
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  \emph{Estado Inicial (Ansatz)}: El estado inicial se construye
+  aplicando rotaciones sobre el estado base \(|0\rangle\), generando así
+  el estado codificado \(\psi (\theta, \phi)\):
+\end{enumerate}
+
+\[|\psi (\theta, \phi)\rangle = R_X(\theta)R_Y(\phi)|0\rangle.\]
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{3}
+\tightlist
+\item
+  \emph{Optimización Cuántica Variacional (VQE)}: Se empleará el
+  algoritmo VQE para encontrar los estados de mínima energía del
+  Hamiltoniano, que corresponden a configuraciones óptimas de las
+  variables clínicas. Se calculará el valor esperado
+  \(\langle H \rangle\) y se minimiza con respecto de
+  \((\theta, \phi)\).
+\end{enumerate}
+
+\[\langle H \rangle = \langle \psi (\theta, \phi) | H | \psi (\theta, \phi) \rangle\]
+\[E_{\min} = \min_{\theta, \phi} \langle \psi (\theta, \phi) | H | \psi (\theta, \phi) \rangle\]
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{4}
+\tightlist
+\item
+  \emph{Clasificación Binaria}: Finalmente, se realiza una clasificación
+  binaria comparando el valor real
+  \(\Re(\langle \psi(\theta, \phi) | E_{\min} | \psi(\theta, \phi) \rangle)\)
+  contra un umbral clínico \(T\), generando una decisión diagnóstica
+  (respuesta vs.~no respuesta al tratamiento). Este enfoque integra
+  información clínica en algoritmos cuánticos variacionales.
+\end{enumerate}
+
+\[
+\text{Clase} = \begin{cases} 
+1, & \text{si } \Re(\langle \psi(\theta, \phi) | E_{\min} | \psi(\theta, \phi) \rangle) > T \\ 
+0, & \text{si } \Re(\langle \psi(\theta, \phi) | E_{\min} | \psi(\theta, \phi) \rangle) \leq T
+\end{cases}
+\]
+
+\section{Discusión}\label{discusiuxf3n}
+
+Se espera observar resultados experimentales validados con la
+metodología propuesta mediante la simulación de casos de estudio
+relevantes en el ámbito clínico, evaluando el desempeño y la eficiencia
+de los algoritmos cuánticos. La propuesta desarrollará habilidades
+técnicas en la implementación de algoritmos cuánticos y su aplicación a
+problemas reales mediante el desarrollo de software científico.
+
+Se evaluará la opción de realizar estancias en programas de doctorado y
+centros de investigación de prestigio, como el programa de
+Bioinformática de la Facultad de Química de la Universidad de La Habana,
+el Oxford Quantum Institute (\url{https://www.oqi.ox.ac.uk/home}) y el
+Canadian Quantum Information Centre de la Universidad de Toronto
+(\url{https://cqiqc.physics.utoronto.ca/}). Estas estancias facilitarán
+el intercambio de conocimientos con otros investigadores en
+bioinformática y cómputo cuántico, así como la ampliación de la red de
+contactos profesionales. Además, se participará activamente en foros y
+congresos internacionales relevantes, como el Foro Internacional de
+Estadística Aplicada, el Congreso Internacional de Actualización en la
+Atención del IMSS a Personas que Viven con VIH, el Seminario
+Internacional de Inteligencia Artificial y Cómputo Cuántico y el
+Congreso Iberoamericano de Computación Cuántica, con el objetivo de
+difundir los resultados de la investigación y fortalecer la colaboración
+con otros grupos. La movilidad académica se planificará de acuerdo con
+las oportunidades de financiamiento disponibles.
+
+Esta tesis ha sido redactada íntegramente mediante herramientas de
+software libre, priorizando la transparencia, reproducibilidad y
+automatización del flujo de trabajo científico.
+
+El entorno principal de desarrollo es el lenguaje de programación R
+\citep{R-base2}, en combinación con el entorno integrado RStudio
+\citep{RStudio}, lo que permite realizar análisis estadísticos,
+procesamiento de datos y generación dinámica de documentos desde una
+misma plataforma.
+
+La generación del manuscrito se lleva a cabo usando los paquetes knitr
+\citep{R-knitr} y rmarkdown \citep{R-rmarkdown}, que integran código
+fuente, resultados y texto narrativo en un único documento reproducible.
+Estas herramientas permiten adoptar un enfoque técnico que alinea el
+desarrollo científico con las buenas prácticas de la ciencia abierta.
+
+El formato, estilo y estructura de esta memoria siguen las directrices
+establecidas por la plantilla MemoriaTFE, diseñada y mantenida por Pedro
+L. Luque Calvo \citep{Luque2019}. Este repositorio, difundido desde su
+página web personal y desde la Facultad de Matemáticas de la Universidad
+de Sevilla \citep{webPedroLuque, webfacmatematicasus1}, ha sido clave
+para adaptar el contenido al estándar académico hispanohablante,
+ofreciendo un marco coherente para la presentación del trabajo final de
+estudios.
+
+\bibliography{bib/library.bib,bib/paquetes.bib}
+
+
+\addcontentsline{toc}{chapter}{Bibliografía}
+
+
+\end{document}

@@ -14,6 +14,18 @@ bibliography: ["bib/library.bib", "bib/paquetes.bib"]
 # metodobib -> true: natbib (descomentar: citation_package: natbib) 
 #           -> false: pandoc (comentar: citation_package: natbib)
 metodobib: true
+# Add the following lines:
+header-includes:
+  - \usepackage{algorithm}
+  - \usepackage{algpseudocode}
+  - \usepackage[braket]{qcircuit}
+  - \usepackage{tabularx}
+  - \usepackage{booktabs}
+  - \usepackage{array}
+  - \usepackage{changepage}
+  - \newcolumntype{C}{>{\centering\arraybackslash}X}
+  - \floatname{algorithm}{Algoritmo}
+  - \usepackage{float}
 #biblio-style con natbib
 #natbib: plainnat, abbrvnat, unsrtnat
 #natbib: chicago, apalike, acm
@@ -37,7 +49,7 @@ flexbiboptions: authoryear # no numera, por defecto
 #flexbiboptions: HE # no numera
 link-citations: yes
 output: 
-  pdf_document:
+  bookdown::pdf_document2:
     keep_tex: no
     number_sections: yes
     citation_package: natbib  # coméntelo si usa: pandoc-citeproc (metodobib: false)
@@ -99,8 +111,8 @@ knitr::write_bib(c("knitr","rmarkdown"),
 \pagenumbering{roman}
 
 \setcounter{tocdepth}{4}
-\subpdfbookmark{Índice General}{indice}
-\tableofcontents
+<!-- \subpdfbookmark{Índice General}{indice} -->
+<!-- \tableofcontents -->
 
 
 \cleardoublepage   
@@ -162,7 +174,7 @@ knitr::write_bib(c("knitr","rmarkdown"),
 
 \FloatBarrier
 
-```{r child = 'capitulo02n.Rmd'}
+```{r child = 'capitulo022n.Rmd'}
 ```
 
 \FloatBarrier
@@ -172,26 +184,18 @@ knitr::write_bib(c("knitr","rmarkdown"),
 
 \FloatBarrier
 
-```{r child = 'capitulo04n.Rmd'}
+```{r child = 'capitulo044n.Rmd'}
 ```
 
+\FloatBarrier
 
-<!-- 
-Descomentarlo para incluir el capítulo 5 el cual contiene utilidades de ejemplo
-para copiar y pegar.
-Atención: necesitará la instalación de algunos paquetes R 
-que puede no tener instalados. Son:
-install.packages(c("ggplot2","kableExtra","dplyr"))
--->
-
+<!-- ```{r child = 'capitulo05n.Rmd'} -->
+<!-- ``` -->
 
 <!-- \FloatBarrier -->
 
-<!-- ```{r child = 'capitulo05.Rmd'} -->
+<!-- ```{r child = 'capitulo06n.Rmd'} -->
 <!-- ``` -->
-
-
-
 
 \FloatBarrier
 
@@ -200,7 +204,6 @@ install.packages(c("ggplot2","kableExtra","dplyr"))
 
 ```{r child = 'apendice01n.Rmd'}
 ```
-
 
 
 ```{r child = 'apendice02n.Rmd'}

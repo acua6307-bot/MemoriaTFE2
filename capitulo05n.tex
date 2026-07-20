@@ -1,0 +1,920 @@
+\documentclass[12pt,a4paper,]{book}
+\def\ifdoblecara{} %% set to true
+\def\ifprincipal{} %% set to true
+\let\ifprincipal\undefined %% set to false
+\def\ifcitapandoc{} %% set to true
+\let\ifcitapandoc\undefined %% set to false
+\usepackage{lmodern}
+% sin fontmathfamily
+\usepackage{amssymb,amsmath}
+\usepackage{ifxetex,ifluatex}
+%\usepackage{fixltx2e} % provides \textsubscript %PLLC
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else % if luatex or xelatex
+  \ifxetex
+    \usepackage{mathspec}
+  \else
+    \usepackage{fontspec}
+  \fi
+  \defaultfontfeatures{Ligatures=TeX,Scale=MatchLowercase}
+\fi
+% use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+% use microtype if available
+\IfFileExists{microtype.sty}{%
+\usepackage{microtype}
+\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\usepackage[margin = 2.5cm]{geometry}
+\usepackage{hyperref}
+\hypersetup{unicode=true,
+            pdfauthor={Nombre Completo Autor},
+              pdfborder={0 0 0},
+              breaklinks=true}
+\urlstyle{same}  % don't use monospace font for urls
+%
+\usepackage[usenames,dvipsnames]{xcolor}  %new PLLC
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+
+% PLLC modifica-ini
+% PLLC modifica-fin
+
+\usepackage{longtable,booktabs}
+\IfFileExists{parskip.sty}{%
+\usepackage{parskip}
+}{% else
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+}
+\setlength{\emergencystretch}{3em}  % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{5}
+% Redefines (sub)paragraphs to behave more like sections
+\ifx\paragraph\undefined\else
+\let\oldparagraph\paragraph
+\renewcommand{\paragraph}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+\let\oldsubparagraph\subparagraph
+\renewcommand{\subparagraph}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+
+%%% Use protect on footnotes to avoid problems with footnotes in titles
+\let\rmarkdownfootnote\footnote%
+\def\footnote{\protect\rmarkdownfootnote}
+
+
+  \title{}
+    \author{Nombre Completo Autor}
+      \date{18/11/2021}
+
+
+%%%%%%% inicio: latex_preambulo.tex PLLC
+
+
+%% UTILIZA CODIFICACIÓN UTF-8
+%% MODIFICARLO CONVENIENTEMENTE PARA USARLO CON OTRAS CODIFICACIONES
+
+
+%\usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands,es-tabla]{babel}
+% Ver: es-tabla (en: https://osl.ugr.es/CTAN/macros/latex/contrib/babel-contrib/spanish/spanish.pdf)
+% es-tabla (en: https://tex.stackexchange.com/questions/80443/change-the-word-table-in-table-captions)
+\usepackage[spanish, plain, datebegin,sortcompress,nocomment, noabstract]{flexbib}
+ 
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+% Solucion: ! LaTeX Error: Command \counterwithout already defined.
+% https://tex.stackexchange.com/questions/425600/latex-error-command-counterwithout-already-defined
+\let\counterwithout\relax
+\let\counterwithin\relax
+\usepackage{chngcntr}
+%\usepackage{microtype}  %antes en template PLLC
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc} % Usa codificación 8-bit que tiene 256 glyphs
+
+%\usepackage[dvipsnames]{xcolor}
+%\usepackage[usenames,dvipsnames]{xcolor}  %new
+\usepackage{pdfpages}
+%\usepackage{natbib}
+
+
+
+
+% Para portada: latex_paginatitulo_mod_ST02.tex (inicio)
+\usepackage{tikz}
+\usepackage{epigraph}
+\input{portadas/latex_paginatitulo_mod_ST02_add.sty}
+% Para portada: latex_paginatitulo_mod_ST02.tex (fin)
+
+% Para portada: latex_paginatitulo_mod_OV01.tex (inicio)
+\usepackage{cpimod}
+% Para portada: latex_paginatitulo_mod_OV01.tex (fin)
+
+% Para portada: latex_paginatitulo_mod_OV03.tex (inicio)
+\usepackage{KTHEEtitlepage}
+% Para portada: latex_paginatitulo_mod_OV03.tex (fin)
+
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\listfigurename}{Índice de figuras}
+\renewcommand{\listtablename}{Índice de tablas}
+\newcommand{\bcols}{}
+\newcommand{\ecols}{}
+\newcommand{\bcol}[1]{\begin{minipage}{#1\linewidth}}
+\newcommand{\ecol}{\end{minipage}}
+\newcommand{\balertblock}[1]{\begin{alertblock}{#1}}
+\newcommand{\ealertblock}{\end{alertblock}}
+\newcommand{\bitemize}{\begin{itemize}}
+\newcommand{\eitemize}{\end{itemize}}
+\newcommand{\benumerate}{\begin{enumerate}}
+\newcommand{\eenumerate}{\end{enumerate}}
+\newcommand{\saltopagina}{\newpage}
+\newcommand{\bcenter}{\begin{center}}
+\newcommand{\ecenter}{\end{center}}
+\newcommand{\beproof}{\begin{proof}} %new
+\newcommand{\eeproof}{\end{proof}} %new
+%De: https://texblog.org/2007/11/07/headerfooter-in-latex-with-fancyhdr/
+% \fancyhead
+% E: Even page
+% O: Odd page
+% L: Left field
+% C: Center field
+% R: Right field
+% H: Header
+% F: Footer
+%\fancyhead[CO,CE]{Resultados}
+
+%OPCION 1
+% \fancyhead[LE,RO]{\slshape \rightmark}
+% \fancyhead[LO,RE]{\slshape \leftmark}
+% \fancyfoot[C]{\thepage}
+% \renewcommand{\headrulewidth}{0.4pt}
+% \renewcommand{\footrulewidth}{0pt}
+
+%OPCION 2
+% \fancyhead[LE,RO]{\slshape \rightmark}
+% \fancyfoot[LO,RE]{\slshape \leftmark}
+% \fancyfoot[LE,RO]{\thepage}
+% \renewcommand{\headrulewidth}{0.4pt}
+% \renewcommand{\footrulewidth}{0.4pt}
+%%%%%%%%%%
+\usepackage{calc,amsfonts}
+% Elimina la cabecera de páginas impares vacías al finalizar los capítulos
+\usepackage{emptypage}
+\makeatletter
+
+%\definecolor{ocre}{RGB}{25,25,243} % Define el color azul (naranja) usado para resaltar algunas salidas
+\definecolor{ocre}{RGB}{0,0,0} % Define el color a negro (aparece en los teoremas
+
+%\usepackage{calc} 
+
+
+%era if(csl-refs) con dolares
+% metodobib: true
+
+
+\usepackage{lipsum}
+
+%\usepackage{tikz} % Requerido para dibujar formas personalizadas
+
+%\usepackage{amsmath,amsthm,amssymb,amsfonts}
+\usepackage{amsthm}
+
+
+% Boxed/framed environments
+\newtheoremstyle{ocrenumbox}% % Theorem style name
+{0pt}% Space above
+{0pt}% Space below
+{\normalfont}% % Body font
+{}% Indent amount
+{\small\bf\sffamily\color{ocre}}% % Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\color{ocre}\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries\color{black}---\nobreakspace#3.}} % Optional theorem note
+\renewcommand{\qedsymbol}{$\blacksquare$}% Optional qed square
+
+\newtheoremstyle{blacknumex}% Theorem style name
+{5pt}% Space above
+{5pt}% Space below
+{\normalfont}% Body font
+{} % Indent amount
+{\small\bf\sffamily}% Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily{\tiny\ensuremath{\blacksquare}}\nobreakspace\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries---\nobreakspace#3.}}% Optional theorem note
+
+\newtheoremstyle{blacknumbox} % Theorem style name
+{0pt}% Space above
+{0pt}% Space below
+{\normalfont}% Body font
+{}% Indent amount
+{\small\bf\sffamily}% Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries---\nobreakspace#3.}}% Optional theorem note
+
+% Non-boxed/non-framed environments
+\newtheoremstyle{ocrenum}% % Theorem style name
+{5pt}% Space above
+{5pt}% Space below
+{\normalfont}% % Body font
+{}% Indent amount
+{\small\bf\sffamily\color{ocre}}% % Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\color{ocre}\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries\color{black}---\nobreakspace#3.}} % Optional theorem note
+\renewcommand{\qedsymbol}{$\blacksquare$}% Optional qed square
+\makeatother
+
+
+
+% Define el estilo texto theorem para cada tipo definido anteriormente
+\newcounter{dummy} 
+\numberwithin{dummy}{section}
+\theoremstyle{ocrenumbox}
+\newtheorem{theoremeT}[dummy]{Teorema}  % (Pedro: Theorem)
+\newtheorem{problem}{Problema}[chapter]  % (Pedro: Problem)
+\newtheorem{exerciseT}{Ejercicio}[chapter] % (Pedro: Exercise)
+\theoremstyle{blacknumex}
+\newtheorem{exampleT}{Ejemplo}[chapter] % (Pedro: Example)
+\theoremstyle{blacknumbox}
+\newtheorem{vocabulary}{Vocabulario}[chapter]  % (Pedro: Vocabulary)
+\newtheorem{definitionT}{Definición}[section]  % (Pedro: Definition)
+\newtheorem{corollaryT}[dummy]{Corolario}  % (Pedro: Corollary)
+\theoremstyle{ocrenum}
+\newtheorem{proposition}[dummy]{Proposición} % (Pedro: Proposition)
+
+
+\usepackage[framemethod=default]{mdframed}
+
+
+
+\newcommand{\intoo}[2]{\mathopen{]}#1\,;#2\mathclose{[}}
+\newcommand{\ud}{\mathop{\mathrm{{}d}}\mathopen{}}
+\newcommand{\intff}[2]{\mathopen{[}#1\,;#2\mathclose{]}}
+\newtheorem{notation}{Notation}[chapter]
+
+
+\mdfdefinestyle{exampledefault}{%
+rightline=true,innerleftmargin=10,innerrightmargin=10,
+frametitlerule=true,frametitlerulecolor=green,
+frametitlebackgroundcolor=yellow,
+frametitlerulewidth=2pt}
+
+
+% Theorem box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+backgroundcolor=black!5,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+leftmargin=0cm,
+rightmargin=0cm,
+innerbottommargin=5pt]{tBox}
+
+% Exercise box	  
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+backgroundcolor=ocre!10,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+innerbottommargin=5pt,
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt]{eBox}	
+
+% Definition box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%0pt
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt,
+innerbottommargin=0pt]{dBox}	
+
+% Corollary box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+linecolor=gray,
+backgroundcolor=black!5,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt,
+innerbottommargin=5pt]{cBox}
+
+% Crea un entorno para cada tipo de theorem y le asigna un estilo 
+% con ayuda de las cajas coloreadas anteriores
+\newenvironment{theorem}{\begin{tBox}\begin{theoremeT}}{\end{theoremeT}\end{tBox}}
+\newenvironment{exercise}{\begin{eBox}\begin{exerciseT}}{\hfill{\color{ocre}\tiny\ensuremath{\blacksquare}}\end{exerciseT}\end{eBox}}				  
+\newenvironment{definition}{\begin{dBox}\begin{definitionT}}{\end{definitionT}\end{dBox}}	
+\newenvironment{example}{\begin{exampleT}}{\hfill{\tiny\ensuremath{\blacksquare}}\end{exampleT}}		
+\newenvironment{corollary}{\begin{cBox}\begin{corollaryT}}{\end{corollaryT}\end{cBox}}	
+
+%	ENVIRONMENT remark
+\newenvironment{remark}{\par\vspace{10pt}\small 
+% Espacio blanco vertical sobre la nota y tamaño de fuente menor
+\begin{list}{}{
+\leftmargin=35pt % Indentación sobre la izquierda
+\rightmargin=25pt}\item\ignorespaces % Indentación sobre la derecha
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!25,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{N}}; \end{tikzpicture}} % R naranja en un círculo (Pedro)
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+% Espaciado de línea más estrecho y espacio en blanco después del comentario
+
+
+\newenvironment{solutionExe}{\par\vspace{10pt}\small 
+\begin{list}{}{
+\leftmargin=35pt 
+\rightmargin=25pt}\item\ignorespaces 
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!25,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{S}}; \end{tikzpicture}} 
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+
+\newenvironment{solutionExa}{\par\vspace{10pt}\small 
+\begin{list}{}{
+\leftmargin=35pt 
+\rightmargin=25pt}\item\ignorespaces 
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!55,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{S}}; \end{tikzpicture}} 
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+
+\usepackage{tcolorbox}
+
+\usetikzlibrary{trees}
+
+\theoremstyle{ocrenum}
+\newtheorem{solutionT}[dummy]{Solución}  % (Pedro: Corollary)
+\newenvironment{solution}{\begin{cBox}\begin{solutionT}}{\end{solutionT}\end{cBox}}	
+
+
+\newcommand{\tcolorboxsolucion}[2]{%
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black,title=#1] 
+ #2
+ %\tcblower  % pone una línea discontinua
+\end{tcolorbox}
+}% final definición comando
+
+\newtcbox{\mybox}[1][green]{on line,
+arc=0pt,outer arc=0pt,colback=#1!10!white,colframe=#1!50!black, boxsep=0pt,left=1pt,right=1pt,top=2pt,bottom=2pt, boxrule=0pt,bottomrule=1pt,toprule=1pt}
+
+
+
+\mdfdefinestyle{exampledefault}{%
+rightline=true,innerleftmargin=10,innerrightmargin=10,
+frametitlerule=true,frametitlerulecolor=green,
+frametitlebackgroundcolor=yellow,
+frametitlerulewidth=2pt}
+
+
+
+
+
+\newcommand{\betheorem}{\begin{theorem}}
+\newcommand{\eetheorem}{\end{theorem}}
+\newcommand{\bedefinition}{\begin{definition}}
+\newcommand{\eedefinition}{\end{definition}}
+
+\newcommand{\beremark}{\begin{remark}}
+\newcommand{\eeremark}{\end{remark}}
+\newcommand{\beexercise}{\begin{exercise}}
+\newcommand{\eeexercise}{\end{exercise}}
+\newcommand{\beexample}{\begin{example}}
+\newcommand{\eeexample}{\end{example}}
+\newcommand{\becorollary}{\begin{corollary}}
+\newcommand{\eecorollary}{\end{corollary}}
+\newcommand{\beproposition}{\begin{proposition}}
+\newcommand{\eeproposition}{\end{proposition}}
+
+
+\newcommand{\besolutionExe}{\begin{solutionExe}}
+\newcommand{\eesolutionExe}{\end{solutionExe}}
+\newcommand{\besolutionExa}{\begin{solutionExa}}
+\newcommand{\eesolutionExa}{\end{solutionExa}}
+
+
+%%%%%%%%
+
+
+% Caja Salida Markdown
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+backgroundcolor=GreenYellow!10,
+linecolor=GreenYellow!80,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+innerbottommargin=5pt,
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt]{mBox}	
+
+%% RMarkdown
+\newenvironment{markdownsal}{\begin{mBox}}{\end{mBox}}	
+
+\newcommand{\bmarkdownsal}{\begin{markdownsal}}
+\newcommand{\emarkdownsal}{\end{markdownsal}}
+
+
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{subfig} %new
+%\usepackage{booktabs,dcolumn,rotating,thumbpdf,longtable}
+\usepackage{dcolumn,rotating}  %new
+\usepackage[graphicx]{realboxes} %new de: https://stackoverflow.com/questions/51633434/prevent-pagebreak-in-kableextra-landscape-table
+
+%define el interlineado vertical
+%\renewcommand{\baselinestretch}{1.5}
+
+%define etiqueta para las Tablas o Cuadros
+%\renewcommand\spanishtablename{Tabla}
+
+%%\bibliographystyle{plain} %new no necesario
+
+
+%%%%%%%%%%%% PARA USO CON biblatex
+% \DefineBibliographyStrings{english}{%
+%   backrefpage = {ver pag.\adddot},%
+%   backrefpages = {ver pags.\adddot}%
+% }
+
+% \DefineBibliographyStrings{spanish}{%
+%   backrefpage = {ver pag.\adddot},%
+%   backrefpages = {ver pags.\adddot}%
+% }
+% 
+% \DeclareFieldFormat{pagerefformat}{\mkbibparens{{\color{red}\mkbibemph{#1}}}}
+% \renewbibmacro*{pageref}{%
+%   \iflistundef{pageref}
+%     {}
+%     {\printtext[pagerefformat]{%
+%        \ifnumgreater{\value{pageref}}{1}
+%          {\bibstring{backrefpages}\ppspace}
+%          {\bibstring{backrefpage}\ppspace}%
+%        \printlist[pageref][-\value{listtotal}]{pageref}}}}
+% 
+%%% de kableExtra
+\usepackage{booktabs}
+\usepackage{longtable}
+%\usepackage{array}
+%\usepackage{multirow}
+%\usepackage{wrapfig}
+%\usepackage{float}
+%\usepackage{colortbl}
+%\usepackage{pdflscape}
+%\usepackage{tabu}
+%\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+%\usepackage{xcolor}
+
+%%%%%%% fin: latex_preambulo.tex PLLC
+
+
+\begin{document}
+
+\bibliographystyle{flexbib}
+
+
+{
+\setcounter{tocdepth}{1}
+\tableofcontents
+}
+
+\raggedbottom
+
+\ifdefined\ifprincipal
+\else
+\setlength{\parindent}{1em}
+\pagestyle{fancy}
+\setcounter{tocdepth}{4}
+\tableofcontents
+
+\fi
+
+\ifdefined\ifdoblecara
+\fancyhead{}{}
+\fancyhead[LE,RO]{\scriptsize\rightmark}
+\fancyfoot[LO,RE]{\scriptsize\slshape \leftmark}
+\fancyfoot[C]{}
+\fancyfoot[LE,RO]{\footnotesize\thepage}
+\else
+\fancyhead{}{}
+\fancyhead[RO]{\scriptsize\rightmark}
+\fancyfoot[LO]{\scriptsize\slshape \leftmark}
+\fancyfoot[C]{}
+\fancyfoot[RO]{\footnotesize\thepage}
+\fi
+
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\chapter{Simulación Rápida y Escalable}\label{simulaciuxf3n-ruxe1pida-y-escalable}
+
+La base de Qvirus, construida en R con tensores, estados y operadores representados como grandes matrices y vectores, es ideal para la experimentación con algoritmos cuánticos de pequeña escala. Sin embargo, para circuitos más grandes y complejos, esta infraestructura se vuelve ineficiente y propensa a errores.
+
+En este capítulo, abordaremos la escalabilidad desarrollando una infraestructura mejorada en R que se adapte a problemas de mayor envergadura, con el fin de construir un simulador cuántico de alto rendimiento. Se explorarán técnicas que permitan superar las limitaciones de las operaciones matriciales directas para sistemas con un gran número de qubits, buscando optimizaciones análogas a las que se lograrían implementando partes críticas en lenguajes como C++.
+
+Avanzaremos de una representación densa inicial hacia métodos más sofisticados y eficientes. La clave para la escalabilidad radica en la implementación de la aplicación de operadores con complejidad lineal y, para casos específicos, en la utilización de representaciones de estados dispersos.
+
+\section{Niveles de Infraestructura para Qvirus}\label{niveles-de-infraestructura-para-qvirus}
+
+Para lograr una simulación rápida y escalable, se implementarán varios niveles de infraestructura, cada uno con sus propias complejidades computacionales y ventajas de rendimiento:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Representación Densa (Implementación Actual):
+\end{enumerate}
+
+\begin{itemize}
+\item
+  Los estados son vectores complejos de tamaño \(2^n\) y los operadores son matrices complejas de tamaño \(2^n\times2^n\).
+\item
+  La aplicación de un operador a un estado tiene una complejidad \(\mathcal{O}(2^{2n})\) (multiplicación matriz-vector).
+\item
+  El producto de dos operadores tiene una complejidad de \(\mathcal{O}(2^{3n})\) (multiplicación matriz-matriz).
+\item
+  Esta representación es intuitiva, pero su uso es prohibitivo para un número moderado de qubits debido al crecimiento exponencial de la memoria y el tiempo de cálculo.
+\end{itemize}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Registros Cuánticos:
+\end{enumerate}
+
+\begin{itemize}
+\item
+  Se introduce el concepto de registropara agrupar y gestionar qubits con nombres, facilitando la aplicación selectiva de operadores a subconjuntos de qubits.
+\item
+  El modelo de circuitos define las operaciones como una secuencia de puertas cuánticas, lo que permite una descripción más elegante de los algoritmos y oculta la complejidad de la manipulación de grandes matrices.
+\end{itemize}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  Aplicación de Operadores Optimizada:
+\end{enumerate}
+
+\begin{itemize}
+\tightlist
+\item
+  Para abordar la lentitud de la multiplicación de matrices, se buscará aplicar un operador con una complejidad que escale linealmente con la dimensión del espacio de estados, \(\mathcal{O}(2^{n})\), en lugar de \(\mathcal{O}(2^{2n})\). Esto se logra explotando la estructura tensorial de los operadores y los estados.
+\end{itemize}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{3}
+\tightlist
+\item
+  Representación de Estados Dispersos:
+\end{enumerate}
+
+\begin{itemize}
+\tightlist
+\item
+  Para algoritmos donde los estados cuánticos tienen pocos componentes no nulos, se implementará una representación dispersa. Esto puede generar mejoras significativas en el rendimiento y el uso de memoria al almacenar y manipular solo los elementos no nulos.
+\end{itemize}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{3}
+\item
+  Aplicación de Operadores con Complejidad Lineal (Optimización): Para abordar la lentitud de la aplicación de operadores mediante la multiplicación de matrices completas, se explora un enfoque para aplicar un operador con una complejidad que escale linealmente con la dimensión del espacio de estados, en lugar de \(\mathcal{O}(n^2)\) (en este caso, \(\mathcal{O}(2^{2n})\)). Esto se puede lograr explotando la estructura tensorial de los operadores y los estados.
+\item
+  Representación de Estados Dispersos: Para algoritmos específicos donde los estados cuánticos tienen pocos componentes no nulos, se implementa una representación de estados dispersos. Esto puede conducir a mejoras significativas en el rendimiento y la memoria para ciertos tipos de simulaciones, ya que solo se almacenan y manipulan los elementos no nulos.
+\end{enumerate}
+
+En las siguientes secciones, se detallará la implementación de cada uno de estos niveles en R, discutiendo sus ventajas y desventajas en términos de rendimiento y escalabilidad. Si bien no se espera alcanzar la velocidad bruta de un simulador optimizado en C++, la meta es construir una plataforma en R que pueda manejar problemas de tamaño considerable de manera eficiente y sea valiosa para la investigación en computación cuántica.
+
+\section{Complejidad y Estrategias de Simulación}\label{complejidad-y-estrategias-de-simulaciuxf3n}
+
+La simulación cuántica se puede implementar en R de diversas maneras, variando en complejidad computacional, rendimiento y el número máximo de qubits simulables. El tamaño del vector de estado cuántico crece exponencialmente con el número de qubits (dos números complejos por qubit). La velocidad de simulación se mide por la cantidad de qubits que una metodología puede manejar en un tiempo ``tratable'', generalmente menos de una hora.
+
+Debido a la naturaleza exponencial del problema, un aumento de rendimiento de \(8\times\) solo permite manejar tres qubits adicionales, mientras que una aceleración de \(100\times\) permite seis o siete qubits más. A continuación, se describen cinco enfoques de simulación:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Peor Caso (Matriz-Matriz): La construcción de operadores mediante productos matriz-matriz resulta en una complejidad de O(23n). Este enfoque es el menos eficiente y se vuelve intratable con un número relativamente bajo de qubits, alrededor de N=8.
+\item
+  Malo (Matriz-Vector): Aplicar puertas al vector de estado una a la vez como productos matriz-vector mejora la complejidad a \(\mathcal{O}(2^{2n})\), alcanzando alrededor de \(N=12\) qubits antes de volverse intratable.
+\item
+  Bueno (Recorrido Lineal): Aplicar puertas de uno y dos qubits con un recorrido lineal sobre el estado reduce la complejidad a \(\mathcal{O}(2^n)\). Esta mejora masiva permite alcanzar aproximadamente \(N=16\) qubits.
+\item
+  Mejor (Optimización con C++): Al implementar las funciones de aplicación en C++ (usando Rcpp), se mantiene la complejidad en \(\mathcal{O}(2^n)\), pero la ganancia de rendimiento puede ser de alrededor de \(100\times\), permitiendo la simulación de hasta \(N=25\) qubits.
+\item
+  Óptimo (Representación Dispersa): Cambiar a una representación subyacente dispersa ahorra memoria y reduce iteraciones. Este enfoque, aunque también es \(\mathcal{O}(2^n)\) en el peor caso, puede superar a otras implementaciones, ya que muchos circuitos tienen un bajo porcentaje de estados no nulos. Con esta técnica, es posible simular hasta \(N=30\) qubits o incluso más, dependiendo del algoritmo.
+\end{enumerate}
+
+Es posible mejorar las simulaciones de estado completo de Schrödinger mediante técnicas de computación de alto rendimiento (HPC). La vectorización podría añadir uno o dos qubits, mientras que la paralelización con 64 núcleos podría sumar seis qubits adicionales. Utilizando clústeres de máquinas, como los que usan 128 o más nodos, se podría alcanzar una capacidad de simulación de alrededor de 45 qubits con 512 TB de memoria. Aunque las supercomputadoras podrían añadir algunos qubits más, estos métodos no se discutirán en detalle aquí, ya que son técnicas estándar de HPC que no contribuyen significativamente a la exposición.
+
+Estos números demuestran la rapidez con la que la simulación alcanza sus límites. Una mejora de rendimiento de 1,000× solo permite ganar aproximadamente 10 qubits, mientras que añadir 20 qubits adicionales incrementa los requisitos de recursos en un factor de 1,000,000×.
+
+Además de la simulación de estado completo, existen otras técnicas importantes. Por ejemplo, la simulación de Schrödinger-Feynman, que se basa en el historial de caminos, intercambia rendimiento por menores requisitos de memoria. Otros simuladores operan eficientemente con conjuntos de puertas restringidos, como las puertas de Clifford. Aunque estos esfuerzos son interesantes, quedan fuera del alcance de este libro para Qvirus.
+
+\section{Integración de C++}\label{integraciuxf3n-de-c}
+
+Para alcanzar el nivel de rendimiento ``Mejor'' en nuestra estrategia de simulación cuántica con Qvirus, integraremos código C++ optimizado para las operaciones computacionalmente intensivas. R ofrece mecanismos para interactuar con código escrito en otros lenguajes, principalmente a través de su Interfaz de Función Externa (FFI) o mediante el uso de paquetes.
+
+Opciones para la Integración de C++ en R
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Interfaz de Función Externa (FFI):
+\end{enumerate}
+
+\begin{itemize}
+\item
+  R permite cargar bibliotecas dinámicas compiladas a partir de código C++ y llamar a sus funciones directamente usando .Call() o .External().
+\item
+  El proceso implica escribir y compilar el código C++ en una biblioteca dinámica, crear una interfaz en R para invocar las funciones y luego cargar la biblioteca en la sesión de R.
+\item
+  Este método ofrece una interfaz de bajo nivel para la interacción.
+\end{itemize}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Desarrollo de un Paquete de R con Código C++:
+\end{enumerate}
+
+\begin{itemize}
+\item
+  Esta es una forma más estructurada y distribuible de integrar C++.
+\item
+  El paquete Rcpp simplifica enormemente el proceso al proporcionar una interfaz de alto nivel y abstracciones para el intercambio de datos entre R y C++.
+\item
+  Con Rcpp, se escriben las funciones de simulación en archivos .cpp con atributos especiales (como // {[}{[}Rcpp::export{]}{]}), y Rcpp se encarga de generar el código de interfaz necesario.
+\end{itemize}
+
+Consideraciones Clave para la Simulación Cuántica en C++
+
+\begin{itemize}
+\item
+  Representación de Datos: En C++, es necesario definir estructuras de datos eficientes para representar los vectores y matrices complejos.
+\item
+  Gestión de Memoria: La gestión cuidadosa de la memoria es fundamental debido al tamaño exponencial de los vectores de estado.
+\item
+  Optimización: El código C++ debe ser optimizado para el rendimiento, utilizando técnicas como vectorización (SIMD).
+\item
+  Interfaz con R: La interfaz debe ser eficiente para evitar cuellos de botella en la transferencia de datos. Rcpp está diseñado para minimizar esta sobrecarga.
+\end{itemize}
+
+Al usar C++ para las partes críticas, se espera una mejora significativa en la velocidad de ejecución, lo que permitirá a Qvirus abordar problemas con un mayor número de qubits en tiempos razonables. La creación de un paquete con Rcpp es la opción más recomendada para Qvirus, ya que ofrece una mejor organización y facilidad de uso a largo plazo en comparación con la manipulación directa de la FFI.
+
+\section{Registros Cuánticos}\label{registros-cuuxe1nticos}
+
+Para mejorar la legibilidad y gestión de algoritmos en circuitos cuánticos complejos, Qvirus utilizará el concepto de registros cuánticos. Estos son grupos de qubits adyacentes a los que se les asigna un nombre. Por ejemplo, en un circuito de ocho qubits, los primeros cuatro pueden llamarse datos, los siguientes tres ancilla y el último control. Esto permite referirse a los qubits no solo por su índice global (del 0 al 7), sino también por su índice dentro del registro nombrado (por ejemplo, el qubit global 5 corresponde al qubit 1 del registro ancilla).
+
+El estado del sistema sigue siendo el producto tensorial de todos los qubits globales (del 0 al 7). La funcionalidad de los registros cuánticos simplemente proporciona un método de acceso más intuitivo. Una tabla de búsqueda simple en el código R para Qvirus se encargará de mapear los índices locales de los registros a sus correspondientes índices globales.
+
+Se necesita una función auxiliar, int\_to\_bitstring, para convertir enteros a cadenas de bits, ya que las funciones base de R no ofrecen esta funcionalidad de manera directa.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Función para convertir un entero a una cadena binaria con padding}
+\NormalTok{int\_to\_bitstring }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(num, size) \{}
+  \ControlFlowTok{if}\NormalTok{ (num }\SpecialCharTok{\textless{}} \DecValTok{0} \SpecialCharTok{||}\NormalTok{ size }\SpecialCharTok{\textless{}} \DecValTok{0}\NormalTok{) }
+    \FunctionTok{stop}\NormalTok{(}\StringTok{"Los números y el tamaño deben ser no negativos."}\NormalTok{)}
+  \ControlFlowTok{if}\NormalTok{ (num }\SpecialCharTok{==} \DecValTok{0}\NormalTok{) }\FunctionTok{return}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\FunctionTok{rep}\NormalTok{(}\DecValTok{0}\NormalTok{, size), }\AttributeTok{collapse =} \StringTok{""}\NormalTok{))}
+  
+\NormalTok{  binary\_chars }\OtherTok{\textless{}{-}} \FunctionTok{character}\NormalTok{(size)}
+\NormalTok{  current\_num }\OtherTok{\textless{}{-}}\NormalTok{ num}
+  \ControlFlowTok{for}\NormalTok{ (i }\ControlFlowTok{in} \FunctionTok{seq\_len}\NormalTok{(size)) \{}
+\NormalTok{    bit }\OtherTok{\textless{}{-}}\NormalTok{ current\_num }\SpecialCharTok{\%\%} \DecValTok{2}
+\NormalTok{    binary\_chars[size }\SpecialCharTok{{-}}\NormalTok{ i }\SpecialCharTok{+} \DecValTok{1}\NormalTok{] }\OtherTok{\textless{}{-}} \FunctionTok{as.character}\NormalTok{(bit)}
+\NormalTok{    current\_num }\OtherTok{\textless{}{-}} \FunctionTok{floor}\NormalTok{(current\_num }\SpecialCharTok{/} \DecValTok{2}\NormalTok{)}
+    \ControlFlowTok{if}\NormalTok{ (current\_num }\SpecialCharTok{==} \DecValTok{0} \SpecialCharTok{\&\&}\NormalTok{ i }\SpecialCharTok{\textless{}}\NormalTok{ size) \{}
+      \ControlFlowTok{for}\NormalTok{ (j }\ControlFlowTok{in}\NormalTok{ (size }\SpecialCharTok{{-}}\NormalTok{ i)}\SpecialCharTok{:}\DecValTok{1}\NormalTok{) binary\_chars[j] }\OtherTok{\textless{}{-}} \StringTok{"0"}
+      \ControlFlowTok{break}
+\NormalTok{    \}}
+\NormalTok{  \}}
+  \FunctionTok{paste}\NormalTok{(binary\_chars, }\AttributeTok{collapse =} \StringTok{""}\NormalTok{)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+El constructor de la clase S3 Reg inicializa un registro cuántico con un tamaño, un valor inicial opcional y el índice global donde comienza.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Constructor para la clase S3 Reg}
+\NormalTok{Reg }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(size, }\AttributeTok{it =} \DecValTok{0}\NormalTok{, }\AttributeTok{global\_reg =} \ConstantTok{NULL}\NormalTok{) \{}
+  \CommentTok{\# Validación de entradas}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{length}\NormalTok{(size) }\SpecialCharTok{!=} \DecValTok{1} \SpecialCharTok{||} \SpecialCharTok{!}\FunctionTok{is.numeric}\NormalTok{(size) }\SpecialCharTok{||}\NormalTok{ size }\SpecialCharTok{\textless{}=} \DecValTok{0}\NormalTok{) }
+    \FunctionTok{stop}\NormalTok{(}\StringTok{"size debe ser un entero positivo."}\NormalTok{)}
+\NormalTok{  size }\OtherTok{\textless{}{-}} \FunctionTok{as.integer}\NormalTok{(size)}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{is.null}\NormalTok{(global\_reg) }\SpecialCharTok{||} \SpecialCharTok{!}\FunctionTok{is.numeric}\NormalTok{(global\_reg) }\SpecialCharTok{||}\NormalTok{ global\_reg }\SpecialCharTok{\textless{}} \DecValTok{0}\NormalTok{) \{}
+    \FunctionTok{stop}\NormalTok{(}\StringTok{"global\_reg debe ser un entero no negativo."}\NormalTok{)}
+\NormalTok{  \}}
+\NormalTok{  global\_reg }\OtherTok{\textless{}{-}} \FunctionTok{as.integer}\NormalTok{(global\_reg)}
+  
+  \CommentTok{\# Inicialización de propiedades}
+\NormalTok{  reg\_obj }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{(}
+    \AttributeTok{size =}\NormalTok{ size,}
+    \AttributeTok{global\_idx =} \FunctionTok{seq}\NormalTok{(global\_reg, global\_reg }\SpecialCharTok{+}\NormalTok{ size }\SpecialCharTok{{-}} \DecValTok{1}\NormalTok{),}
+    \AttributeTok{val =} \FunctionTok{rep}\NormalTok{(}\DecValTok{0}\NormalTok{, size)}
+\NormalTok{  )}
+  
+  \CommentTok{\# Manejo del valor inicial \textquotesingle{}it\textquotesingle{}}
+  \ControlFlowTok{if}\NormalTok{ (}\SpecialCharTok{!}\FunctionTok{is.null}\NormalTok{(it) }\SpecialCharTok{\&\&} \SpecialCharTok{!}\FunctionTok{all}\NormalTok{(it }\SpecialCharTok{==} \DecValTok{0}\NormalTok{)) \{}
+    \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{is.numeric}\NormalTok{(it) }\SpecialCharTok{\&\&} \FunctionTok{length}\NormalTok{(it) }\SpecialCharTok{==} \DecValTok{1}\NormalTok{) \{}
+\NormalTok{      bits }\OtherTok{\textless{}{-}} \FunctionTok{as.numeric}\NormalTok{(}\FunctionTok{strsplit}\NormalTok{(}\FunctionTok{int\_to\_bitstring}\NormalTok{(it, size), }\StringTok{""}\NormalTok{)[[}\DecValTok{1}\NormalTok{]])}
+\NormalTok{    \} }\ControlFlowTok{else} \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{is.character}\NormalTok{(it) }\SpecialCharTok{\&\&} \FunctionTok{length}\NormalTok{(it) }\SpecialCharTok{==} \DecValTok{1}\NormalTok{) \{}
+\NormalTok{      bits }\OtherTok{\textless{}{-}} \FunctionTok{as.numeric}\NormalTok{(}\FunctionTok{strsplit}\NormalTok{(it, }\StringTok{""}\NormalTok{)[[}\DecValTok{1}\NormalTok{]])}
+\NormalTok{    \} }\ControlFlowTok{else} \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{is.list}\NormalTok{(it) }\SpecialCharTok{||} \FunctionTok{is.vector}\NormalTok{(it)) \{}
+\NormalTok{      bits }\OtherTok{\textless{}{-}} \FunctionTok{as.numeric}\NormalTok{(it)}
+\NormalTok{    \} }\ControlFlowTok{else}\NormalTok{ \{}
+      \FunctionTok{stop}\NormalTok{(}\StringTok{"Tipo de \textquotesingle{}it\textquotesingle{} inválido."}\NormalTok{)}
+\NormalTok{    \}}
+    
+    \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{length}\NormalTok{(bits) }\SpecialCharTok{!=}\NormalTok{ size) }
+      \FunctionTok{stop}\NormalTok{(}\FunctionTok{paste0}\NormalTok{(}\StringTok{"La longitud de \textquotesingle{}it\textquotesingle{} ("}\NormalTok{, }\FunctionTok{length}\NormalTok{(bits), }\StringTok{") no coincide con el }
+\StringTok{                  tamaño del registro ("}\NormalTok{, size, }\StringTok{")."}\NormalTok{))}
+    \ControlFlowTok{if}\NormalTok{ (}\SpecialCharTok{!}\FunctionTok{all}\NormalTok{(bits }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\DecValTok{1}\NormalTok{))) }
+      \FunctionTok{stop}\NormalTok{(}\StringTok{"Los bits en \textquotesingle{}it\textquotesingle{} deben ser 0 o 1."}\NormalTok{)}
+    
+\NormalTok{    reg\_obj}\SpecialCharTok{$}\NormalTok{val }\OtherTok{\textless{}{-}}\NormalTok{ bits}
+\NormalTok{  \}}
+  
+  \FunctionTok{class}\NormalTok{(reg\_obj) }\OtherTok{\textless{}{-}} \StringTok{"Reg"}
+  \FunctionTok{return}\NormalTok{(reg\_obj)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+Para una interacción fluida con la clase Reg, se definen varios métodos S3, que son el equivalente a las sobrecargas de operadores en otros lenguajes.
+
+\begin{itemize}
+\item
+  print.Reg: Proporciona una representación de texto del registro en notación de estado (\textbar\ldots\textgreater).
+\item
+  {[}.Reg: Permite el acceso a los índices de qubits globales del registro. Este método traduce un índice de registro local (0-basado) a su índice global correspondiente.
+\item
+  {[}\textless-.Reg: Permite establecer el valor (0 o 1) de un qubit individual dentro del registro.
+\item
+  nbits.Reg: Una función genérica que devuelve el tamaño del registro.
+\item
+  psi.Reg: Convierte el estado de los bits del registro en un objeto State de Qvirus. Es crucial recordar que esta función debe ser llamada solo una vez, ya que la modificación posterior del registro no afectará al estado cuántico ya creado.
+\end{itemize}
+
+Los siguientes ejemplos ilustran cómo se usan estas funciones para crear y manipular registros cuánticos.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# 1. print.Reg (for \_\_str\_\_ in Python)}
+\NormalTok{print.Reg }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x, ...) \{}
+\NormalTok{  s }\OtherTok{\textless{}{-}} \StringTok{"|"}
+\NormalTok{  s }\OtherTok{\textless{}{-}} \FunctionTok{paste0}\NormalTok{(s, }\FunctionTok{paste}\NormalTok{(x}\SpecialCharTok{$}\NormalTok{val, }\AttributeTok{collapse =} \StringTok{""}\NormalTok{))}
+\NormalTok{  s }\OtherTok{\textless{}{-}} \FunctionTok{paste0}\NormalTok{(s, }\StringTok{"\textgreater{}}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+  \FunctionTok{cat}\NormalTok{(s)}
+  \FunctionTok{invisible}\NormalTok{(x) }\CommentTok{\# Return x invisibly as is common for print methods}
+\NormalTok{\}}
+
+\CommentTok{\# 2. Extract (for \_\_getitem\_\_ in Python) {-} Accessing global qubit index}
+\CommentTok{\# Note: R uses \textasciigrave{}[\textasciigrave{} for subsetting.}
+\StringTok{\textasciigrave{}}\AttributeTok{[.Reg}\StringTok{\textasciigrave{}} \OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x, i) \{}
+  \CommentTok{\# R indexing is 1{-}based, Python is 0{-}based.}
+  \CommentTok{\# So if user asks for index \textasciigrave{}i\textasciigrave{} (0{-}based in Python thought), in R it\textquotesingle{}s \textasciigrave{}i+1\textasciigrave{}.}
+  \CommentTok{\# The global\_idx list already has the correct global indices.}
+  \CommentTok{\# Python \textasciigrave{}ancilla[1]\textasciigrave{} means the *second* qubit of ancilla (0{-}indexed).}
+  \CommentTok{\# So in R, it would be \textasciigrave{}ancilla[[2]]\textasciigrave{} or \textasciigrave{}ancilla$global\_idx[2]\textasciigrave{}}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{length}\NormalTok{(i) }\SpecialCharTok{!=} \DecValTok{1} \SpecialCharTok{||} \SpecialCharTok{!}\FunctionTok{is.numeric}\NormalTok{(i) }\SpecialCharTok{||}\NormalTok{ i }\SpecialCharTok{\textless{}} \DecValTok{0} \SpecialCharTok{||}\NormalTok{ i }\SpecialCharTok{\textgreater{}=}\NormalTok{ x}\SpecialCharTok{$}\NormalTok{size) \{}
+    \FunctionTok{stop}\NormalTok{(}\StringTok{"Index \textquotesingle{}i\textquotesingle{} must be a single non{-}negative integer within register }
+\StringTok{         bounds."}\NormalTok{)}
+\NormalTok{  \}}
+\NormalTok{  x}\SpecialCharTok{$}\NormalTok{global\_idx[i }\SpecialCharTok{+} \DecValTok{1}\NormalTok{] }\CommentTok{\# Convert 0{-}based Python index to 1{-}based R index}
+\NormalTok{\}}
+
+\CommentTok{\# 3. Replace (for \_\_setitem\_\_ in Python) {-} Setting individual qubit values}
+\CommentTok{\# Note: R uses \textasciigrave{}[\textless{}{-}\textasciigrave{} for replacement.}
+\StringTok{\textasciigrave{}}\AttributeTok{[\textless{}{-}.Reg}\StringTok{\textasciigrave{}} \OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x, i, value) \{}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{length}\NormalTok{(i) }\SpecialCharTok{!=} \DecValTok{1} \SpecialCharTok{||} \SpecialCharTok{!}\FunctionTok{is.numeric}\NormalTok{(i) }\SpecialCharTok{||}\NormalTok{ i }\SpecialCharTok{\textless{}} \DecValTok{0} \SpecialCharTok{||}\NormalTok{ i }\SpecialCharTok{\textgreater{}=}\NormalTok{ x}\SpecialCharTok{$}\NormalTok{size) \{}
+    \FunctionTok{stop}\NormalTok{(}\StringTok{"Index \textquotesingle{}i\textquotesingle{} must be a single non{-}negative integer within register bounds."}\NormalTok{)}
+\NormalTok{  \}}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{length}\NormalTok{(value) }\SpecialCharTok{!=} \DecValTok{1} \SpecialCharTok{||} \SpecialCharTok{!}\FunctionTok{is.numeric}\NormalTok{(value) }\SpecialCharTok{||} \SpecialCharTok{!}\NormalTok{(value }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\DecValTok{1}\NormalTok{))) \{}
+    \FunctionTok{stop}\NormalTok{(}\StringTok{"Value must be 0 or 1."}\NormalTok{)}
+\NormalTok{  \}}
+  
+\NormalTok{  x}\SpecialCharTok{$}\NormalTok{val[i }\SpecialCharTok{+} \DecValTok{1}\NormalTok{] }\OtherTok{\textless{}{-}}\NormalTok{ value }\CommentTok{\# Convert 0{-}based Python index to 1{-}based R index}
+  \FunctionTok{return}\NormalTok{(x) }\CommentTok{\# S3 setters must return the modified object}
+\NormalTok{\}}
+
+\CommentTok{\# 4. nbits property (as a generic function and method)}
+\NormalTok{nbits }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{UseMethod}\NormalTok{(}\StringTok{"nbits"}\NormalTok{)}
+\NormalTok{nbits.default }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{.NotYetImplemented}\NormalTok{()}
+\NormalTok{nbits.Reg }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) \{}
+  \FunctionTok{return}\NormalTok{(x}\SpecialCharTok{$}\NormalTok{size)}
+\NormalTok{\}}
+
+\CommentTok{\# 5. psi method (to create a State object from the register)}
+\NormalTok{psi }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{UseMethod}\NormalTok{(}\StringTok{"psi"}\NormalTok{)}
+\NormalTok{psi.default }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{.NotYetImplemented}\NormalTok{()}
+\NormalTok{psi.Reg }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) \{}
+  \CommentTok{\# The bitstring function in Qvirus expects individual bits as arguments}
+  \CommentTok{\# We use do.call to pass the \textquotesingle{}val\textquotesingle{} vector as separate arguments}
+  \FunctionTok{do.call}\NormalTok{(bitstring.numeric, }\FunctionTok{as.list}\NormalTok{(x}\SpecialCharTok{$}\NormalTok{val))}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\section{Circuitos}\label{circuitos}
+
+Hasta ahora hemos utilizado vectores de estado completos y matrices de operadores para implementar los algoritmos iniciales. Esta infraestructura es fácil de entender y funciona bastante bien para algoritmos con un número reducido de qubits. Es útil para el aprendizaje, pero la representación es explícita. Expone las estructuras de datos subyacentes, lo cual puede causar problemas:
+
+\bibliography{bib/library.bib,bib/paquetes.bib}
+
+
+%
+
+
+\end{document}

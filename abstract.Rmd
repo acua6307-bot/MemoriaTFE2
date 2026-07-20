@@ -2,4 +2,4 @@
 output: pdf_document
 ---
 
-Abstract...
+This thesis addresses the lack of complete clinical data in HIV patients, particularly regarding CD4 T cells and viral load. The absence of these data can lead to incomplete diagnoses and sub optimal medical decisions. The use of quantum algorithms is proposed to accurately estimate missing values, benefiting treating physicians and enhancing medical care for this vulnerable population. The study aims to analyze CD4 T cell and viral load dynamics, study the numerical evolution of these indicators, and test different models to predict these values, thereby improving the quality of healthcare for people living with HIV.

@@ -1,0 +1,35 @@
+two_qubit_pauli_expectation_cuda <- function(psi_out, pauli_op_string,
+shots = 1000) {
+psi1 <- psi_out
+probabilities <- abs(psi1)**2
+
+eigenvalues_list <- list(
+"II" = c(1, 1, 1, 1),
+"XI" = c(1, 1, -1, -1),
+"YI" = c(1, 1, -1, -1),
+"ZI" = c(1, 1, -1, -1),
+"IX" = c(1, -1, 1, -1),
+"IY" = c(1, -1, 1, -1),
+"IZ" = c(1, -1, 1, -1),
+"XX" = c(1, -1, -1, 1),
+"YY" = c(1, -1, -1, 1),
+"ZZ" = c(1, -1, -1, 1),
+"XY" = c(-1, 1, 1, -1),
+"XZ" = c(1, -1, -1, 1),
+"YX" = c(-1, 1, 1, -1),
+"ZX" = c(1, -1, -1, 1),
+"YZ" = c(-1, 1, 1, -1),
+"ZY" = c(-1, 1, 1, -1)
+)
+eigenvalues <- eigenvalues_list[[pauli_op_string]]
+if (is.null(eigenvalues)) {
+stop("Invalid Pauli operator string.")
+}
+# Vectorized sampling and counting
+outcomes <- sample(0:3, size = shots, replace = TRUE,
+prob = probabilities)
+counts <- table(factor(outcomes, levels = 0:3))
+# Compute the expectation value from the counts and eigenvalues.
+expectation_value <- sum(eigenvalues * (counts / shots))
+return(expectation_value)
+}

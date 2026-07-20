@@ -1,0 +1,46 @@
+two_qubit_ansatz_cuda <- function(theta1, phi1, theta2, phi2) {
+
+  nbits <- 2
+  total <- bitwShiftL(1, nbits)
+psi_out<- complex(
+    real = c(1, rep(0, total - 1)),
+    imaginary = rep(0, total)
+  )
+psi_out<- .Call(
+    "apply1_cuda",
+psi_out,gate_rx,
+    as.integer(nbits),
+    as.integer(0),
+    PACKAGE = "libhadamard_cuda"
+  )
+psi_out<- .Call(
+    "apply1_cuda",
+psi_out,gate_ry_cmplx,
+    as.integer(nbits),
+    as.integer(0),
+    PACKAGE = "libhadamard_cuda"
+  )
+psi_out<- .Call(
+    "apply1_cuda",
+psi_out,gate_rx2,
+    as.integer(nbits),
+    as.integer(1),
+    PACKAGE = "libhadamard_cuda"
+  )
+psi_out<- .Call(
+    "apply1_cuda",
+psi_out,gate_ry_cmplx2,
+    as.integer(nbits),
+    as.integer(1),
+    PACKAGE = "libhadamard_cuda"
+  )
+psi_out<- .Call(
+    "applyc_cuda",
+psi_out,gate_x,
+    as.integer(nbits),
+    as.integer(0),  # control
+    as.integer(1),  # target
+    PACKAGE = "libcontrolled_gate_cuda"
+  )
+psi_out}
+

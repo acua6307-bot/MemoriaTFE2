@@ -1,0 +1,29 @@
+---
+output:
+  bookdown::pdf_document2:
+    keep_tex: yes
+    number_sections: yes
+    citation_package: natbib  # comentado usa: pandoc-citeproc
+    template: latex/templateMemoriaTFE.tex
+    pandoc_args: ["--metadata-file=cabecera_capitulos.yaml"]
+  html_document: default
+#bibliography: bib/library.bib # descomentar si: editor visual RStudio  
+---
+
+<!-- escribir 2 para capítulo 3 -->
+<!-- \setcounter{chapter}{2} --> 
+<!-- \pagenumbering{arabic} -->
+
+`r xfun::file_string('cabecera_capitulos.tex')`
+
+
+```{r include=FALSE}
+source("cabecera_chunk_inicio.R")
+```
+
+
+# Limitaciones
+
+Una limitación importante de este estudio radica en el tamaño reducido de ciertos subgrupos clínicos específicos dentro de la cohorte analizada, particularmente los pacientes con coinfección por TB($n = 6$) y el grupo GR ($n = 8$). El análisis de potencia a posteriori indicó que el estudio no cuenta con la potencia estadística clásica suficiente ($\text{potencia} < 80\%$) para detectar efectos sutiles o generalizar conclusiones independientes para estos subgrupos a nivel poblacional. 
+
+<!-- No obstante, esta limitación de la estadística inferencial clásica —que depende fuertemente de supuestos de normalidad asintótica y tamaños muestrales grandes— justifica y motiva el enfoque metodológico aquí propuesto. Al trasladar el problema al marco de la teoría de juegos cuánticos y el VQE, la modelación se realiza sobre amplitudes de probabilidad y superposiciones de estados fenotípicos. Esto permite capturar dinámicas e interacciones no lineales complejas sin la necesidad de asumir distribuciones gaussianas subyacentes, ofreciendo una alternativa robusta para el análisis de datos biomédicos longitudinales heterogéneos y dispersos. -->

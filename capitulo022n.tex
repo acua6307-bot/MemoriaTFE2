@@ -1,0 +1,1447 @@
+\documentclass[12pt,a4paper,]{book}
+\def\ifdoblecara{} %% set to true
+\def\ifprincipal{} %% set to true
+\let\ifprincipal\undefined %% set to false
+\def\ifcitapandoc{} %% set to true
+\let\ifcitapandoc\undefined %% set to false
+\usepackage{lmodern}
+% sin fontmathfamily
+\usepackage{amssymb,amsmath}
+\usepackage{ifxetex,ifluatex}
+%\usepackage{fixltx2e} % provides \textsubscript %PLLC
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else % if luatex or xelatex
+  \ifxetex
+    \usepackage{mathspec}
+  \else
+    \usepackage{fontspec}
+  \fi
+  \defaultfontfeatures{Ligatures=TeX,Scale=MatchLowercase}
+\fi
+% use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+% use microtype if available
+\IfFileExists{microtype.sty}{%
+\usepackage{microtype}
+\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\usepackage[margin = 2.5cm]{geometry}
+\usepackage{hyperref}
+\hypersetup{unicode=true,
+            pdfauthor={Nombre Completo Autor},
+              pdfborder={0 0 0},
+              breaklinks=true}
+\urlstyle{same}  % don't use monospace font for urls
+%
+\usepackage[usenames,dvipsnames]{xcolor}  %new PLLC
+\IfFileExists{parskip.sty}{%
+\usepackage{parskip}
+}{% else
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+}
+\setlength{\emergencystretch}{3em}  % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{5}
+% Redefines (sub)paragraphs to behave more like sections
+\ifx\paragraph\undefined\else
+\let\oldparagraph\paragraph
+\renewcommand{\paragraph}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+\let\oldsubparagraph\subparagraph
+\renewcommand{\subparagraph}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+
+%%% Use protect on footnotes to avoid problems with footnotes in titles
+\let\rmarkdownfootnote\footnote%
+\def\footnote{\protect\rmarkdownfootnote}
+
+
+  \title{}
+    \author{Nombre Completo Autor}
+      \date{18/11/2021}
+
+
+%%%%%%% inicio: latex_preambulo.tex PLLC
+
+
+%% UTILIZA CODIFICACIÓN UTF-8
+%% MODIFICARLO CONVENIENTEMENTE PARA USARLO CON OTRAS CODIFICACIONES
+
+
+%\usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands,es-tabla]{babel}
+% Ver: es-tabla (en: https://osl.ugr.es/CTAN/macros/latex/contrib/babel-contrib/spanish/spanish.pdf)
+% es-tabla (en: https://tex.stackexchange.com/questions/80443/change-the-word-table-in-table-captions)
+\usepackage[spanish, plain, datebegin,sortcompress,nocomment,
+noabstract]{flexbib}
+ 
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+% Solucion: ! LaTeX Error: Command \counterwithout already defined.
+% https://tex.stackexchange.com/questions/425600/latex-error-command-counterwithout-already-defined
+\let\counterwithout\relax
+\let\counterwithin\relax
+\usepackage{chngcntr}
+%\usepackage{microtype}  %antes en template PLLC
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc} % Usa codificación 8-bit que tiene 256 glyphs
+
+%\usepackage[dvipsnames]{xcolor}
+%\usepackage[usenames,dvipsnames]{xcolor}  %new
+\usepackage{pdfpages}
+%\usepackage{natbib}
+
+
+
+
+% Para portada: latex_paginatitulo_mod_ST02.tex (inicio)
+\usepackage{tikz}
+\usepackage{epigraph}
+\input{portadas/latex_paginatitulo_mod_ST02_add.sty}
+% Para portada: latex_paginatitulo_mod_ST02.tex (fin)
+
+% Para portada: latex_paginatitulo_mod_OV01.tex (inicio)
+\usepackage{cpimod}
+% Para portada: latex_paginatitulo_mod_OV01.tex (fin)
+
+% Para portada: latex_paginatitulo_mod_OV03.tex (inicio)
+\usepackage{KTHEEtitlepage}
+% Para portada: latex_paginatitulo_mod_OV03.tex (fin)
+
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\listfigurename}{Índice de figuras}
+\renewcommand{\listtablename}{Índice de tablas}
+\newcommand{\bcols}{}
+\newcommand{\ecols}{}
+\newcommand{\bcol}[1]{\begin{minipage}{#1\linewidth}}
+\newcommand{\ecol}{\end{minipage}}
+\newcommand{\balertblock}[1]{\begin{alertblock}{#1}}
+\newcommand{\ealertblock}{\end{alertblock}}
+\newcommand{\bitemize}{\begin{itemize}}
+\newcommand{\eitemize}{\end{itemize}}
+\newcommand{\benumerate}{\begin{enumerate}}
+\newcommand{\eenumerate}{\end{enumerate}}
+\newcommand{\saltopagina}{\newpage}
+\newcommand{\bcenter}{\begin{center}}
+\newcommand{\ecenter}{\end{center}}
+\newcommand{\beproof}{\begin{proof}} %new
+\newcommand{\eeproof}{\end{proof}} %new
+%De: https://texblog.org/2007/11/07/headerfooter-in-latex-with-fancyhdr/
+% \fancyhead
+% E: Even page
+% O: Odd page
+% L: Left field
+% C: Center field
+% R: Right field
+% H: Header
+% F: Footer
+%\fancyhead[CO,CE]{Resultados}
+
+%OPCION 1
+% \fancyhead[LE,RO]{\slshape \rightmark}
+% \fancyhead[LO,RE]{\slshape \leftmark}
+% \fancyfoot[C]{\thepage}
+% \renewcommand{\headrulewidth}{0.4pt}
+% \renewcommand{\footrulewidth}{0pt}
+
+%OPCION 2
+% \fancyhead[LE,RO]{\slshape \rightmark}
+% \fancyfoot[LO,RE]{\slshape \leftmark}
+% \fancyfoot[LE,RO]{\thepage}
+% \renewcommand{\headrulewidth}{0.4pt}
+% \renewcommand{\footrulewidth}{0.4pt}
+%%%%%%%%%%
+\usepackage{calc,amsfonts}
+% Elimina la cabecera de páginas impares vacías al finalizar los capítulos
+\usepackage{emptypage}
+\makeatletter
+
+%\definecolor{ocre}{RGB}{25,25,243} % Define el color azul (naranja) usado para resaltar algunas salidas
+\definecolor{ocre}{RGB}{0,0,0} % Define el color a negro (aparece en los teoremas
+
+%\usepackage{calc} 
+
+
+%era if(csl-refs) con dolares
+% metodobib: true
+
+
+\usepackage{lipsum}
+
+%\usepackage{tikz} % Requerido para dibujar formas personalizadas
+
+%\usepackage{amsmath,amsthm,amssymb,amsfonts}
+\usepackage{amsthm}
+
+
+% Boxed/framed environments
+\newtheoremstyle{ocrenumbox}% % Theorem style name
+{0pt}% Space above
+{0pt}% Space below
+{\normalfont}% % Body font
+{}% Indent amount
+{\small\bf\sffamily\color{ocre}}% % Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\color{ocre}\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries\color{black}---\nobreakspace#3.}} % Optional theorem note
+\renewcommand{\qedsymbol}{$\blacksquare$}% Optional qed square
+
+\newtheoremstyle{blacknumex}% Theorem style name
+{5pt}% Space above
+{5pt}% Space below
+{\normalfont}% Body font
+{} % Indent amount
+{\small\bf\sffamily}% Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily{\tiny\ensuremath{\blacksquare}}\nobreakspace\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries---\nobreakspace#3.}}% Optional theorem note
+
+\newtheoremstyle{blacknumbox} % Theorem style name
+{0pt}% Space above
+{0pt}% Space below
+{\normalfont}% Body font
+{}% Indent amount
+{\small\bf\sffamily}% Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries---\nobreakspace#3.}}% Optional theorem note
+
+% Non-boxed/non-framed environments
+\newtheoremstyle{ocrenum}% % Theorem style name
+{5pt}% Space above
+{5pt}% Space below
+{\normalfont}% % Body font
+{}% Indent amount
+{\small\bf\sffamily\color{ocre}}% % Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\color{ocre}\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries\color{black}---\nobreakspace#3.}} % Optional theorem note
+\renewcommand{\qedsymbol}{$\blacksquare$}% Optional qed square
+\makeatother
+
+
+
+% Define el estilo texto theorem para cada tipo definido anteriormente
+\newcounter{dummy} 
+\numberwithin{dummy}{section}
+\theoremstyle{ocrenumbox}
+\newtheorem{theoremeT}[dummy]{Teorema}  % (Pedro: Theorem)
+\newtheorem{problem}{Problema}[chapter]  % (Pedro: Problem)
+\newtheorem{exerciseT}{Ejercicio}[chapter] % (Pedro: Exercise)
+\theoremstyle{blacknumex}
+\newtheorem{exampleT}{Ejemplo}[chapter] % (Pedro: Example)
+\theoremstyle{blacknumbox}
+\newtheorem{vocabulary}{Vocabulario}[chapter]  % (Pedro: Vocabulary)
+\newtheorem{definitionT}{Definición}[section]  % (Pedro: Definition)
+\newtheorem{corollaryT}[dummy]{Corolario}  % (Pedro: Corollary)
+\theoremstyle{ocrenum}
+\newtheorem{proposition}[dummy]{Proposición} % (Pedro: Proposition)
+
+
+\usepackage[framemethod=default]{mdframed}
+
+
+
+\newcommand{\intoo}[2]{\mathopen{]}#1\,;#2\mathclose{[}}
+\newcommand{\ud}{\mathop{\mathrm{{}d}}\mathopen{}}
+\newcommand{\intff}[2]{\mathopen{[}#1\,;#2\mathclose{]}}
+\newtheorem{notation}{Notation}[chapter]
+
+
+\mdfdefinestyle{exampledefault}{%
+rightline=true,innerleftmargin=10,innerrightmargin=10,
+frametitlerule=true,frametitlerulecolor=green,
+frametitlebackgroundcolor=yellow,
+frametitlerulewidth=2pt}
+
+
+% Theorem box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+backgroundcolor=black!5,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+leftmargin=0cm,
+rightmargin=0cm,
+innerbottommargin=5pt]{tBox}
+
+% Exercise box	  
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+backgroundcolor=ocre!10,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+innerbottommargin=5pt,
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt]{eBox}	
+
+% Definition box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%0pt
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt,
+innerbottommargin=0pt]{dBox}	
+
+% Corollary box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+linecolor=gray,
+backgroundcolor=black!5,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt,
+innerbottommargin=5pt]{cBox}
+
+% Crea un entorno para cada tipo de theorem y le asigna un estilo 
+% con ayuda de las cajas coloreadas anteriores
+\newenvironment{theorem}{\begin{tBox}\begin{theoremeT}}{\end{theoremeT}\end{tBox}}
+\newenvironment{exercise}{\begin{eBox}\begin{exerciseT}}{\hfill{\color{ocre}\tiny\ensuremath{\blacksquare}}\end{exerciseT}\end{eBox}}				  
+\newenvironment{definition}{\begin{dBox}\begin{definitionT}}{\end{definitionT}\end{dBox}}	
+\newenvironment{example}{\begin{exampleT}}{\hfill{\tiny\ensuremath{\blacksquare}}\end{exampleT}}		
+\newenvironment{corollary}{\begin{cBox}\begin{corollaryT}}{\end{corollaryT}\end{cBox}}	
+
+%	ENVIRONMENT remark
+\newenvironment{remark}{\par\vspace{10pt}\small 
+% Espacio blanco vertical sobre la nota y tamaño de fuente menor
+\begin{list}{}{
+\leftmargin=35pt % Indentación sobre la izquierda
+\rightmargin=25pt}\item\ignorespaces % Indentación sobre la derecha
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!25,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{N}}; \end{tikzpicture}} % R naranja en un círculo (Pedro)
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+% Espaciado de línea más estrecho y espacio en blanco después del comentario
+
+
+\newenvironment{solutionExe}{\par\vspace{10pt}\small 
+\begin{list}{}{
+\leftmargin=35pt 
+\rightmargin=25pt}\item\ignorespaces 
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!25,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{S}}; \end{tikzpicture}} 
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+
+\newenvironment{solutionExa}{\par\vspace{10pt}\small 
+\begin{list}{}{
+\leftmargin=35pt 
+\rightmargin=25pt}\item\ignorespaces 
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!55,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{S}}; \end{tikzpicture}} 
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+
+\usepackage{tcolorbox}
+
+\usetikzlibrary{trees}
+
+\theoremstyle{ocrenum}
+\newtheorem{solutionT}[dummy]{Solución}  % (Pedro: Corollary)
+\newenvironment{solution}{\begin{cBox}\begin{solutionT}}{\end{solutionT}\end{cBox}}	
+
+
+\newcommand{\tcolorboxsolucion}[2]{%
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black,title=#1] 
+ #2
+ %\tcblower  % pone una línea discontinua
+\end{tcolorbox}
+}% final definición comando
+
+\newtcbox{\mybox}[1][green]{on line,
+arc=0pt,outer arc=0pt,colback=#1!10!white,colframe=#1!50!black, boxsep=0pt,left=1pt,right=1pt,top=2pt,bottom=2pt, boxrule=0pt,bottomrule=1pt,toprule=1pt}
+
+
+
+\mdfdefinestyle{exampledefault}{%
+rightline=true,innerleftmargin=10,innerrightmargin=10,
+frametitlerule=true,frametitlerulecolor=green,
+frametitlebackgroundcolor=yellow,
+frametitlerulewidth=2pt}
+
+
+
+
+
+\newcommand{\betheorem}{\begin{theorem}}
+\newcommand{\eetheorem}{\end{theorem}}
+\newcommand{\bedefinition}{\begin{definition}}
+\newcommand{\eedefinition}{\end{definition}}
+
+\newcommand{\beremark}{\begin{remark}}
+\newcommand{\eeremark}{\end{remark}}
+\newcommand{\beexercise}{\begin{exercise}}
+\newcommand{\eeexercise}{\end{exercise}}
+\newcommand{\beexample}{\begin{example}}
+\newcommand{\eeexample}{\end{example}}
+\newcommand{\becorollary}{\begin{corollary}}
+\newcommand{\eecorollary}{\end{corollary}}
+\newcommand{\beproposition}{\begin{proposition}}
+\newcommand{\eeproposition}{\end{proposition}}
+
+
+\newcommand{\besolutionExe}{\begin{solutionExe}}
+\newcommand{\eesolutionExe}{\end{solutionExe}}
+\newcommand{\besolutionExa}{\begin{solutionExa}}
+\newcommand{\eesolutionExa}{\end{solutionExa}}
+
+
+%%%%%%%%
+
+
+% Caja Salida Markdown
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+backgroundcolor=GreenYellow!10,
+linecolor=GreenYellow!80,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+innerbottommargin=5pt,
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt]{mBox}	
+
+%% RMarkdown
+\newenvironment{markdownsal}{\begin{mBox}}{\end{mBox}}	
+
+\newcommand{\bmarkdownsal}{\begin{markdownsal}}
+\newcommand{\emarkdownsal}{\end{markdownsal}}
+
+
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{subfig} %new
+%\usepackage{booktabs,dcolumn,rotating,thumbpdf,longtable}
+\usepackage{dcolumn,rotating}  %new
+\usepackage[graphicx]{realboxes} %new de: https://stackoverflow.com/questions/51633434/prevent-pagebreak-in-kableextra-landscape-table
+
+%define el interlineado vertical
+%\renewcommand{\baselinestretch}{1.5}
+
+%define etiqueta para las Tablas o Cuadros
+%\renewcommand\spanishtablename{Tabla}
+
+%%\bibliographystyle{plain} %new no necesario
+
+
+%%%%%%%%%%%% PARA USO CON biblatex
+% \DefineBibliographyStrings{english}{%
+%   backrefpage = {ver pag.\adddot},%
+%   backrefpages = {ver pags.\adddot}%
+% }
+
+% \DefineBibliographyStrings{spanish}{%
+%   backrefpage = {ver pag.\adddot},%
+%   backrefpages = {ver pags.\adddot}%
+% }
+% 
+% \DeclareFieldFormat{pagerefformat}{\mkbibparens{{\color{red}\mkbibemph{#1}}}}
+% \renewbibmacro*{pageref}{%
+%   \iflistundef{pageref}
+%     {}
+%     {\printtext[pagerefformat]{%
+%        \ifnumgreater{\value{pageref}}{1}
+%          {\bibstring{backrefpages}\ppspace}
+%          {\bibstring{backrefpage}\ppspace}%
+%        \printlist[pageref][-\value{listtotal}]{pageref}}}}
+% 
+%%% de kableExtra
+\usepackage{booktabs}
+\usepackage{longtable}
+%\usepackage{array}
+%\usepackage{multirow}
+%\usepackage{wrapfig}
+%\usepackage{float}
+%\usepackage{colortbl}
+%\usepackage{pdflscape}
+%\usepackage{tabu}
+%\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+%\usepackage{xcolor}
+
+%%%%%%% fin: latex_preambulo.tex PLLC
+
+
+\begin{document}
+
+\bibliographystyle{flexbib}
+
+
+
+\raggedbottom
+
+\ifdefined\ifprincipal
+\else
+\setlength{\parindent}{1em}
+\pagestyle{fancy}
+\setcounter{tocdepth}{4}
+\tableofcontents
+
+\fi
+
+\ifdefined\ifdoblecara
+\fancyhead{}{}
+\fancyhead[LE,RO]{\scriptsize\rightmark}
+\fancyfoot[LO,RE]{\scriptsize\slshape \leftmark}
+\fancyfoot[C]{}
+\fancyfoot[LE,RO]{\footnotesize\thepage}
+\else
+\fancyhead{}{}
+\fancyhead[RO]{\scriptsize\rightmark}
+\fancyfoot[LO]{\scriptsize\slshape \leftmark}
+\fancyfoot[C]{}
+\fancyfoot[RO]{\footnotesize\thepage}
+\fi
+
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\chapter{Materiales y Métodos}\label{materiales-y-muxe9todos}
+
+\section{Cohorte de Estudio y Base de Datos
+Clínica}\label{cohorte-de-estudio-y-base-de-datos-cluxednica}
+
+\subsection{Descripción de la
+Cohorte}\label{descripciuxf3n-de-la-cohorte}
+
+Se utilizó una base de datos longitudinal recopilada de una cohorte de
+PLWH atendidas en la ciudad de Acapulco en Guerrero, México. Este
+análisis abarcó datos de 213 personas atendidas en la Clínica de VIH del
+Hospital General Regional No.~1: Vicente Guerrero del Instituto Mexicano
+del Seguro Social (IMSS), obtenidos entre 2018 y 2024.
+
+Todos los procedimientos realizados en este estudio que involucraron a
+participantes humanos se llevaron a cabo de acuerdo con los estándares
+éticos del comité de investigación institucional y nacional, y con la
+Declaración de Helsinki de 1964 y sus enmiendas posteriores. El
+protocolo del estudio fue revisado y aprobado por el Comité Local de
+Investigación en Salud 1102 del Hospital General Regional No.~1, con los
+siguientes números de registro:
+
+\begin{itemize}
+\item
+  Registro COFEPRIS: 17 CI 12 001 066
+\item
+  Registro CONBIOÉTICA: CONBIOÉTICA 12 CEI 002 2018082
+\item
+  Número de Registro Institucional: R-2023-1102-029
+\end{itemize}
+
+\subsection{Variables Clínicas
+Recopiladas}\label{variables-cluxednicas-recopiladas}
+
+La información recopilada incluyó mediciones clave para el seguimiento
+de la infección por VIH:
+
+\begin{itemize}
+\item
+  Recuentos de linfocitos T CD4: Estas medidas reflejan la salud del
+  sistema inmunitario de los pacientes. Recuentos bajos de CD4 se
+  asocian con una mayor vulnerabilidad a infecciones oportunistas.
+\item
+  Carga viral: Niveles plasmáticos de ARN del VIH, indicativos de la
+  cantidad de virus en el cuerpo y un marcador principal de la eficacia
+  de ART.
+\item
+  Diagnóstico de Tuberculosis (TB): Información sobre la coinfección con
+  TB, una de las principales complicaciones en personas que viven con
+  VIH.
+\item
+  Indicador de genoresistencia (GR): Presencia de resistencia al
+  tratamietno (1 = resistente, 0 = no resistente).
+\end{itemize}
+
+\subsection{Limipieza y Preparación de
+Datos}\label{limipieza-y-preparaciuxf3n-de-datos}
+
+Inicialmente, la cohorte comprendía 213 registros. Sin embargo, para
+permitir el cálculo de diferencias ponderadas que representan la
+competencia de linfocitos y carga viral a lo largo del tiempo, y como
+estrategia para manejar valores faltantes e irregularidades en la
+periodicidad de las mediciones, se realizó un proceso de limpieza de
+datos. Este proceso incluyó la exclusión de registros con un solo valor
+longitudinal, ya que no permitían la derivación de tasas de cambio o
+dinámicas temporales necesarias para el modelo. Tras esta depuración, la
+base de datos se redujo a 176 registros, los cuales fueron utilizados
+para el análisis.
+
+Tras aplicar los criterios de depuración, la muestra analítica final se
+redujo a 176 registros. La exclusión del 17.4\% (\(n = 37\)) de los
+registros se debió estrictamente a una limitación metodológica
+estructural: estos sujetos contaban con una única medición temporal en
+todo el periodo de seguimiento. Debido a que el cálculo de las
+interacciones dinámicas y de competencia fenotípica requiere la
+evaluación de transiciones longitudinales (mínimo dos observaciones
+correlacionadas), no fue posible incluirlos en el modelado.Para evaluar
+la presencia de un posible sesgo de selección derivado de esta
+exclusión, se realizó un análisis comparativo de las características
+basales entre el grupo incluido (\(n = 176\)) y el excluido (\(n = 37\))
+(ver Tabla X). No se encontraron diferencias estadísticamente
+significativas en variables clave como edad (\(p > 0.05\)), distribución
+por sexo (\(p > 0.05\)) o niveles basales de linfocitos T CD4
+(\(p > 0.05\)), lo que sugiere que la pérdida de registros ocurrió de
+forma aleatoria y no compromete la representatividad de la muestra
+analizada.
+
+\section{Cálculo de Interacciones de
+Competencia}\label{cuxe1lculo-de-interacciones-de-competencia}
+
+Para el desarrollo del modelo de juegos cuánticos, se requiere la
+cuantificación de las interacciones entre los fenotipos del VIH y las
+células T CD4. Esta cuantificación se realiza mediante el cálculo de las
+diferencias en los recuentos de células T CD4 y la carga viral a lo
+largo del tiempo, a partir de los datos longitudinales de la cohorte de
+estudio. La obtención de valores estandarizados y cargas virales
+transformadas mediante logaritmo en base 10 permite un análisis
+detallado de estas interacciones para la posterior modelización en el
+marco de la teoría de juegos cuánticos.
+
+\subsection{Diferencias Medias de Recuentos de Linfocitos T
+CD4}\label{diferencias-medias-de-recuentos-de-linfocitos-t-cd4}
+
+Sea \(X_{i,t}\) la medición (recuento de CD4 o carga viral) para la
+persona \(i\) en el punto de tiempo \(t\). Se asume que los datos
+longitudinales para cada persona \(i\) están disponibles en una
+secuencia de M puntos de tiempo: \(t_1, t_2, \dots, t_M\). Para los
+recuentos de células T CD4 de la persona \(i\) en el tiempo \(t\),
+denotados como \(C_{i,t}\), se calculan las diferencias consecutivas:
+
+\[\Delta C_{ij} = C_{i,t_{j+1}} - C_{i,t_j} \,\ \text{para} \,\ j=1,\dots,M-1.\]
+La interacción para la persona \(i\), \(\mathcal{I}_{i}^{\text{CD4}}\),
+se define como la media de estas diferencias:
+
+\[\mathcal{I}_{i}^{\text{CD4}} = \frac{1}{M-1} \sum_{j=1}^{M-1} \Delta C_{i,j}.\]
+Para cada persona \(i\), los recuentos de CD4 se estandarizan utilizando
+su propia media y desviación estándar a lo largo del tiempo. Sea
+\(\bar{C}_i = \frac{1}{M} \sum_{k=1}^{M} C_{i,t_k}\) la media de los
+recuentos de CD4 de la persona \(i\), y
+\(\sigma_{C_i} = \sqrt{\frac{1}{M-1} \sum_{k=1}^{M} (C_{i,t_k} - \bar{C}_i)^2}\)
+su desviación estándar. El valor estandarizado del recuento de CD4 para
+la persona \(i\) en el tiempo \(t\) es:
+
+\[C'_{i,t} = \frac{C_{i,t}-\bar{C}_i}{\sigma_{C_i}}.\]
+
+Luego, se calculan las diferencias entre los recuentos de CD4
+estandarizados consecutivos:
+
+\[\Delta C'_{i,j} = C'_{i,t_{j+1}}-C'_{i,t_j} \,\ \text{para} \,\ j=1,\dots,M-1.\]
+
+La interacción estandarizada para la persona \(i\),
+\(\mathcal{I}_{i}^{\text{CD4-STD}}\), se define como la media de estas
+diferencias estandarizadas:
+
+\[\mathcal{I}_{i}^{\text{CD4-STD}} = \frac{1}{M-1} \sum_{j-1}^{M-1} \Delta C'_{i,j}.\]
+
+\subsection{Diferencias Medias de Cargas
+Virales}\label{diferencias-medias-de-cargas-virales}
+
+Para la carga viral de la persona \(i\) en el tiempo \(t\), denotada
+como \(V_{i,t}\), se calculan las diferencias consecutivas:
+
+\[\Delta V_{i,j} = V_{i,t_{j+1}} - V_{i,t_j} \,\ \text{para} \,\ j=1,\dots,M-1.\]
+La interacción, \(\mathcal{I}_{i}^{\text{CV}}\), se define como la media
+de estas diferencias:
+
+\[\mathcal{I}_{i}^{\text{CV}} = \frac{1}{M-1} \sum_{j-1}^{M-1} \Delta V_{i,j}.\]
+Después, la carga viral se transforma utilizando el logaritmo en base
+\(10\). Se aplica una condición para manejar los valores de carga viral
+iguales a cero:
+
+\[
+L_{i,t} = \begin{cases} 
+\log_{10}(V_{i,t}), & \text{si } V_{i,t} > 0 \\ 
+0, & \text{si } V_{i,t} = 0.
+\end{cases}
+\] Luego, se calculan las diferencias entre los valores de carga viral
+logarítmica consecutivos:
+
+\[\Delta L_{i,j} = L_{i,t_{j+1}} - L_{i,t_j} \,\ \text{para} \,\ j=1,\dots,M-1\]
+
+La interacción en base logarítmica se define como la media de estas
+diferencias:
+
+\[\mathcal{I}_{i}^{\text{CV-LOG}} = \frac{1}{M-1} \sum_{j=1}^{M-1} \Delta L_{i,j}\]
+Estos valores logarítmicos se estandarizan para cada registro a lo largo
+del tiempo. Sea \(\bar{L}_i = \frac{1}{M} \sum_{k=1}^{M} L_{i,t_k}\) la
+media de sus cargas virales logarítmicas, y
+\(\sigma_{L_i} = \sqrt{\frac{1}{M-1} \sum_{k=1}^{M} (L_{i,t_k} - \bar{L}_i)^2}\)
+su desviación estándar. El valor estandarizado de la carga viral
+logarítmica para la persona \(i\) en el tiempo \(t\) es:
+
+\[L'_{i,t} = \frac{L_{i,t}-\bar{L}_i}{\sigma_{L_i}}.\] Finalmente, se
+calculan las diferencias entre los valores de carga viral logarítmica
+estandarizados consecutivos:
+
+\[\Delta L'_{i,j} = L'_{i,t_{j+1}} - L'_{i,t_j} \,\ \text{para} \,\ j=1,\dots,M-1.\]
+La interacción, en base logarítmica y estandarizada, se vuelve:
+
+\[\mathcal{I}_{i}^{\text{CV-LOG-STD}} = \frac{1}{M-1} \sum_{j-1}^{M-1} \Delta L'_{i,j}.\]
+
+\subsection{Modelo de Juegos Cuánticos de Fenotipos del
+VIH}\label{modelo-de-juegos-cuuxe1nticos-de-fenotipos-del-vih}
+
+Un juego cuántico \(Q\) se define como
+\(Q = Q(\mathbb{H}, \Lambda, \{s_i\}_j,\{ \pi_i\}_j)\) donde
+\(\mathbb{H}\) es un espacio de Hilbert, \(\Lambda\) es el estado
+inicial del juego, \(\{s_i\}_j\) es el conjunto de movimientos del
+jugador \(j\), \(\{\pi_i\}_j\) es el conjunto de beneficios para el
+jugador \(j\) y el objetivo del juego es determinar las estrategias que
+maximizan los beneficios para el jugador \(j\).
+
+Los operadores unitarios se utilizan para transformar estados en la
+teoría de juegos cuánticos. Para un sistema de dos estados, resulta útil
+realizar esto con las matrices de Pauli \(I\), \(X\), \(Y\), \(Z\)
+(denotadas también como \(\sigma_0\), \(\sigma_x\) o el operador
+\(NOT\), \(\sigma_y\), \(\sigma_z\)) y la matriz de Hadamard (\(H\)).
+
+La teoría juegos cuánticos requiere un estado inicial para que el juego
+comience a buscar las estrategias óptimas. Para este juego, el estado
+inicial se define como la competencia entre los fenotipos \(v\) (baja
+replicación viral) y \(V\) (alta replicación viral). Los qubits de las
+estrategias se asignan como \(|0\rangle\) para \(v\) y \(|1\rangle\)
+para \(V\). Entonces, el estado inicial del juego donde ambos fenotipos
+son de baja replicación, se convierte en:
+
+\begin{equation} \label{qgame1}
+    \Lambda = U|vv\rangle = U |00\rangle, 
+\end{equation}
+
+donde \(U\) es un operador unitario. \(U_v\) es el conjunto de
+movimientos (\(s_v\)) del fenotipo \(v\), y \(U_V\) es el conjunto de
+movimientos (\(s_V\)) del fenotipo \(V\). Siguiendo el estado inicial
+\(U|00\rangle\) y después de que los fenotipos \((v, V)\) hayan
+realizado sus movimientos, el estado del juego se convierte en:
+
+\begin{equation} \label{qgame2}
+    (U_v \otimes U_V)U|00\rangle.
+\end{equation}
+
+Luego, los fenotipos envían sus qubits para la medición final. Se aplica
+\(U^\dagger\) (la inversa o adjunta hermítica del operador unitario
+\(U\)) para llevar el juego al estado:
+
+\begin{equation} \label{qgame3}
+    |\psi_f\rangle = U^\dagger(U_v \otimes U_V)U|00\rangle. 
+\end{equation}
+
+Los beneficios esperados de los jugadores (\(\pi_v\), \(\pi_V\)) se
+pueden obtener utilizando los resultados del juego de la Tabla
+\ref{tab:qgame} de la siguiente manera:
+
+\begin{equation} \label{qgame4}
+    \pi_v = \alpha|\langle \psi_f |00\rangle|^2 + \beta|\langle \psi_f |01\rangle|^2 + \gamma|\langle \psi_f |10\rangle|^2 + \theta|\langle \psi_f |11\rangle|^2 
+\end{equation}
+
+y
+
+\begin{equation} \label{qgame5}
+    \pi_V
+    = \alpha|\langle \psi_f |00\rangle|^2 + \gamma|\langle \psi_f |01\rangle|^2 + \beta|\langle \psi_f |10\rangle|^2 + \theta|\langle \psi_f |11\rangle|^2. 
+\end{equation}
+
+Para este juego, la matriz unitaria \(U\) se define como:
+
+\begin{equation} \label{qgame6}
+    U = \frac{1}{\sqrt{2}}(I^{\otimes 2} + i \sigma_x^{\otimes 2}). 
+\end{equation}
+
+y la inversa del operador unitario, \(U^\dagger\) es:
+
+\begin{equation} \label{qgame7}
+    U = \frac{1}{\sqrt{2}}(I^{\otimes 2} - i \sigma_x^{\otimes 2}), 
+\end{equation}
+
+para dar igual probabilidad a cada movimiento cuántico, donde
+\(\otimes 2\) denota el producto tensorial dos veces. Después de la
+implementación de \(U\) en el estado inicial \(\Lambda\), el estado del
+sistema se transforma en:
+
+\begin{equation} \label{qgame8}
+    U|00\rangle = \frac{1}{\sqrt{2}}(|00\rangle + i |11\rangle). 
+\end{equation}
+
+\subsection{Clasisificación de Interacciones
+Fenotípicas}\label{clasisificaciuxf3n-de-interacciones-fenotuxedpicas}
+
+Para clasificar las interacciones fenotípicas, se aplicó el método de
+conglomerados \(k-\)medias, el cual utiliza las diferencias
+estandarizadas en la carga viral logarítmica y los recuentos de CD4.
+Este análisis busca agrupar las interacciones, facilitando la
+identificación de patrones de comportamiento entre los fenotipos virales
+según sus diferencias observadas.
+
+El algoritmo \(k-\)medias es un método de agrupamiento basado en
+prototipos que busca particionar un conjunto de \(N\) puntos de datos en
+\(k\) conglomerados, donde cada punto pertenece al conglomerado cuyo
+centroide (media) es el más cercano. Formalmente, dado un conjunto de
+puntos de datos \(\{x_1, x_2, \dots, x_N\}\), donde cada punto
+\(x_i \in \mathbb{R}^d\) representa una interacción caracterizada por
+las diferencias estandarizadas de CD4 y carga viral logarítmica, el
+objetivo del algoritmo \(k-\)medias es minimizar la Suma de los
+Cuadrados Dentro de los Conglomerados (WSS), definida como:
+
+\[WSS = \sum_{j=1}^k \sum_{x \in C_j} ||x - \mu_j||^2.\] Donde:
+
+\begin{itemize}
+\item
+  \(k\) es el número de conglomerados deseado.
+\item
+  \(C_j\) representa el conjunto de puntos de datos asignados al
+  conglomerado \(j\).
+\item
+  \(x\) es un punto de datos que pertenece al conglomerado \(C_j\).
+\item
+  \(\mu_j\) es el centroide (media) del conglomerado \(C_j\), con
+  \(|C_j|\) como el número de puntos en el conglomerado \(j\), y
+  calculado como:
+\end{itemize}
+
+\[\mu_j = \frac{1}{|C_j|}\sum_{x \in C_j} x,\]
+
+\begin{itemize}
+\tightlist
+\item
+  \(||\cdot||\) denota la distancia euclidiana entre un punto
+  \(x = (x_{\text{CD4}}, x_{\text{CV}})\) y un centroide
+  \(\mu = (\mu_{\text{CD4}}, \mu_{\text{CV}})\) en el espacio
+  2-dimensional de las interacciones, calculada como:
+\end{itemize}
+
+\[||x-\mu|| = \sqrt{(x_{CD4} - \mu_{CD4})^2 + (x_{CV} - \mu_{CV})^2}\]
+
+\subsection{Algoritmo del Beneficio más
+Cercano}\label{algoritmo-del-beneficio-muxe1s-cercano}
+
+Sea \(L_{obs}\) un valor de la diferencia de carga viral logarítmica
+estandarizada observada para una observación individual. Este valor es
+el dato de entrada que se busca caracterizar y predecir.
+
+El modelo de juegos cuánticos, a través de la generación exhaustiva de
+escenarios, produce un conjunto de beneficios esperados cuánticos
+simulados. Se denota este conjunto como \(\Pi\). Cada elemento en
+\(\Pi\) es una pareja ordenado \(p_j, N_j\), donde:
+
+\begin{itemize}
+\item
+  \(p_j \in \mathbb{R}\) es un beneficio esperado derivado de una
+  simulación de juego cuántico específica. Estos \(p_j\) son los valores
+  de \(\pi_v\) o \(\pi_V\) resultantes de una combinación particular de
+  puertas cuánticas \((G_1, G_2)\) aplicadas por los fenotipos en el
+  juego.
+\item
+  \(N_j\) es la etiqueta o nombre descriptivo de la combinación de
+  puertas cuánticas que generó ese beneficio \(p_j\).
+\end{itemize}
+
+El conjunto \(\Pi\) se puede expresar formalmente como:
+
+\[\Pi = \{ (p_j, N_j) | j = 1, \dots, K \}\] El algoritmo opera de la
+siguiente manera:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Cálculo de Distancias}: Para la \(L_{obs}\) de una observación
+  dada, el algoritmo calcula la distancia euclidiana (en este caso, la
+  diferencia absoluta) entre \(L_{obs}\) y cada beneficio simulado
+  \(p_j \in \Pi\). Sea \(d_j\) esta distancia:
+\end{enumerate}
+
+\[d_j = |L_{obs} - p_j| \text{para} \,\ \text{cada} \,\ j = 1, \dots, K\]
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  \textbf{Minimización de la Distancia}: El algoritmo identifica el
+  índice \(j^*\) que corresponde al valor de \(p_j\) que minimiza esta
+  distancia:
+\end{enumerate}
+
+\[j^* = \operatorname*{min}_{j \in 1, \dots, K} |L_{obs} - p_j|\]
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  \textbf{Salida del Algoritmo}: El resultado del algoritmo es la pareja
+  \((p_{j^*}, N_{j^*})\), que representa:
+\end{enumerate}
+
+\begin{itemize}
+\item
+  Predicción Numérica \(p_{j^*}\): El beneficio esperado cuántico que
+  mejor se ajusta a la observación real del paciente. Esta es la
+  predicción del modelo cuántico para la carga viral diferencial.
+\item
+  Caracterización Fenotípica \(N_{j^*}\): El nombre de la combinación de
+  puertas cuánticas asociada a este beneficio. Esta etiqueta proporciona
+  una interpretación cualitativa del tipo de interacción fenotípica que
+  subyace a la dinámica viral observada.
+\end{itemize}
+
+Cada \(p_j \in \Pi\) es el resultado de la interacción de amplitudes de
+probabilidad en un espacio de Hilbert, que logra capturar relaciones no
+lineales inherentes al comportamiento viral. En lugar de forzar una
+observación clínica a una predicción basada en una función lineal o una
+media simple (como un modelo clásico o ad-hoc), este algoritmo mapea la
+observación al punto más cercano en este espacio de soluciones cuántico.
+
+La predicción \(p_{j^*}\) es una instancia de una dinámica compleja
+pre-simulada por el modelo cuántico, que por su construcción es más
+adecuada para la complejidad de la dinámica del VIH. Dado que los
+beneficios \(p_j\) ya han sido derivados de un formalismo que
+inherentemente maneja distribuciones no-gaussianas y efectos cuánticos,
+el algoritmo del beneficio más cercano puede encontrar un ajuste más
+preciso para las observaciones reales que exhiben estas características.
+Esto se traduce directamente en un Error Absoluto Medio (MAE) más bajo,
+ya que la predicción está buscando en un conjunto de resultados que ya
+están sintonizados con la naturaleza compleja y probabilística de los
+datos.
+
+\subsection{\texorpdfstring{Ingeniería de características: Base de datos
+\texttt{qphen}}{Ingeniería de características: Base de datos qphen}}\label{ingenieruxeda-de-caracteruxedsticas-base-de-datos-qphen}
+
+Las predicciones numéricas generadas por el algoritmo del beneficio más
+cercano, si bien son precisas en su cuantificación de las interacciones
+fenotípicas, pueden presentar una dificultad de interpretación directa
+en un contexto clínico para la clasificación de estados de enfermedad
+específicos como la coinfección o resistencia al tratamiento. La
+variable de respuesta principal bajo esta modelación representa una
+diferencia continua de la carga viral logarítmica estandarizada, que si
+bien es un indicador fundamental, no se traduce directamente en una
+etiqueta binaria de diagnóstico (presencia o ausencia de cierto estado
+clínico).
+
+Para superar esta limitación y proporcionar un marco más estandarizado y
+clínicamente interpretable, se ha empleado el modelo de juegos cuánticos
+como una herramienta de ingeniería de características exhaustiva sobre
+la base de datos original de recuentos de linfocitos T CD4 y carga viral
+del IMSS Guerrero. El objetivo es transformar esta información en un
+formato que permita una mejor aproximación a la clasificación binaria de
+los estados clínicos que serán las variables de respuesta para
+algoritmos variacionales y la formulación de Hamiltonianos clínicos.
+
+La base de datos \texttt{qphen}, resultante de este proceso, integra las
+variables características derivadas directamente de la modelación de
+juegos cuánticos. Esta integración proporciona un conjunto de datos
+robusto y multifacético para la clasificación. Las principales
+transformaciones y adiciones a la base de datos incluyen:
+
+\begin{itemize}
+\item
+  Interacciones de Competencia de Variables de Carga Viral y CD4
+  Diferencial (\texttt{vl\_diff}, \texttt{cd\_diff}): Se mantienen las
+  diferencias de carga viral y CD4, tanto en su escala original como en
+  su versión logarítmica estandarizada. Estas variables capturan la
+  dinámica a lo largo del tiempo y son la entrada principal para la
+  inferencia de las interacciones fenotípicas.
+\item
+  Variables de Clasificación de Interacciones
+  (\texttt{vlogs\_diff\_mean}, \texttt{cds\_diff\_mean}, \(n\),
+  \texttt{classification\_2}, \texttt{classification\_3},
+  \texttt{classification\_4}): Se incluyen los valores del centroide del
+  conglomerado asignado a cada interacción, la cantidad de observaciones
+  dentro de cada conglomerado y las asignaciones a cada uno de los
+  conglomerados obtenidos mediante \(k-\)medias aplicados a las
+  interacciones de competencia de CD4 y carga viral. Estos conglomerados
+  agrupan pacientes con dinámicas fenotípicas similares, proporcionando
+  una categorización basada en el comportamiento observado.
+\item
+  Beneficios Cuánticos (\texttt{payoffs}, \texttt{payoffs\_b},
+  \texttt{nearest\_payoff}): Los beneficios calculados por el modelo de
+  juegos cuánticos (estimados empleando observaciones completas o por
+  lote) y el valor obtenido por el algoritmo del beneficio más cercano,
+  incorporándose como variables numéricas. Estos valores representan la
+  magnitud de las interacciones fenotípicas bajo diversas estrategias
+  cuánticas.
+\item
+  Codificación de Estrategias de Puertas Cuánticas (\texttt{phen\_1},
+  \texttt{str1\_2} a \texttt{str2\_7}): Esta es la adición más crítica
+  para la interpretación clínica y la preparación para algoritmos
+  variacionales. El algoritmo del beneficio más cercano no solo devuelve
+  un valor numérico, sino también el nombre de la combinación de puertas
+  cuánticas (\(N_{j^*}\)) que generó ese beneficio (\(p_{j^*}\)). Estas
+  combinaciones de fenotipos de alta o baja replicación
+  (\texttt{phen\_1}) y sus estrategias empleadas, ahora se codifican
+  como variables binarias (\(0\) o \(1\)) dentro de la base de datos
+  para cada observación. Cada columna \texttt{strX\_Y} (e.g.,
+  \texttt{str1\_2}, \texttt{str2\_3}) representa una estrategia
+  específica de una puerta cuántica. Una entrada de \(1\) en
+  \texttt{strX\_Y} indica que esa puerta particular fue parte de la
+  combinación óptima de estrategias que el algoritmo del beneficio más
+  cercano identificó como la más cercana a la observación clínica del
+  paciente. Una entrada de \(0\) indica que no fue parte de esa
+  combinación. Esto transforma una predicción numérica con mayor
+  dificultad a interpretación clínica en un conjunto de características
+  discretas y explicables (las puertas cuánticas) que representan las
+  dinámicas subyacentes del virus y la respuesta inmunológica. Por
+  ejemplo, la presencia de una puerta Pauli\(-X\) (\texttt{strX\_2})
+  podría indicar una mutación o inversión de comportamiento en la
+  dinámica viral o inmunológica asociada a esa observación.
+\item
+  Indicadores de TB y GR (\texttt{TB\_1}, \texttt{GR\_1}): Estas son las
+  variables de respuesta binarias clave (1 = presente, 0 = ausente). Al
+  unificar la base de datos con las características de las puertas
+  cuánticas identificadas como estrategias, se crea un marco
+  estandarizado para correlacionar directamente estas dinámicas
+  cuánticas con la presencia de coinfección o resistencia.
+\end{itemize}
+
+\section{VQE Inverso para Clasificación de Biomarcadores
+Clínicos}\label{vqe-inverso-para-clasificaciuxf3n-de-biomarcadores-cluxednicos}
+
+La integración de las estrategias de puertas cuánticas como variables
+explícitas en la base de datos \texttt{qphen} es fundamental para la
+ingeniería inversa de patrones de enfermedad. Al definir las
+coinfecciones o condiciones clínicas (como \texttt{TB\_1} o
+\texttt{GR\_1}) como variables de respuesta binarias, el problema de
+predicción se transforma en una tarea de clasificación supervisada
+mediante el VQE.
+
+El VQE opera iterativamente según el principio variacional de
+Rayleigh-Ritz, el cual establece que el valor esperado de un operador
+Hamiltoniano \(\mathcal{\hat{H}}\) proporciona un límite superior para
+la energía real de su estado fundamental \(E_0\):
+
+\begin{equation} \label{pvqe}
+\langle\mathcal{\hat{H}}\rangle = \frac{\langle\psi(\vec{\theta})|\mathcal{\hat{H}}|\psi(\vec{\theta})\rangle}{\langle\psi(\vec{\theta})|\psi(\vec{\theta})\rangle} \geq E_0.
+\end{equation}
+
+Para un estado de prueba normalizado (\(\langle\psi|\psi\rangle = 1\))
+generado por un ansatz parametrizado \(U(\vec{\theta})\) sobre un
+sistema de \(n\)-qubits, el estado se define como:
+
+\begin{equation} \label{svqe}
+|\psi(\vec{\theta})\rangle = U(\vec{\theta})|0\rangle^{\otimes n}.
+\end{equation}
+
+El Hamiltoniano del sistema, \(\mathcal{\hat{H}}\), se expresa como una
+combinación lineal de productos tensoriales de matrices de Pauli
+(\(P_i \in \{I, X, Y, Z\}^{\otimes n}\)):
+
+\begin{equation} \label{sham}
+\mathcal{\hat{H}} = \sum_i c_i P_i, \quad c_i \in \mathbb{R}.
+\end{equation}
+
+Así, el valor esperado total \(E(\vec{\theta})\) se descompone en la
+suma ponderada de las mediciones proyectivas individuales:
+
+\begin{equation} \label{eham}
+E(\vec{\theta}) = \langle\mathcal{\hat{H}}\rangle = \sum_i c_i \langle \psi(\vec{\theta}) | P_i | \psi(\vec{\theta}) \rangle.
+\end{equation}
+
+Este proceso híbrido delega la preparación del estado y la medición de
+los observables a la unidad de procesamiento cuántico (QPU), mientras
+que un optimizador clásico actualiza los parámetros variacionales
+\(\vec{\theta}\) hasta alcanzar la convergencia (definida por una
+tolerancia \(\varepsilon\) o un número máximo de iteraciones
+\(N_{\max}\)), tal como se formaliza en el Algoritmo \ref{alg:vqe}.
+
+\begin{algorithm}
+\caption{Eigensolver Variacional Cuántico (VQE)}
+\label{alg:vqe}
+\begin{algorithmic}[1]
+\State \textbf{Entrada:} Inicializar parámetros clásicos $\vec{\theta}_0$, tolerancia $\varepsilon$, límite $N_{\max}$
+\For{$k = 0, 1, 2, \dots, N_{\max}-1$}
+  \State Calcular el valor esperado exacto o muestreado en la QPU:
+  \[
+    E(\vec{\theta}_k) = \langle \psi(\vec{\theta}_k)|\hat{\mathcal{H}}|\psi(\vec{\theta}_k)\rangle
+  \]
+  \State Actualizar parámetros mediante el optimizador clásico:
+  \[
+    \vec{\theta}_{k+1} = \text{Optim}(\vec{\theta}_k, E(\vec{\theta}_k))
+  \]
+  \If{$|E(\vec{\theta}_{k+1}) - E(\vec{\theta}_k)| < \varepsilon$}
+    \State \textbf{Terminar bucle} (Convergencia alcanzada)
+  \EndIf
+\EndFor
+\State \textbf{Salida:} $E(\vec{\theta}_{k+1})$ como la aproximación al estado fundamental
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Estimación de Valores Esperados de
+Pauli}\label{estimaciuxf3n-de-valores-esperados-de-pauli}
+
+Para obtener los valores esperados \(\langle P_i \rangle\), los estados
+cuánticos se proyectan sobre la base computacional. Los operadores \(X\)
+y \(Y\) requieren rotaciones unitarias previas de cambio de base
+(\(U_{\text{basis}}\)) tales que
+\(P_i = U_{\text{basis}}^\dagger Z U_{\text{basis}}\). Para el operador
+\(X\), se utiliza la puerta de Hadamard (\(H\)), mientras que para el
+operador \(Y\) se aplica la secuencia \(H S^\dagger\).
+
+En simulaciones exactas (enfoque analítico), el valor esperado se
+calcula directamente mediante el formalismo de la matriz de densidad
+\(\rho = |\psi\rangle\langle\psi|\) y el operador traza:
+
+\begin{equation} \label{ptrpvqe}
+\langle P_i \rangle = \text{Tr}(\rho P_i).
+\end{equation}
+
+Por el contrario, en entornos de ejecución real o simulaciones basadas
+en muestreo (\emph{sampling}), el valor esperado se estima
+estadísticamente a partir de \(N_{\text{shots}}\) ejecuciones
+independientes:
+
+\begin{equation}\label{eq:sampling_formula}
+\hat{E}_i = \frac{1}{N_{\text{shots}}} \sum_{j=1}^{N_{\text{shots}}} e_j, \quad e_j \in \{\pm 1\},
+\end{equation}
+
+donde \(e_j = 1\) si el resultado de la medición en la base
+computacional es \(|0\rangle\) y \(e_j = -1\) si es \(|1\rangle\). El
+Algoritmo \ref{alg:evep} unifica ambas estrategias de evaluación para un
+qubit objetivo.
+
+\begin{algorithm}
+\caption{Estimación del Valor Esperado de Pauli}
+\label{alg:evep}
+\begin{algorithmic}[1]
+\State \textbf{Entrada:} Estado cuántico $|\psi\rangle$, operador de Pauli $P \in \{X, Y, Z\}$, modalidad $M \in \{\text{Analítico}, \text{Muestreo}\}$, disparos $N_{\text{shots}}$
+\If{$M = \text{Analítico}$}
+  \State Calcular $\rho = |\psi\rangle\langle\psi|$
+  \State \textbf{Retornar} $E = \text{Tr}(\rho P)$
+\Else
+  \State Aplicar cambio de base $U_{\text{basis}}$ al qubit:
+  \If{$P = X$} \State Aplicar puerta $H$
+  \ElsIf{$P = Y$} \State Aplicar puerta $H S^\dagger$
+  \ElsIf{$P = Z$} \State Sin rotación
+  \EndIf
+  \State Medir el qubit en la base computacional $|0\rangle, |1\rangle$
+  \State Extraer $N_{\text{shots}}$ muestras probabilísticas
+  \State Mapear resultados a los autovalores $e_j \in \{+1, -1\}$
+  \State \textbf{Retornar} $\langle P \rangle = \frac{1}{N_{\text{shots}}} \sum_{j=1}^{N_{\text{shots}}} e_j$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Codificación Cuántica de Estados Clínicos y
+Ansatz}\label{codificaciuxf3n-cuuxe1ntica-de-estados-cluxednicos-y-ansatz}
+
+A diferencia de la estandarización convencional (que puede generar
+rangos infinitos no aptos para operadores de rotación unitaria), este
+marco emplea una normalización mín-máx para mapear las características
+clínicas directamente al espacio acotado de los ángulos de rotación
+\([0, 2\pi]\), preservando las distancias relativas interpaciente dentro
+del espacio de Hilbert.
+
+Para la tarea de clasificación de la cohorte VIH, se seleccionan cuatro
+características clave de \texttt{qphen}: la diferencia media de carga
+viral (\texttt{vl\_diff}), la diferencia media de CD4
+(\texttt{cd\_diff}), el beneficio de la interacción de carga viral
+(\texttt{nearest\_payoff}), y la variable objetivo de clasificación
+(\texttt{TB\_1} o \texttt{GR\_1}). El mapeo matemático se rige por:
+
+\begin{equation}\label{eq:normalizacion}
+x^{\ast} = \frac{x - \min(x)}{\max(x) - \min(x)} \cdot 2\pi, \quad x \in \{\texttt{vl\_diff}, \texttt{cd\_diff}, \texttt{nearest\_payoff}, \texttt{TB\_1}/\texttt{GR\_1}\}.
+\end{equation}
+
+Los ángulos resultantes configuran de forma fija y determinista los
+parámetros de un ansatz de 2-qubits de circuito superficial:
+
+\[\theta_1 \leftarrow (\texttt{vl\_diff})^*, \quad \phi_1 \leftarrow (\texttt{cd\_diff})^*, \quad \theta_2 \leftarrow (\texttt{nearest\_payoff})^*, \quad \phi_2 \leftarrow (\texttt{TB\_1}/\texttt{GR\_1})^*.\]
+
+El circuito inicializa el sistema en el estado de vacío \(|00\rangle\),
+inyecta las características mediante rotaciones secuenciales \(R_x\) y
+\(R_y\), y genera correlaciones cuánticas directas mediante una única
+puerta de entrelazamiento condicional (\(CNOT\)):
+
+\[\Qcircuit @C=1em @R=1.5em { 
+\lstick{\ket{0}} & \gate{R_x(\theta_1)} & \gate{R_y(\phi_1)} & \ctrl{1} & \qw & \qw \\ 
+\lstick{\ket{0}} & \gate{R_x(\theta_2)} & \gate{R_y(\phi_2)} & \targ    & \qw & \qw 
+}\]
+
+Partiendo del estado fundamental inicial \(|00\rangle\), el operador
+unitario total del *ansatz, \(U(\vec{\theta}, \vec{\phi})\), se define
+formalmente como el producto secuencial de las rotaciones locales y la
+puerta de entrelazamiento:
+
+\begin{equation} \label{eq:ansatz_operator}
+U(\vec{\theta}, \vec{\phi}) = \text{CNOT}_{(1\rightarrow 2)} \left[ \left( R_y(\phi_1)R_x(\theta_1) \right) \otimes \left( R_y(\phi_2)R_x(\theta_2) \right) \right].
+\end{equation}.
+
+Al aplicar este operador unitario sobre el estado inicial, el estado
+cuántico parametrizado resultante del paciente,
+\(|\psi(\vec{\theta}, \vec{\phi})\rangle\), queda determinado por la
+ecuación:
+
+\begin{equation} \label{eq:ansatz_state}
+|\psi(\vec{\theta}, \vec{\phi})\rangle = \text{CNOT}_{(1\rightarrow 2)} \Big( R_x(\theta_1)|0\rangle \otimes R_y(\phi_1)|0\rangle \Big) \otimes \Big( R_x(\theta_2)|0\rangle \otimes R_y(\phi_2)|0\rangle \Big).
+\end{equation}
+
+Donde los operadores de rotación de un solo qubit corresponden a las
+matrices exponenciales de Pauli:
+
+\begin{equation}
+R_x(\theta) = \exp\left(-i\frac{\theta}{2}X\right) = \begin{pmatrix} \cos\frac{\theta}{2} & -i\sin\frac{\theta}{2} \\ -i\sin\frac{\theta}{2} & \cos\frac{\theta}{2} \end{pmatrix}, \quad R_y(\phi) = \exp\left(-i\frac{\phi}{2}Y\right) = \begin{pmatrix} \cos\frac{\phi}{2} & -\sin\frac{\phi}{2} \\ \sin\frac{\phi}{2} & \cos\frac{\phi}{2} \end{pmatrix}.
+\end{equation}
+
+\subsection{Inversión, Condicionamiento por Datos y Clasificación
+Global}\label{inversiuxf3n-condicionamiento-por-datos-y-clasificaciuxf3n-global}
+
+El paradigma del VQE Inverso altera la ejecución ordinaria: \textbf{el
+estado cuántico del paciente \(|\psi_{\text{patient}}\rangle\) permanece
+estático} (fijado por sus biomarcadores mapeados), mientras que el
+algoritmo ejecuta una búsqueda clásica para aprender el operador
+Hamiltoniano óptimo (\(\hat{\mathcal{H}}_{\text{best}}\)) cuyo estado
+fundamental se alinee con el paciente, minimizando la métrica de
+discrepancia Delta (\(\Delta\)):
+
+\begin{equation}\label{eq:met_del}
+\Delta(\hat{\mathcal{H}}_{\text{trial}} | \psi_{\text{patient}}\rangle) = |\langle\psi_{\text{patient}}|\hat{\mathcal{H}}_{\text{trial}}|\psi_{\text{patient}}\rangle - E_{\min}(\hat{\mathcal{H}}_{\text{trial}})|.
+\end{equation}
+
+Los coeficientes \(c_i\) de los términos de prueba se infieren
+directamente a partir de las matrices de correlación estadística
+calculadas sobre el conjunto de datos clínicos \(D\), identificando de
+este modo las interacciones de un solo qubit y de múltiples qubits (como
+\(Z \otimes Z\) o \(X \otimes I\)) que aporten la mayor parsimonia e
+interpretabilidad biológica. El Algoritmo \ref{alg:clinical_search}
+formaliza esta rutina de descubrimiento.
+
+\begin{algorithm}
+\caption{Búsqueda Óptima de Hamiltonianos Clínicos por VQE Inverso}
+\label{alg:clinical_search}
+\begin{algorithmic}[1]
+\State \textbf{Entrada:} Registro indexado de paciente $x$, conjunto de datos clínicos $D$, tolerancia $\varepsilon$, límite $N_{\max}$
+\State Inicializar $\Delta_{\min} \leftarrow \infty$, $\hat{\mathcal{H}}_{\text{best}} \leftarrow \text{Null}$, $F_{\text{best}} \leftarrow \text{Null}$
+\State Codificar el registro clínico en ángulos $(\theta_1, \phi_1, \theta_2, \phi_2)$ vía Ec. \ref{eq:normalizacion}
+\State Construir y fijar el estado cuántico del paciente $|\psi_{\text{patient}}\rangle$ mediante el ansatz de 2-qubits
+\For{$j = 1, 2, \dots, N_{\max}$}
+  \State Construir Hamiltoniano de prueba $\hat{\mathcal{H}}_{\text{trial}} = \sum_i c_i P_i$ con $c_i = \text{cor}(f_i, f'_i)$ con $(f_i, f'_i) \in D$
+  \State Calcular el valor esperado cuántico: $E_{\text{est}} = \langle \psi_{\text{patient}} | \hat{\mathcal{H}}_{\text{trial}} | \psi_{\text{patient}} \rangle$
+  \State Calcular clásicamente el autovalor mínimo exacto del operador: $E_{\min}(\hat{\mathcal{H}}_{\text{trial}})$
+  \State $\Delta = |E_{\text{est}} - E_{\min}|$
+  \If{$\Delta < \Delta_{\min}$}
+    \State $\Delta_{\min} \leftarrow \Delta$, $\hat{\mathcal{H}}_{\text{best}} \leftarrow \hat{\mathcal{H}}_{\text{trial}}$, $F_{\text{best}} \leftarrow \{f_i, f'_i\}$
+  \EndIf
+  \If{$\Delta_{\min} \leq \varepsilon$} \State \textbf{Terminar bucle} \EndIf
+\EndFor
+\State \textbf{Salida:} $\hat{\mathcal{H}}_{\text{best}}$, conjunto de características $F_{\text{best}}$, métrica de riesgo mínimo $\Delta_{\min}$
+\end{algorithmic}
+\end{algorithm}
+
+Para extender este marco hacia una clasificación predictiva global sobre
+toda la cohorte de pacientes, el valor esperado del Hamiltoniano óptimo
+descubierto se utiliza directamente como una puntuación de riesgo
+cuántico calibrada (\(E_{\text{score}}\)):
+
+\begin{equation}\label{eq:e_score}
+E_{\text{score}}(x) = \langle\psi(x)|\hat{\mathcal{H}}^*|\psi(x)\rangle.
+\end{equation}
+
+La asignación de la clase binaria predicha \(\hat{y}\) se resuelve
+introduciendo un umbral clásico de decisión \(\tau\):
+
+\begin{equation}\label{eq:clasif_threshold}
+\hat{y} =
+\begin{cases}
+1, & \text{si } E_{\text{score}}(x) \geq \tau, \\
+0, & \text{si } E_{\text{score}}(x) < \tau.
+\end{cases}
+\end{equation}
+
+El par óptimo \((\hat{\mathcal{H}}^*, \tau^*)\) se extrae minimizando
+una función de pérdida diagnóstica seleccionada en el espacio de
+optimización, adaptada según las necesidades clínicas:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Error Simple (\(\mathcal{L}_{\text{Simple}}\)):} Maximiza la
+  exactitud global del sistema.
+  \[\mathcal{L}_{\text{Simple}} = \frac{1}{N_{\text{total}}} \sum_{j=1}^{N_{\text{total}}} \mathbb{I}(\hat{y}_j \neq y_j).\]
+\item
+  \textbf{Error Balanceado (\(\mathcal{L}_{\text{Balanced}}\)):} Protege
+  el modelo ante desbalances de clases severos en la cohorte.
+  \[\mathcal{L}_{\text{Balanced}} = 1 - \frac{1}{2} \left( \frac{TP}{TP + FN} + \frac{TN}{TN + FP} \right).\]
+\item
+  \textbf{Error Penalizado (\(\mathcal{L}_{\text{Penalized}}\)):}
+  Minimiza los falsos negativos (FN), priorizando la seguridad
+  diagnóstica clínica.
+  \[\mathcal{L}_{\text{Penalized}} = \frac{2 \cdot FN + FP}{N_{\text{total}}}.\]
+\end{enumerate}
+
+El Algoritmo \ref{alg:global_classifier} implementa la optimización
+estocástica global sobre la cohorte. La búsqueda del umbral óptico se
+ejecuta mediante un barrido clásico encasillado en los límites
+analíticos del Hamiltoniano, definidos por el rango teórico
+\([-\sum_i |c_i|, \sum_i |c_i|]\).
+
+\begin{algorithm}
+\caption{Búsqueda Global del Clasificador Cuántico Multi-Qubit}
+\label{alg:global_classifier}
+\begin{algorithmic}[1]
+\State \textbf{Entrada:} Conjunto de datos clínicos de cohorte $D$, etiquetas verdaderas $y$, función de pérdida objetivo $\mathcal{L} \in \{\mathcal{L}_{\text{Simple}}, \mathcal{L}_{\text{Balanced}}, \mathcal{L}_{\text{Penalized}}\}$, iteraciones límite $N_{\max}$, número de términos de Pauli $K$
+\State Inicializar $\mathcal{L}^*_{\min} \leftarrow \infty$, $\hat{\mathcal{H}}^* \leftarrow \text{Null}$, $\tau^* \leftarrow \text{Null}$
+\State Definir el espacio de búsqueda del umbral en malla continua: $T \in [-\sum_i |c_i|, \sum_i |c_i|]$
+\For{$k = 1,...,N_{\max}$}
+\State Generar de forma estocástica un Hamiltoniano de prueba $\hat{\mathcal{H}}_k = \sum_{i=1}^K c_i P_i$
+\For{cada paciente $j$ en el conjunto de datos $D$}
+    \State Calcular $E_{\text{score}}(x_j)$ mediante el estado cuántico de 2-qubits vía Ec. \ref{eq:e_score}
+  \EndFor
+\State Optimizar el umbral clásico sobre la malla mediante búsqueda en cuadrícula: $\tau_k = \arg\min_{\tau \in T} \mathcal{L}(\text{Clasificación}(E_{\text{score}}, \tau), y)$
+\State Evaluar pérdida de la iteración: $\mathcal{L}_k = \mathcal{L}(\text{Clasificación}(E_{\text{score}}, \tau_k), y)$
+\If{$\mathcal{L}_k < \mathcal{L}^*_{\min}$}
+    \State $\mathcal{L}^*_{\min} \leftarrow \mathcal{L}_k$, $\hat{\mathcal{H}}^* \leftarrow \hat{\mathcal{H}}_k$, $\tau^* \leftarrow \tau_k$
+  \EndIf
+\EndFor  
+\State \textbf{Salida:} Clasificador predictivo óptimo conformado por el par $(\hat{\mathcal{H}}^*, \tau^*)$ y métrica de pérdida mínima $\mathcal{L}^*_{\min}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Comparación con Modelación
+Clásica}\label{comparaciuxf3n-con-modelaciuxf3n-cluxe1sica}
+
+Para evaluar rigurosamente el rendimiento y la estabilidad del enfoque
+VQE multi-qubit, sus resultados se compararon con un conjunto de sólidos
+modelos clásicos de aprendizaje automático. Este análisis comparativo se
+realizó bajo un esquema de validación unificado y robusto, diseñado para
+abordar el desequilibrio de clases, garantizar la reproducibilidad en
+condiciones aleatorias y evaluar la robustez de las características. Se
+seleccionaron los siguientes modelos como puntos de referencia clásicos
+para la clasificación binaria de \(\texttt{TB\_1}\) y
+\(\texttt{GR\_1}\):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Regresión logística regularizada (LogReg): Un punto de referencia
+  lineal sólido, implementado mediante el paquete \texttt{brulee}
+  (equivalente al motor \texttt{glmnet}), que incorpora regularización
+  L2 (penalización) para evitar el sobreajuste y optimizar la función de
+  pérdida.
+\item
+  Perceptrón multicapa (MLP): Una red neuronal de una sola capa oculta,
+  entrenada utilizando el paquete \texttt{brulee}, que sirve como una
+  línea base de aprendizaje profundo clásica que incorpora
+  explícitamente pesos de clase para manejar el desequilibrio de datos
+  durante la optimización.
+\end{enumerate}
+
+Todo el proceso de modelado, incluyendo el procesamiento de
+características, el ajuste de hiperparámetros y la evaluación final, se
+anidó dentro de un riguroso bucle de validación de múltiples semillas
+para garantizar la estabilidad de los resultados. El análisis se replicó
+en \(N=10\) semillas aleatorias distintas. Para cada semilla, se realizó
+una nueva división 70/30 de entrenamiento/prueba y se ejecutaron los
+subsiguientes valores cruzados (CV) repetidos y la evaluación final. Las
+métricas finales reportadas son la media y la desviación estándar en
+estas \(N\) réplicas. El ajuste de hiperparámetros para todas las líneas
+base clásicas (LogReg, MLP) se realizó utilizando un CV de 10 veces
+repetido 3 veces en el conjunto de entrenamiento. La selección de
+modelos durante el CV se basó en la maximización del Área Bajo la Curva
+de Precisión-Recuperación (AUCPR), que es la métrica más confiable para
+datos desbalanceados. El proceso de modelado utilizó el marco
+\texttt{tidymodels} en R. Todos los predictores numéricos se
+estandarizaron (\(\mu=0, \sigma=1\)) y las características de varianza
+cero se eliminaron utilizando la función \texttt{step\_zv}.
+
+Fundamentalmente, para abordar el grave desequilibrio de clases en
+\(\texttt{TB\_1}\), se aplicó la Técnica de Sobremuestreo Sintético de
+Minorías (SMOTE) dentro de los pliegues de CV del conjunto de
+entrenamiento para equilibrar los datos de entrenamiento de los modelos
+LogReg. El modelo MLP se entrenó utilizando ponderaciones de clase
+inversas explícitas (inversamente proporcionales a la frecuencia de
+clase) en lugar de SMOTE, una técnica común para modelos basados en
+gradientes, para influir directamente en la función de pérdida hacia la
+clase minoritaria.
+
+Para evaluar la redundancia de características y la contribución de las
+características derivadas cuánticamente, se realizó un estudio de
+ablación. El proceso de validación completo (CV multisemilla y
+evaluación de prueba final) se repitió para tres conjuntos de
+características distintos:
+
+\begin{itemize}
+\item \textbf{Conjunto completo de características} (utilizando todas las características clínicas y cuánticas disponibles).
+\item \textbf{Conjunto sin características cuánticas} (excluyendo las características relacionadas con los resultados de VQE, el resultado más cercano y la estructura cuántica).
+\item \textbf{Conjunto sin características clásicas} (excluyendo las diferencias clínicas brutas, las proporciones y los recuentos).
+\end{itemize}
+
+La comparación de las métricas de rendimiento entre estos conjuntos
+eliminados proporciona evidencia directa de la estabilidad de las
+características y el valor incremental de las características
+propuestas.
+
+\section{Entorno de Trabajo y
+Reproducibilidad}\label{entorno-de-trabajo-y-reproducibilidad}
+
+Esta tesis ha sido redactada íntegramente mediante herramientas de
+software libre, priorizando la transparencia, reproducibilidad y
+automatización del flujo de trabajo científico.
+
+El entorno principal de desarrollo es el lenguaje de programación R
+\citep{R-base2}, en combinación con el entorno integrado RStudio
+\citep{RStudio}, lo que permite realizar análisis estadísticos,
+procesamiento de datos y generación dinámica de documentos desde una
+misma plataforma.
+
+La generación del manuscrito se lleva a cabo usando los paquetes knitr
+\citep{R-knitr} y rmarkdown \citep{R-rmarkdown}, que integran código
+fuente, resultados y texto narrativo en un único documento reproducible.
+Estas herramientas permiten adoptar un enfoque técnico que alinea el
+desarrollo científico con las buenas prácticas de la ciencia abierta.
+
+El formato, estilo y estructura de esta memoria siguen las directrices
+establecidas por la plantilla MemoriaTFE, diseñada y mantenida por Pedro
+L. Luque Calvo \citep{Luque2019}. Este repositorio, difundido desde su
+página web personal y desde la Facultad de Matemáticas de la Universidad
+de Sevilla \citep{webPedroLuque, webfacmatematicasus1}, ha sido clave
+para adaptar el contenido al estándar académico hispanohablante,
+ofreciendo un marco coherente para la presentación del trabajo final de
+estudios.
+
+\bibliography{bib/library.bib,bib/paquetes.bib}
+
+
+%
+
+
+\end{document}

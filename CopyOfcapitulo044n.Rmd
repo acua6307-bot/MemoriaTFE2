@@ -1,0 +1,1609 @@
+---
+output:
+  bookdown::pdf_document2:
+    keep_tex: yes
+    number_sections: yes
+    citation_package: natbib  # comentado usa: pandoc-citeproc
+    template: latex/templateMemoriaTFE.tex
+    pandoc_args: ["--metadata-file=cabecera_capitulos.yaml"]
+  html_document: default
+#bibliography: bib/library.bib # descomentar si: editor visual RStudio  
+---
+
+<!-- escribir 2 para capítulo 3 -->
+<!-- \setcounter{chapter}{2} --> 
+<!-- \pagenumbering{arabic} -->
+
+`r xfun::file_string('cabecera_capitulos.tex')`
+
+```{r include=FALSE}
+source("cabecera_chunk_inicio.R")
+```
+
+
+# Teoría de Juegos Cuánticos de Fenotipos del VIH
+
+## Introducción
+
+
+## Juegos de Fenotipos Infecciosos
+
+El análisis de las interacciones entre los fenotipos del VIH y las células T CD4 puede realizarse mediante el modelo de Özlüer Başer, aprovechando los principios de la computación cuántica para capturar la naturaleza probabilística de estas interacciones. Este enfoque permite modelar cómo los fenotipos virales compiten por los linfocitos CD4, que constituyen un recurso compartido. En el contexto del VIH, se distinguen dos fenotipos principales: uno de baja replicación, denominado v, y otro de alta replicación, denominado V. Cada fenotipo adopta estrategias que afectan su capacidad de replicación y supervivencia, en función del acceso a los linfocitos T CD4.
+
+### Teoría de Juegos Evolutiva
+
+La teoría de juegos evolutiva surgió de la aplicación de la teoría de juegos a los estilos de vida de las poblaciones que evolucionan en biología.
+
+En el contexto de la teoría de juegos evolutiva, las estrategias o comportamientos son elegidos involuntariamente por los genes de los jugadores, no por el razonamiento racional de los jugadores y, en consecuencia, hay situaciones en las que la más exitosa entre estas estrategias crece y la menos exitosa se extingue.
+
+El enfoque evolutivo adopta situaciones estables en las que las estrategias de todos los individuos de la población están equilibradas. En este sentido, sus principios son similares a los del equilibrio de Nash.
+
+En la teoría de juegos clásica, un jugador que ha aceptado jugar el equilibrio de Nash no desea desviarse de su estrategia de equilibrio. Esto se debe a que ningún jugador puede aumentar su ganancia al elegir otra estrategia, asumiendo que ninguno de los jugadores se desvía de su elección. El análogo de esto en la teoría de juegos evolutiva es el concepto de estrategia evolutivamente estable (ESS). Si casi todos los elementos de una población han adoptado una estrategia $\hat{s}$ del conjunto de estrategias S del juego y ninguna estrategia mutante puede extenderse a la población bajo el efecto de la selección natural, entonces la estrategia es evolutivamente estable.
+
+**Definición 1.** La estrategia $\hat{s}$, perteneciente al conjunto de estrategias S, es evolutivamente estable en estrategias puras si satisface la desigualdad \ref{qgame} para todas las posibles desviaciones a $s' \in S$ como consecuencia del tamaño de mutación $\varepsilon$ en la población, donde $\forall \varepsilon < \bar{\varepsilon}$ y $\bar{\varepsilon} > 0$ ($\varepsilon$: número pequeño).
+
+\begin{equation} \label{qgame}
+    (1 - \varepsilon) u(\hat{s},\hat{s}) + \varepsilon u(\hat{s},s') > (1 - \varepsilon) u(s',\hat{s}) + \varepsilon u(s', s'). 
+\end{equation}
+
+El lado izquierdo de la desigualdad es el resultado esperado de la estrategia s en una población mixta que muta con el tamaño de $\varepsilon$ jugando s' y el resto (1 - $\varepsilon$) jugando s. Por otro lado, el lado derecho de la desigualdad es el resultado esperado de la estrategia s' en la misma población mixta, y si la estrategia pura s es evolutivamente estable, entonces el jugador en ejercicio obtiene un resultado estrictamente mejor.
+
+**Definición 2.** La estrategia s es evolutivamente estable en estrategias puras si satisface las condiciones que se dan a continuación.
+
+(1) ($\hat{s}$, $\hat{s}$) es un equilibrio de Nash (u($\hat{s}$, $\hat{s}$) $\geq$ u(s', $\hat{s}$) para cada s'),
+(2) Si ($\hat{s}$, $\hat{s}$) no es un equilibrio de Nash estricto (para algún s' $\neq$ $\hat{s}$, u($\hat{s}$, $\hat{s}$) = u(s', $\hat{s}$), entonces u($\hat{s}$, s') > u(s', s')).
+
+Se pueden establecer definiciones similares de ESS para estrategias mixtas.
+
+Según la _Definición 2_, una estrategia es evolutivamente estable si se encuentra en un equilibrio de Nash estricto. Si el caso (2) es válido, la mutación obtiene un beneficio contra la estrategia dominante, así como la estrategia dominante contra sí misma; entonces, la estrategia dominante debería obtener un beneficio mayor contra el mutante que el mutante contra sí mismo.
+
+Una ESS se obtiene aplicando estas definiciones al juego de fenotipos infecciosos. 
+
+### Teoría de Juegos Cuánticos
+
+
+Para formular este problema como una implementación en Qvirus, se comienza mapeando los fenotipos v y V con los qubits $|0\rangle$ y $|1\rangle$ respectivamente:
+
+```{r mapp, echo=FALSE, eval=TRUE, echo=FALSE}
+Tensor <- function(input_array) {
+  tensor <- list(
+    data = input_array
+  )
+  class(tensor) <- "Tensor"
+  return(tensor)
+}
+
+print.Tensor <- function(x, ...) {
+cat("Tensor Object\n")
+cat("Data:\n")
+print(x$data)
+}
+
+`*.Tensor` <- function(x, y) {
+  new_data <- kronecker(x$data, y$data)
+  new_tensor <- Tensor(new_data)
+                       new_state <- Operator(new_tensor$data)
+                       return(new_state)
+}
+
+`+.Tensor` <- function(op1, op2) {
+  return(Operator(op1$data + op2$data))
+}
+
+`-.Tensor` <- function(op1, op2) {
+  return(Operator(op1$data - op2$data))
+}
+
+kpow <- function(state, n) UseMethod("kpow")
+kpow.default <- function(state, n) .NotYetImplemented()
+kpow.Tensor <- function(x, n) {
+  if (!inherits(x, "Tensor")) stop("Input must be a Tensor object.")
+  if (n < 0) stop("Exponent must be non-negative.")
+  if (n == 0) {
+    identity <- diag(1) 
+    return(Tensor(identity))
+  }
+  result <- x
+  if (n >= 2) {
+    for (i in 2:n) {
+      result <- result * x  
+    }
+  }
+  return(result)
+}
+
+Operator <- function(input_array) {
+  dims <- dim(input_array)
+  nbits <- log2(dims[1])
+  if (!isTRUE(all.equal(nbits, as.integer(nbits)))) {
+    stop("Operator dimension does not correspond to a valid qubit space.")
+  }
+  tensor_obj <- Tensor(input_array)
+  operator <- list(
+    data = tensor_obj$data,   
+    nbits = as.integer(nbits)
+  )
+  class(operator) <- c("Operator", "Tensor")
+  return(operator)
+}
+
+State <- function(tensor_obj) {
+  if (!inherits(tensor_obj, "Tensor")) {
+    stop("State must be created from a Tensor object.")
+  }
+  data_length <- length(tensor_obj$data)
+  nbits <- log2(data_length)
+  if (nbits %% 1 != 0) {
+    warning("Data length is not a power of 2. nbits might not be correct.")
+  }
+  state <- tensor_obj
+  state$nbits <- as.integer(nbits)
+  class(state) <- c("State", class(tensor_obj))
+  return(state)
+}
+
+dump.Operator <- function(x, description = NULL, zeros = FALSE) {
+  res <- ""
+  if (!is.null(description)) {
+    res <- paste0(description, " (", x$nbits, "-qubits operator)\n")
+  }
+  for (row in 1:nrow(x$data)) {
+    for (col in 1:ncol(x$data)) {
+      val <- x$data[row, col]
+      real_part <- sprintf("%+.1f", Re(val))
+      imag_part <- sprintf("%+.1f", Im(val))
+      entry <- paste0(real_part, imag_part, "j")
+      if (!zeros) {
+        entry <- gsub("\\+0.0j", "    ", entry)
+        entry <- gsub("\\+0.0", "    ", entry)
+        entry <- gsub("-0.0", "    ", entry)
+        entry <- gsub("\\+", " ", entry)
+      }
+      res <- paste0(res, entry, " ")
+    }
+    res <- paste0(res, "\n")
+  }
+  cat(res)
+}
+
+oapply <- function(self, arg, idx) UseMethod("oapply")
+oapply.default <- function(self, arg, idx) .NotYetImplemented()
+# oapply.Operator <- function(self, arg, idx = 0) {
+#   if (inherits(arg, "Operator")) {
+#     op <- self
+#     arg_bits <- arg$nbits
+#     if (idx > 0) {
+#       op <- kpow(Identity(), idx) * op
+#     }
+#     if (arg$nbits - idx - self$nbits > 0) {
+#       op <- op * kpow(Identity(), arg$nbits - idx - self$nbits)
+#     }
+#     if (op$nbits > arg_bits) {
+#       arg <- kronecker(arg, Identity(op$nbits - idx - arg_bits))
+#     }
+#     return(Operator(op$data %*% arg$data))  
+#   } else if (inherits(arg, "State")) {
+#     op <- self
+#     if (idx > 0) {
+#       op <- kpow(Identity(), idx) * op
+#     }
+#     if (arg$nbits - idx - self$nbits > 0) {
+#       op <- op * kpow(Identity(), arg$nbits - idx - self$nbits)
+#     }
+#     return(State(Tensor(op$data %*% arg$data)))
+#   } else {
+#     stop("Expected an Operator or State as argument.")
+#   }
+# }
+oapply.Operator <- function(self, arg, idx = 0) {
+  if (!inherits(self, "Operator")) stop("`self` debe ser 'Operator'")
+  
+  # Caso 1: arg es Operator
+  if (inherits(arg, "Operator")) {
+    arg_bits <- arg$nbits
+    
+    # Left pad si idx > 0
+    if (idx > 0) {
+      left_id <- kpow(Identity(), idx)
+      arg <- Operator(kronecker(left_id$data, arg$data))
+    }
+    
+    # Right pad
+    right_pad <- self$nbits - idx - arg_bits
+    if (right_pad > 0) {
+      right_id <- kpow(Identity(), right_pad)
+      arg <- Operator(kronecker(arg$data, right_id$data))
+    }
+    
+    if (self$nbits != arg$nbits) stop("Mismatched dimensions.")
+    
+    return(Operator(arg$data %*% self$data))  # arg @ self
+  }
+  
+  # Caso 2: arg es State
+  if (inherits(arg, "State")) {
+    op <- self
+    
+    # Left pad
+    if (idx > 0) {
+      left_id <- kpow(Identity(), idx)
+      op <- Operator(kronecker(left_id$data, op$data))
+    }
+    
+    # Right pad
+    right_pad <- arg$nbits - idx - self$nbits
+    if (right_pad > 0) {
+      right_id <- kpow(Identity(), right_pad)
+      op <- Operator(kronecker(op$data, right_id$data))
+    }
+    
+    return(State(Tensor(op$data %*% arg$data)))
+  }
+  
+  stop("`arg` debe ser 'Operator' o 'State'")
+}
+
+`[[.Tensor` <- function(op, state) {
+  new_data <- op$data %*% state$data
+  return(Operator(Tensor(new_data)$data))
+}
+
+is_close <- function(x, y, tolerance) UseMethod("is_close")
+is_close.default <- function(x, y, tolerance) .NotYetImplemented()
+is_close.Tensor <- function(x, y, tolerance = 1e-6) {
+  if (!inherits(y, "Tensor")) {
+    stop("Can only compare Tensor objects.")
+  }
+  x_vec <- as.vector(x$data)
+  y_vec <- as.vector(y$data)
+  is_equal_real <- all.equal(Re(x_vec), Re(y_vec), tolerance = tolerance)
+  is_equal_imag <- all.equal(Im(x_vec), Im(y_vec), tolerance = tolerance)
+  isTRUE(is_equal_real) && isTRUE(is_equal_imag)
+}
+
+is_hermitian <- function(x, tolerance) UseMethod("is_hermitian")
+is_hermitian.default <- function(x, tolerance) .NotYetImplemented()
+is_hermitian.Tensor <- function(x, tolerance = 1e-6) {
+  dims <- dim(x$data)
+  if (length(dims) != 2) {
+    warning("Tensor is not 2-dimensional.")
+    return(FALSE)
+  }
+  if (dims[1] != dims[2]) {
+    warning("Tensor is not square.")
+    return(FALSE)
+  }
+  conj_transpose <- Tensor(Conj(t(x$data))
+                           )
+  result <- is_close.Tensor(x, conj_transpose, tolerance = tolerance)
+  return(result)
+}
+
+is_unitary <- function(x, tolerance) UseMethod("is_unitary")
+is_unitary.default <- function(x, tolerance) .NotYetImplemented()
+is_unitary.Tensor <- function(x, tolerance = 1e-6) {
+  dims <- dim(x$data)
+  if (length(dims) != 2) {
+    warning("Tensor is not 2-dimensional.")
+    return(FALSE)
+  }
+  if (dims[1] != dims[2]) {
+    warning("Tensor is not square.")
+    return(FALSE)
+  }
+  conj_transpose <- Conj(t(x$data))
+  product_data <- conj_transpose %*% x$data
+  product_tensor <- Tensor(product_data
+                           )
+  id_tensor <- Tensor(diag(dims[1])
+                            )
+  result <- is_close.Tensor(product_tensor, id_tensor, tolerance = tolerance)
+  return(result)
+}
+
+is_permutation <- function(x) UseMethod("is_permutation")
+is_permutation.default <- function(x) .NotYetImplemented()
+is_permutation.Tensor <- function(x) {
+  dims <- dim(x$data)
+  if (length(dims) != 2) {
+    warning("Tensor is not 2-dimensional.")
+    return(FALSE)
+  }
+  if (dims[1] != dims[2]) {
+    warning("Tensor is not square.")
+    return(FALSE)
+  }
+  matrix <- x$data
+  if (!all(matrix == 0 | matrix == 1)) {
+    return(FALSE)
+  }
+  row_sums <- rowSums(matrix)
+  if (!all(row_sums == 1)) {
+    return(FALSE)
+  }
+  col_sums <- colSums(matrix)
+  if (!all(col_sums == 1)) {
+    return(FALSE)
+  }
+  return(TRUE)
+}
+
+bits2val <- function(bits) {
+  if (!all(bits %in% c(0, 1))) {
+    stop("Bits must be 0 or 1.")
+  }
+  
+  n <- length(bits)
+  sum(bits * 2 ^ ((n - 1):0))
+}
+
+bitprod <- function(nbits) {
+  grids <- replicate(nbits, c(0, 1), simplify = FALSE)
+  combos <- expand.grid(grids)
+  matrix(as.integer(as.matrix(combos)), ncol = nbits)
+}
+
+val2bits <- function(val, nbits) {
+  if (!is.numeric(val) || length(val) != 1 || val < 0) {
+    stop("val must be a single non-negative integer.")
+  }
+  if (!is.numeric(nbits) || length(nbits) != 1 || nbits < 1) {
+    stop("nbits must be a single positive integer.")
+  }
+  if (val >= 2^nbits) {
+    stop("val is too large to represent with the given number of bits.")
+  }
+  bits_lsb_first <- intToBits(as.integer(val))[1:nbits]
+  bits <- as.integer(bits_lsb_first)
+  bits <- rev(bits) 
+  return(bits)
+}
+
+print.State <- function(x, ...) {
+  cat(sprintf("State: %d-qubit state\n", x$nbits))
+  cat("Tensor:\n")
+  NextMethod("print") 
+}
+
+qubit.numeric <- function(alpha = NULL, beta = NULL) {
+  if (is.null(alpha) && is.null(beta)) {
+    stop("At least alpha or beta must be specified.")
+  }
+  if (is.null(beta)) {
+    prob_alpha <- Mod(alpha)^2
+    beta <- sqrt(1.0 - prob_alpha)
+  }
+  if (is.null(alpha)) {
+    prob_beta <- Mod(beta)^2
+    alpha <- sqrt(1.0 - prob_beta)
+  }
+  prob_sum <- Mod(alpha)^2 + Mod(beta)^2
+  if (!isTRUE(all.equal(prob_sum, 1.0, tolerance = 1e-6))) {
+    stop("Qubit probabilities do not add to 1.")
+  }
+  qb_array <- array(complex(real = 0, imaginary = 0), dim = c(2, 1))
+  qb_array[1] <- alpha
+  qb_array[2] <- beta
+  qb_tensor <- Tensor(qb_array)
+  qb_state <- State(qb_tensor)
+  return(qb_state)
+}
+
+bitstring.numeric <- function(..., verbose = FALSE) {
+  args <- list(...)
+  if (length(args) == 1 && is.numeric(args[[1]])) {
+    bits <- args[[1]]
+  } else {
+    bits <- unlist(args)
+  }
+  if (length(bits) == 0) {
+    stop("Need to specify at least 1 qubit.")
+  }
+  if (!all(bits %in% c(0, 1))) {
+    stop("Bits must be 0 or 1.")
+  }
+  nbits <- length(bits)
+    idx <- bits2val(bits) + 1
+  if (verbose) {
+    cat("Bits:", bits, "\n")
+    cat("Decimal index:", idx - 1, "\n") 
+  }
+  tensor_size <- 2 ^ nbits
+  amplitudes <- complex(real = rep(0, tensor_size), 
+                        imaginary = rep(0, tensor_size))
+  amplitudes[idx] <- complex(real = 1, imaginary = 0)
+  amplitudes_array <- array(amplitudes, dim = c(tensor_size, 1))
+  tensor_obj <- Tensor(amplitudes_array)
+  state_obj <- State(tensor_obj)
+  return(state_obj)
+}
+
+print.Operator <- function(x, ...) {
+  cat("Operator Object\n")
+  cat("Qubits:", x$nbits, "\n")
+  cat("Tensor (matrix):\n")
+  print(x$data)
+}
+
+ampl <- function(state, ..., verbose) UseMethod("ampl")
+ampl.default <- function(state, ..., verbose) .NotYetImplemented()
+ampl.State <- function(state, ..., verbose = FALSE) {
+  if (!inherits(state, "State")) {
+    stop("Input must be a State object.")
+  }
+  args <- list(...)
+  if (length(args) == 1 && is.numeric(args[[1]])) {
+    bits <- args[[1]]
+  } else {
+    bits <- unlist(args)
+  }
+  if (!all(bits %in% c(0, 1))) {
+    stop("Bits must be 0 or 1.")
+  }
+  if (length(bits) != state$nbits) {
+    stop(
+      sprintf(
+        "State has %d qubits, but got %d bits.", state$nbits, length(bits)
+        )
+      )
+  }
+  idx <- bits2val(bits) + 1
+  amplitude <- state$data[idx, 1]
+  if (verbose) {
+    cat(
+      sprintf(
+        "Amplitude for bitstring [%s]: %s\n", paste(bits, collapse = ""), 
+        amplitude
+        )
+      )
+  }
+  return(amplitude)
+}
+
+prob <- function(state, ..., verbose) UseMethod("prob")
+prob.default <- function(state, ..., verbose) .NotYetImplemented()
+prob.State <- function(state, ..., verbose = FALSE) {
+  amp <- ampl.State(state, ..., verbose = verbose)
+  prob <- Mod(amp)^2
+  if (verbose) {
+    cat(sprintf("Probability for bitstring [%s]: %.6f\n", 
+                paste(..., collapse = ""), prob))
+  }
+  return(prob)
+}
+
+maxprob <- function(state, verbose, single) UseMethod("maxprob")
+maxprob.default <- function(state, verbose, single) .NotYetImplemented()
+maxprob.State <- function(state, verbose = FALSE, single = FALSE) {
+  if (!inherits(state, "State")) {
+    stop("Input must be a State object.")
+  }
+  maxbits <- NULL
+  maxprob <- 0.0
+  combos <- bitprod(state$nbits)
+  for (i in 1:nrow(combos)) {
+    bits <- combos[i, ]
+    cur_prob <- prob.State(state, bits, verbose = FALSE)
+    if (cur_prob > maxprob) {
+      maxprob <- cur_prob
+      maxbits <- bits
+    }
+  }
+  if (single) {
+    library(float)
+    maxprob <- fl(maxprob)
+  }
+  if (verbose) {
+    bits_str <- paste0("[", paste(maxbits, collapse = ", "), "]")
+    if (single) {
+      prob_str <- format(maxprob, digits = 8)
+    } else {
+      prob_str <- sprintf("%.8f", maxprob)
+    }
+    cat("(", bits_str, ",", prob_str, ")\n")
+  }
+  list(bits = maxbits, prob = maxprob)
+}
+
+bitprod <- function(nbits) {
+  grids <- replicate(nbits, c(0, 1), simplify = FALSE)
+  combos <- expand.grid(grids)
+  matrix(as.integer(as.matrix(combos)), ncol = nbits)
+}
+
+normalize <- function(state, tolerance) UseMethod("normalize")
+normalize.default <- function(state, tolerance) .NotYetImplemented()
+normalize.State <- function(state, tolerance = 1e-6) {
+  if (!inherits(state, "State")) {
+    stop("Input must be a State object.")
+  }
+  dprod <- sum(Conj(state$data) * state$data)
+  diff <- Mod(dprod - 0.0)
+  if (diff < tolerance) {
+    stop("Normalizing to zero-probability state.")
+  }
+  norm_factor <- sqrt(Re(dprod))
+  state$data <- state$data / norm_factor
+  cat("State normalized. Norm =", sqrt(sum(Mod(state$data)^2)), "\n")
+  return(state)
+}
+
+phase <- function(state, ..., verbose) UseMethod("phase")
+phase.default <- function(state, ..., verbose) .NotYetImplemented()
+phase.State <- function(state, ..., verbose = FALSE) {
+  amplitude <- ampl.State(state, ..., verbose = verbose)
+  if (Mod(amplitude) == 0) {
+    warning("Amplitude is zero; phase is undefined.")
+    return(NA_real_)
+  }
+  phase_radians <- Arg(amplitude)
+  phase_degrees <- phase_radians * (180 / pi)
+  if (verbose) {
+    cat(sprintf("Phase for bitstring [%s]: %.2f degrees\n", 
+                paste(..., collapse = ""), phase_degrees))
+  }
+  return(phase_degrees)
+}
+
+dump <- function(state, prob_only, description) UseMethod("dump")
+dump.default <- function(state, prob_only, description) .NotYetImplemented()
+dump.State <- function(state, prob_only = TRUE, description = NULL) {
+  if (!inherits(state, "State")) {
+    stop("Input must be a State object.")
+  }
+  if (!is.null(description)) {
+    cat(sprintf("\n--- %s ---\n", description))
+  }
+  nbits <- state$nbits
+  combos <- bitprod(nbits)
+  colnames(combos) <- paste0("q", seq_len(nbits) - 1)
+  cat("State | Amplitude | Probability | Phase (deg)\n")
+  cat("---------------------------------------------\n")
+  for (i in 1:nrow(combos)) {
+    bits <- combos[i, ]
+    amp <- ampl.State(state, bits)
+    prob <- prob.State(state, bits)
+    if (prob_only && prob == 0) {
+      next
+    }
+    phase <- phase.State(state, bits)
+    state_str <- sprintf("|%s>", paste(bits, collapse = ""))
+    cat(sprintf("%s | %8.4f+%8.4fi | %11.6f | %10.2f\n",
+                state_str, Re(amp), Im(amp), prob, ifelse(is.na(phase), NaN, 
+                                                          phase)))
+  }
+  cat("\n")
+}
+
+zeros_or_ones <- function(d = 1, idx = 0) {
+  if (d < 1) {
+    stop("El número de qubits debe ser al menos 1.")
+  }
+  shape <- 2^d
+  amplitudes <- rep(0, shape)
+  if (idx < 0 || idx >= shape) {
+    stop(paste0("El índice idx debe estar entre 0 y ", shape - 1, "."))
+  }
+  amplitudes[idx + 1] <- 1  
+  complex_array <- array(
+    complex(real = amplitudes, imaginary = rep(0, shape))
+  )
+  tensor <- Tensor(complex_array)
+  state <- State(tensor)
+  return(state)
+}
+
+zeros.numeric <- function(d = 1) {
+  if (d < 1) {
+    stop("Rank (d) must be at least 1.")
+  }
+  return(zeros_or_ones(d, idx = 0))
+}
+
+ones.numeric <- function(d = 1) {
+  return(zeros_or_ones(d, idx = 2^d - 1))
+}
+
+rand.numeric <- function(n) {
+  bits <- sample(c(0, 1), n, replace = TRUE)
+    state_obj <- bitstring(bits)
+  return(state_obj)
+}
+
+density <- function(state) UseMethod("density")
+density.default <- function(state) .NotYetImplemented()
+density.State <- function(state) {
+  if (!inherits(state, "State")) {
+    stop("Input must be a State object.")
+  }
+  psi <- state$data
+  rho <- Operator(psi%*%t(Conj(psi)))
+  return(rho)
+}
+
+adjoint <- function(x) UseMethod("adjoint")
+adjoint.default <- function(x) .NotYetImplemented()
+adjoint.Operator <- function(x) {
+  adj_data <- Conj(t(x$data))
+  Operator(adj_data)
+}
+
+Identity <- function(d = 1) {
+  mat <- Operator(diag(1, 2, 2))
+  return(Operator(kpow(mat, d)$data))
+}
+
+PauliX <- function(d = 1) {
+  mat <- Operator(matrix(c(0, 1, 1, 0), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+PauliY <- function(d = 1) {
+  mat <- Operator(matrix(c(0, -1i, 1i, 0), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+PauliZ <- function(d = 1) {
+  mat <- Operator(matrix(c(1, 0, 0, -1), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+RotationX <- function(theta, d = 1) {
+  X <- Operator(matrix(c(0, 1, 1, 0), nrow = 2, byrow = TRUE))
+  mat <- cos(theta / 2) * diag(2) + 1i * sin(theta / 2) * X$data
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+RotationY <- function(theta, d = 1) {
+  Y <- Operator(matrix(c(0, -1i, 1i, 0), nrow = 2, byrow = TRUE))
+  mat <- cos(theta / 2) * diag(2) + 1i * sin(theta / 2) * Y$data
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+RotationZ <- function(theta, d = 1) {
+  Z <- Operator(matrix(c(1, 0, 0, -1), nrow = 2, byrow = TRUE))
+  mat <- cos(theta / 2) * diag(2) + 1i * sin(theta / 2) * Z$data
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+Phase <- function(d = 1) {
+  mat <- Operator(matrix(c(1, 0, 0, 1i), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+Sgate <- function(d = 1) {
+  return(Phase(d))
+}
+
+Rk <- function(k, d = 1) {
+  if (k < 0) stop("k must be greater than 0 for Rk gate.")
+  
+  phase <- exp(2*pi*1i/(2**k))
+  mat <- matrix(c(1, 0, 0, phase), nrow = 2, byrow = TRUE)
+  
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+U1 <- function(lambda, d = 1) {
+  phase <- exp(1i * lambda)
+  mat <- matrix(c(1, 0, 0, phase), nrow = 2, byrow = TRUE)
+  
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+Vgate <- function(d = 1) {
+  mat <- 0.5 * matrix(c(1 + 1i, 1 - 1i, 1 - 1i, 1 + 1i), nrow = 2, byrow = TRUE) 
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+Tgate <- function(d = 1) {
+  mat <- matrix(c(1, 0, 0, exp(1i * pi / 4)), nrow = 2)
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+Yroot <- function(d = 1) {
+  mat <- 0.5 * matrix(c(1 + 1i, 1 + 1i, -1 - 1i, 1 + 1i), nrow = 2) 
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+Projector <- function(psi) UseMethod("Projector")
+Projector.default <- function(psi) .NotYetImplemented()
+Projector.State <- function(psi) {
+  rho <- density(psi) 
+  return(Operator(rho$data))
+}
+
+Hadamard <- function(d = 1) {
+  mat <- Operator(1 / sqrt(2) * matrix(c(1, 1, 1, -1), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+# ControlledU <- function(idx0, idx1, U) {
+#   if (idx0 == idx1) {
+#     stop("Control and controlled qubit must not be equal.")
+#   }
+#   if (!inherits(U, "Operator")) {
+#     stop("U must be an Operator object.")
+#   }
+#   p0 <- Projector.State(zeros.numeric(1))
+#   p1 <- Projector.State(ones.numeric(1))
+#   ifill <- Identity(abs(idx1 - idx0) - 1)
+#   ufill <- kpow(Identity(),U$nbits)
+#   if (idx1 > idx0) {
+#     #if ((idx1 - idx0) > 1) {
+#       op <- p0 * ifill * ufill + p1 * ifill * U
+#     #} else {
+#     #  op <- p0 * ufill + p1 * U
+#     #}
+#   } else {
+#     #if ((idx0 - idx1) > 1) {
+#       op <- ufill * ifill * p0 + U * ifill * p1
+#     #} else {
+#     #  op <- ufill * p0 + U * p1
+#     #}
+#   }
+#   return(op)
+# }
+ControlledU <- function(idx0, idx1, U) {
+  if (idx0 == idx1) {
+    stop("Control and controlled qubit must not be equal.")
+  }
+  if (!inherits(U, "Operator")) {
+    stop("U must be an Operator object.")
+  }
+  
+  p0 <- Projector.State(zeros.numeric(1))
+  p1 <- Projector.State(ones.numeric(1))
+  
+  # This part becomes a single, universally applicable formula
+  ifill <- Identity(abs(idx1 - idx0) - 1)
+  ufill <- kpow(Identity(), U$nbits)
+  
+  if (idx1 > idx0) {
+    op <- p0 * ifill * ufill + p1 * ifill * U
+  } else {
+    op <- ufill * ifill * p0 + U * ifill * p1
+  }
+  
+  return(op)
+}
+
+Cnot <- function(idx0 = 0, idx1 = 1) {
+  return(ControlledU(idx0, idx1, PauliX()))
+}
+
+Cnot0 <- function(idx0 = 0, idx1 = 1) {
+  if (idx1 > idx0) {
+    x2 <- PauliX() * Identity(idx1 - idx0)
+  } else {
+    x2 <- Identity(idx0 - idx1) * PauliX()
+  }
+  return(
+    Operator(x2$data %*% ControlledU(idx0, idx1, PauliX())$data %*% x2$data)
+    )
+}
+
+Toffoli <- function(idx0, idx1, idx2) {
+  if (idx0 == idx1 || idx0 == idx2 || idx1 == idx2) {
+    stop("Control and target qubits must be different.")
+  }
+  cnot <- Cnot(idx1, idx2)
+  toffoli <- ControlledU(idx0, idx1, cnot)
+  return(toffoli)
+}
+
+Swap <- function(idx0 = 0, idx1 = 1){
+  sw <- Cnot(idx1, idx0)$data%*%Cnot(idx0, idx1)$data%*%Cnot(idx1, idx0)$data
+  return(Operator(sw))
+}
+
+density_to_cartesian <- function(rho) UseMethod("density_to_cartesian")
+density_to_cartesian.default <- function(rho) .NotYetImplemented()
+density_to_cartesian.Operator <- function(rho) {
+  rho_data <- rho$data
+  a <- rho_data[1, 1]
+  c <- rho_data[2, 1]
+  x <- 2 * Re(c)
+  y <- 2 * Im(c)
+  z <- 2 * Re(a) - 1
+  return(c(x = x, y = y, z = z))
+}
+
+bell_state <- function(a, b) {
+  if (!(a %in% c(0, 1) && b %in% c(0, 1))) {
+    stop("Bell state arguments are bits and must be 0 or 1.")
+  }
+  psi <- bitstring(a, b) 
+  psi <- Cnot()[[oapply(Hadamard(),psi,0)]]   
+  return(State(Tensor(psi$data)))
+}
+
+ghz_state <- function(n) {
+  if (n < 3) {
+    stop("GHZ state requires at least 3 qubits.")
+  }
+  psi_0 <- zeros(n)
+  psi_1 <- oapply(Hadamard(), psi_0, 0)
+  for (i in 1:(n - 1)) {
+    psi_1 <- oapply(Cnot(0, i), psi_1, 0)
+  }
+  return(psi_1)
+}
+
+trace_out_single <- function(rho, index) UseMethod("trace_out_single")
+trace_out_single.default <- function(rho, index) .NotYetImplemented()
+trace_out_single <- function(rho, index) {
+n_qubits <- as.integer(log2(nrow(rho$data)))
+if (index > n_qubits) {
+  warning("Error in trace_out_single: invalid index (> n_qubits).") 
+  stop("Error in trace_out_single, invalid index (> n_qubits).")
+}
+eye <- Identity()
+zero <- zeros(1) 
+one <- ones(1) 
+p0 <- p1 <- Tensor(1.0+0i)
+for (idx in 0:(n_qubits - 1)) { 
+  if (idx == index) {
+    p0 <- p0 * zero
+    p1 <- p1 * one
+  } else {
+    p0 <- p0 * eye
+    p1 <- p1 * eye
+  }
+}
+return((Tensor(p0$data |> t() %*% rho$data %*% p0$data |> t() |> t() + 
+  p1$data |> t() %*% rho$data %*% p1$data |> t() |> t())))
+}
+
+trace_out<- function(rho, index_set) UseMethod("trace_out")
+trace_out.default <- function(rho, index_set) .NotYetImplemented()
+trace_out <- function(rho, index_set){
+  for (idx in seq_along(index_set)) {
+    rho <- trace_out_single(rho, index_set[[idx]])
+    if (length(index_set) > 1) {
+      for (j in seq((idx + 1), length(index_set))) {
+        index_set[[j]] <- index_set[[j]] - 1
+      }
+    }
+  }
+  return(rho)
+}
+
+measure <- function(psi, idx, tostate = 0, collapse = TRUE) {
+  UseMethod("measure")
+}
+measure.default <- function(psi, idx, tostate = 0, collapse = TRUE) {
+  .NotYetImplemented()
+}
+measure.State<- function(psi, idx, tostate = 0, collapse = TRUE){
+  rho <- psi |> density()
+  if(tostate == 0) op <- Projector(zeros(1)) else op <- Projector(ones(1))
+  if (idx > 0)
+    op <- kpow(Identity(), idx) * op
+  if (idx < psi$nbits - 1)
+    op <- op * kpow(Identity(), psi$nbits - idx - 1)
+  prob0 <- (op$data %*% rho$data) |> diag() |> sum()
+  if(collapse){
+    mvmul <- op$data %*% psi$data
+    divisor <- Re(norm(mvmul, type = "2"))
+    if(divisor > 1e-10){
+      normed <- mvmul / divisor
+      return (list(prob = Re(prob0), state = State(Tensor(normed))))
+    } else {
+      print('measure() collapsed to 0.0 probability state.')
+      return (list(prob = Re(prob0), state = psi)) 
+      }
+  }
+  return(list(prob = Re(prob0), state = psi)) 
+  }
+```
+
+```{r mapp1, eval=TRUE}
+phenotype_v <- qubit(1 + 0i, 0 + 0i)
+
+phenotype_V <- qubit(0 + 0i, 1 + 0i) 
+```
+
+Una vez que se cuenta con el fenotipo v mapeado correctamente, se procede a declarar el fenotipo inicial, tensando v consigo mismo:
+
+```{r mapp2, eval=TRUE}
+initial_phenotype_state <- phenotype_v * phenotype_v
+initial_phenotype_state |>
+  dump()
+```
+
+La formualción del problema se completa construyendo los operadores unitarios y declarando el estado inicial del juego:
+
+```{r mapp3, eval=TRUE}
+U_operator_matrix <- 
+Tensor(1/sqrt(2)) * (kpow(Identity(),2) + Tensor(1i) * kpow(PauliX(),2))
+
+U_dagger_matrix <- 
+Tensor(1/sqrt(2)) * (kpow(Identity(),2) + Tensor(-1i) * kpow(PauliX(),2))
+
+initial_game_state <- 
+  State(Tensor(U_operator_matrix[[initial_phenotype_state]]$data))
+```
+
+## Juegos Cuánticos de los Fenotipos
+
+Para empezar, se supone que los fenotipos pueden realizar los movimientos cuánticos I y $\sigma_X$ ($s_v$,$s_V$ = $\{$I, $\sigma_x \}$). Si el fenotipo ejecuta I, el estado permanece igual, y si ejecuta $\sigma_x$ (el operador NOT), el estado se transforma en el estado no aplicado. La Tabla \ref{tab:qgame1} representa los beneficios cuánticos, adaptados de la Tabla \ref{tab:qgame}.
+
+\begin{table}[h!]
+    \centering
+      \caption{Beneficios cuánticos del juego para el primer escenario.}
+    \begin{tabular}{ccc}
+        \hline
+        Movimiento Cuántico & I & $\sigma_x$ \\ \hline
+        I & ($\alpha$, $\alpha$)  & ($\beta$, $\gamma$)   \\ 
+        $\sigma_x$ & ($\gamma$, $\beta$)   & ($\theta$, $\theta$)   \\ \hline
+    \end{tabular}
+    \label{tab:qgame1}
+\end{table}
+
+Luego, los estados cuánticos que se pueden descubrir relacionados con estos estados y los resultados esperados se obtienen utilizando las Ecuación \ref{qgame6} y la Ecuación \ref{qgame7} de la siguiente manera:
+
+  - Si ambos fenotipos ejecutan su operador I el estado del sistema se convierte en,
+
+\begin{equation} \label{qgame9}
+   (I \otimes I) U|00\rangle = \frac{1}{\sqrt{2}}(|00\rangle + i |11\rangle)
+\end{equation}  
+
+\begin{equation} \label{qgame10}
+  U^\dagger (I \otimes I) U|00\rangle = U^\dagger \frac{1}{\sqrt{2}}(|00\rangle + i |11\rangle) = |00\rangle
+\end{equation}  
+  
+con una probabilidad de 1. Los resultados de los fenotipos para este estado se pueden obtener de la Tabla \ref{tab:qgame1} como $\pi_v = \alpha$, $\pi_V = \alpha$. Esto se puede verificar en Qvirus como:
+
+```{r mapp4, eval=TRUE}
+state_after_moves <- oapply(Identity(), initial_game_state, idx = 0)
+state_after_moves <- oapply(Identity(), state_after_moves, idx = 1)
+final_game_state <- oapply(U_dagger_matrix, state_after_moves)
+
+final_game_state |>
+  is_close(bitstring(0,0))
+```
+
+  - Si el primer fenotipo juega $\sigma_x$ y el segundo fenotipo juega I,
+
+\begin{equation} \label{qgame11}
+   (\sigma_x \otimes I) U|00\rangle = \frac{1}{\sqrt{2}}(|10\rangle + i |01\rangle)
+\end{equation}  
+
+\begin{equation} \label{qgame12}
+  U^\dagger (\sigma_x \otimes I) U|00\rangle = U^\dagger \frac{1}{\sqrt{2}}(|10\rangle + i |01\rangle) = |10\rangle
+\end{equation}  
+
+con probabilidad 1 y los resultados son $\pi_v = \gamma$ , $\pi_V = \beta$. La obtención correcta del estado final se comprueba como:
+
+```{r mapp5, eval=TRUE}
+state_after_moves <- oapply(PauliX(), initial_game_state, idx = 0)
+state_after_moves <- oapply(Identity(), state_after_moves, idx = 1)
+final_game_state <- oapply(U_dagger_matrix, state_after_moves)
+
+final_game_state |>
+  is_close(bitstring(1,0))
+```
+
+  - Si el primer fenotipo juega I y el segundo fenotipo juega $\sigma_x$,
+  
+\begin{equation} \label{qgame13}
+   (I \otimes \sigma_x) U|00\rangle = \frac{1}{\sqrt{2}}(|01\rangle + i |10\rangle)
+\end{equation}  
+
+\begin{equation} \label{qgame14}
+  U^\dagger (I \otimes \sigma_x) U|00\rangle = U^\dagger \frac{1}{\sqrt{2}}(|01\rangle + i |10\rangle) = |01\rangle
+\end{equation}  
+
+con probabilidad 1 y los resultados son $\pi_v = \beta$ , $\pi_V = \gamma$. En código:
+
+```{r mapp6, eval=TRUE}
+state_after_moves <- oapply(Identity(), initial_game_state, idx = 0)
+state_after_moves <- oapply(PauliX(), state_after_moves, idx = 1)
+final_game_state <- oapply(U_dagger_matrix, state_after_moves)
+
+final_game_state |>
+  is_close(bitstring(0,1))
+```
+
+  - Si ambos fenotipos juegan $\sigma_x$,
+  
+\begin{equation} \label{qgame15}
+   (\sigma_x \otimes \sigma_x) U|00\rangle = \frac{1}{\sqrt{2}}(|11\rangle + i |00\rangle)
+\end{equation}  
+
+\begin{equation} \label{qgame16}
+  U^\dagger (\sigma_x \otimes \sigma_x) U|00\rangle = U^\dagger \frac{1}{\sqrt{2}}(|11\rangle + i |00\rangle) = |11\rangle
+\end{equation}   
+
+con probabilidad 1 y los resultados son $\pi_v = \theta$ , $\pi_V = \theta$. Comprobando:
+
+```{r mapp7, eval=TRUE}
+state_after_moves <- oapply(PauliX(), initial_game_state, idx = 0)
+state_after_moves <- oapply(PauliX(), state_after_moves, idx = 1)
+final_game_state <- oapply(U_dagger_matrix, state_after_moves)
+
+final_game_state |>
+  is_close(bitstring(1,1))
+```
+
+Estos cuatro estados son los resultados clásicos del juego. Por lo tanto, este resultado indica que el juego clásico es una forma específica del juego cuántico.
+
+Entonces, se supone que un mutante H entra en la población capaz de jugar la matriz de Hadamard. En tal caso, si el primer fenotipo juega I y el segundo juega H, los pagos esperados se obtienen de la siguiente manera:    
+
+\begin{equation} \label{qgame17}
+   (I \otimes H) U|00\rangle = \frac{1}{\sqrt{2}}[|00\rangle + |01\rangle + i|10\rangle - i|11\rangle]
+\end{equation}  
+
+\begin{equation} \label{qgame18}
+  U^\dagger (I \otimes H) U|00\rangle = \frac{1}{\sqrt{2}}(|01\rangle - i |11\rangle) 
+\end{equation}
+
+\begin{equation} \label{qgame19}
+  \pi_v = \beta |\langle \psi_f | 01 \rangle|^2 + \theta |\langle \psi_f | 11 \rangle|^2 = \beta \Big|\frac{1}{\sqrt{2}}\Big|^2 + \theta \Big|\frac{-i}{\sqrt{2}}\Big|^2 = \frac{\beta + \theta}{2}
+\end{equation}
+
+y
+
+\begin{equation} \label{qgame20}
+  \pi_V = \gamma |\langle \psi_f | 01 \rangle|^2 + \theta |\langle \psi_f | 11 \rangle|^2 = \gamma \Big|\frac{1}{\sqrt{2}}\Big|^2 + \theta \Big|\frac{-i}{\sqrt{2}}\Big|^2 = \frac{\gamma + \theta}{2}
+\end{equation}
+
+En este entorno de decisión, los posibles resultados esperados de los fenotipos se pueden calcular de la misma manera, y se representan en la Tabla \ref{tab:qgame2} para todas las combinaciones de movimientos cuánticos.
+
+\begin{table}[h!]
+    \centering
+      \caption{Beneficios cuánticos del juego para el segundo escenario.}
+    \begin{tabular}{cccc}
+        \hline
+        Movimiento Cuántico & I & $\sigma_x$ & Mutante H \\ \hline
+        I & ($\alpha$, $\alpha$)  & ($\beta$, $\gamma$) & $\Big(\frac{\beta + \theta}{2}$, $\frac{\gamma + \theta}{2} \Big)$ \\ 
+        $\sigma_x$ & ($\gamma$, $\beta$) & ($\theta$, $\theta$) & $\Big(\frac{\beta + \theta}{2}$, $\frac{\gamma + \theta}{2}\Big)$ \\ 
+        Mutante H & $\Big(\frac{\gamma + \theta}{2}$, $\frac{\beta + \theta}{2}\Big)$ & $\Big(\frac{\gamma + \theta}{2}$, $\frac{\beta + \theta}{2}\Big)$ & $\Big(\frac{\alpha + \beta + \theta + \gamma}{2}$, $\frac{\alpha + \beta + \theta + \gamma}{2}\Big)$ \\ \hline
+    \end{tabular}
+    \label{tab:qgame2}
+\end{table}
+
+El estado evolutivamente estable y el equilibrio de Nash de este juego se dan en la combinación de movimientos cuánticos (H-H). Sin embargo, no es óptimo en términos de Pareto.
+
+Entonces, se supone que un mutante entra en la población que puede jugar el operador $\sigma_z$. Por ejemplo, si ambos fenotipos juegan $\sigma_z$, los pagos esperados se calculan como se muestra a continuación,
+
+\begin{equation} \label{qgame21}
+   (\sigma_z \otimes \sigma_z) U|00\rangle = \frac{1}{\sqrt{2}}(|01\rangle - i |11\rangle)
+\end{equation}  
+
+\begin{equation} \label{qgame22}
+  U^\dagger (\sigma_z \otimes \sigma_z) U|00\rangle = |00\rangle
+\end{equation}   
+
+con probabilidad 1 y los resultados son $\pi_v = \alpha$ , $\pi_V = \alpha$. En Qvirus:
+
+```{r mapp8, eval=TRUE}
+state_after_moves <- oapply(PauliZ(), initial_game_state, idx = 0)
+state_after_moves <- oapply(PauliZ(), state_after_moves, idx = 1)
+final_game_state <- oapply(U_dagger_matrix, state_after_moves)
+
+final_game_state |>
+  is_close(bitstring(0,0))
+```
+
+Los demás posibles beneficios se pueden calcular de forma similar. Para este escenario, la matriz de pagos se construye como se indica en la Tabla \ref{tab:qgame3} para todas las combinaciones de movimientos cuánticos.
+
+\begin{table}[h!]
+    \centering
+      \caption{Beneficios cuánticos del juego para el tercer escenario.}
+    \begin{tabular}{ccccc}
+        \hline
+        Movimiento Cuántico & I & $\sigma_x$ & Mutante H & Mutante $\sigma_z$ \\ \hline
+        I & ($\alpha$, $\alpha$)  & ($\beta$, $\gamma$) & $\Big(\frac{\beta + \theta}{2}$, $\frac{\gamma + \theta}{2}\Big)$ & ($\theta$, $\theta$) \\ 
+        $\sigma_x$ & ($\gamma$, $\beta$) & ($\theta$, $\theta$) & $\Big(\frac{\beta + \theta}{2}$, $\frac{\gamma + \theta}{2}\Big)$ & ($\beta$, $\gamma$) \\ 
+        Mutante H & $\Big(\frac{\gamma + \theta}{2}$, $\frac{\beta + \theta}{2}\Big)$ & $\Big(\frac{\gamma + \theta}{2}$, $\frac{\beta + \theta}{2}\Big)$ & $\Big(\frac{\alpha + \beta + \theta + \gamma}{2}$, $\frac{\alpha + \beta + \theta + \gamma}{2}\Big)$ & $\Big(\frac{\alpha + \beta}{2}, \frac{\alpha + \gamma}{2}\Big)$ \\
+        Mutante $\sigma_z$ & ($\theta$, $\theta$) & ($\gamma$, $\beta$) & $\Big(\frac{\alpha + \gamma}{2}$, $\frac{\alpha + \beta}{2}\Big)$ & ($\alpha$, $\alpha$) \\ \hline
+    \end{tabular}
+    \label{tab:qgame3}
+\end{table}
+
+El estado evolutivamente estable y el equilibrio de Nash se alcanzan con la combinación de movimientos cuánticos ($\sigma_z$, $\sigma_z$), con un resultado ($\alpha$, $\alpha$) que también es óptimo de Pareto. Por lo tanto, las estrategias evolutivamente estables óptimas de Pareto se obtienen gracias a la ventaja de usar la aleatorización cuántica.
+
+## Análisis Cuántico de Linfocitos T CD4 Y ART en México
+
+La aplicación de la teoría de juegos cuánticos ofrece nuevas posibilidades para el análisis del VIH, con beneficios potenciales como una mejor predicción de los niveles de linfocitos T CD4, la caracterización de las interacciones fenotípicas (incluida la posible resistencia al tratamiento), la generación de supremacía cuántica y la minimización de costos en el sistema de salud mexicano. Esta sección aplica la teoría de juegos cuánticos para desarrollar un marco de modelación que investigue estas posibilidades mediante puertas cuánticas para simular las interacciones fenotípicas del VIH y su impacto en la dinámica de los linfocitos T CD4.
+
+### Base de Datos y Cohorte de Estudio
+
+Para la aplicación del modelo de juegos cuánticos de fenotipos del VIH, 
+
+
+Las funciones para la creación de interacciones son:
+
+  - `cd_diff()`: Calcula las diferencias medias de los recuentos de CD4 a lo largo del tiempo para cada individuo.
+
+  - `cds_diff()`: Calcula las diferencias medias estandarizadas de los recuentos de CD4.
+
+  - `vl_diff()`: Calcula las diferencias medias de la carga viral.
+
+  - `vlog_diff()`: Calcula las diferencias medias de la carga viral después de una transformación logarítmica (base 10).
+
+  - `vlogs_diff()`: Calcula las diferencias medias estandarizadas de la carga viral después de una transformación logarítmica.
+  
+Todas estas funciones toman como entrada un `data.frame` con los datos longitudinales y devuelven un objeto de clase `Interaction` (que es también un `data.frame`) que contiene las diferencias calculadas. Por ejemplo, para generar las interacciones de competencia para las diferencias estandarizadas, se tiene:
+
+```{r cddiff, eval=TRUE, echo=TRUE}
+# Excluir columna de ID de pacientes
+cd_data <- cd_3[, -1]
+vl_data <- vl_3[, -1]
+cds_diff(cd_data) |> 
+  class()
+vlogs_diff(vl_data) |> 
+  class()
+```
+
+
+### Clasificación de Interacciones
+
+
+La función `InteractionClassification` proporciona una herramienta para clasificar las interacciones de competencia entre los fenotipos del VIH. Esta función permite interpretar la dinámica entre la carga viral y la respuesta inmune mediante un objeto de la clase homónima, que a su vez es un `data.frame` con las etiquetas de clasificación. Esta clase hereda el método `summary` que contiene los resultados del agrupamiento y los valores medios para cada conglomerado.
+
+```{r intclassR, eval=FALSE, echo=TRUE}
+InteractionClassification(cds_diff(cd_data), vlogs_diff(vl_data),
+                          k=4, seed=123) |>
+  summary()
+```
+
+<!-- puede relacionarse con comorbilidades en individuos con VIH de larga duración o aquellos que seroconvirtieron a una edad más avanzada. Las fluctuaciones en los recuentos de CD4 en diferentes etapas del VIH pueden reflejar variaciones que dependen de factores del huésped, como la edad y el tiempo transcurrido desde la infección. Estos factores influyen en los marcadores inmunológicos, sugiriendo que respuestas inmunes transitorias, como un aumento temporal de CD4 a pesar de una carga viral elevada, pueden surgir de interacciones complejas entre el huésped y la infección. -->
+
+
+### Estimación de Parámetros
+
+La estimación de los parámetros del modelo de juegos cuánticos para la competencia entre fenotipos virales del VIH se realiza a partir de la clasificación de interacciones fenotípicas. Estos parámetros representan los beneficios esperados en términos de capacidad de supervivencia y reproducción de cada fenotipo competidor, siguiendo un enfoque basado en la teoría de juegos. Para esta estimación, se analizan las diferencias medias en las cargas virales y los recuentos de linfocitos CD4, las cuales representan las dinámicas competitivas entre los fenotipos del virus y el sistema inmune del paciente. Este enfoque permite refinar el proceso de estimación, considerando las interacciones observadas entre la carga viral y los linfocitos.
+
+En el contexto del modelo de juegos cuánticos, los beneficios representan la capacidad de los fenotipos virales para consumir linfocitos CD4. Así, un mayor beneficio para el virus es equivalente a una mayor capacidad del fenotipo viral para reducir los linfocitos CD4, lo cual es perjudicial para el paciente. Por lo tanto, las ganancias en CD4 para el paciente se consideran inversas a las ganancias en beneficios del fenotipo viral.
+
+Cada interacción observada se clasifica en términos del comportamiento de los linfocitos CD4 y la carga viral, y se asignan parámetros ($\alpha, \beta, \gamma, \theta$) según el orden jerárquico de capacidad de supervivencia y reproducción del virus. El objetivo es que los parámetros respeten la relación definida de $\gamma > \alpha > \theta > \beta$, donde:
+
+  - $\gamma$: Alta capacidad de supervivencia y reproducción viral (mayor beneficio).
+
+  - $\alpha$: Capacidad moderada de reproducción viral.
+
+  - $\theta$: Baja supervivencia, con estabilidad de CD4.
+
+  - $\beta$: Baja capacidad de reproducción viral, carga viral disminuida y CD4 aumentado.
+
+Se ajustan modelos predictivos para estimar los beneficios penalizando las ganancias de carga viral con las diferencias de CD4. Esto permitirá al modelo predecir beneficios basándose en la relación estadística entre los dos valores biométricos. Este enfoque permite que los parámetros se estimen de manera consistente, asegurando que se mantenga el orden jerárquico en términos de la capacidad de supervivencia y reproducción del virus.
+
+Los modelos predictivos se aplican de manera iterativa y automatizada. Esta implementación permite trabajar tanto con predicciones a nivel completo del conjunto de datos como con predicciones en lotes más pequeños, lo que proporciona flexibilidad en la sintonización y los escenarios de predicción. Los modelos configuran un conjunto de flujos de trabajo que combina múltiples modelos y métodos de preprocesamiento de datos. Este flujo se alimenta con una semilla establecida para asegurar la reproducibilidad. Los métodos de preprocesamiento incluyen:
+
+  1. Modelo simple: Incorpora todas las variables predictoras sin transformaciones adicionales.
+
+  2. Normalización de todas las variables predictoras: Ajusta las variables a una escala uniforme. Si x es el valor original de una variable, la normalización min-max se define como:
+
+$$x_{norm}=\frac{x-\min{x}}{\max{x}-\min{x}}$$
+
+  3. Interacción cuadrática completa: Añade términos polinómicos y de interacción entre los predictores normalizados, maximizando la capacidad de los modelos para capturar relaciones no lineales complejas entre las variables. Por ejemplo, para dos variables $x_1$ y $x_2$, se añadirían términos como $x_1^2$, $x_2^2$, y $x_1 x_2$. Esto se aplica después de una transformación logarítmica y normalización.
+  
+Estos métodos se aplican a los siguientes algoritmos de aprendizaje:
+
+  1. Bosque Aleatorio (Random Forest): Un conjunto de árboles de decisión que reduce el sobreajuste y mejora la precisión al promediar las predicciones de múltiples árboles. Se ajusta en términos del número de variables muestreadas aleatoriamente (`mtry`), el número mínimo de puntos de datos en un nodo terminal (`min_n`), y el número de árboles (`trees`).
+
+  2. Árboles de Regresión Bagging (Bagged CART): Un método de ensamblaje que mejora la estabilidad y precisión de los árboles de decisión individuales mediante el muestreo con reemplazo de los datos de entrenamiento.
+
+  3. Cubist: Un algoritmo de reglas de modelo que genera reglas predictivas con modelos lineales anidados, permitiendo capturar relaciones complejas. Se ajusta en términos del número de comités (`committees`) y el número de vecinos (`neighbors`) para la predicción final.
+
+  4. Máquinas de Soporte Vectorial (SVM) con kernel Radial: Utilizan una función de base radial para mapear los datos a un espacio de mayor dimensión, permitiendo la separación no lineal. Se ajusta por el parámetro de costo (`cost`) y el parámetro de la función de base radial (`rbf_sigma`).
+
+  5. Máquinas de Soporte Vectorial (SVM) con kernel Polinomial: Similar a las SVM radiales, pero utilizan un kernel polinomial para la transformación de características. Se ajusta por el parámetro de costo (`cost`) y el grado del polinomio (`degree`).
+
+  6. K-Nearest Neighbors (KNN): Predice el valor basándose en el promedio de los k vecinos más cercanos en el espacio de características. Se ajusta en términos del número de vecinos (`neighbors`), la potencia de la distancia (`dist_power`), y la función de ponderación (`weight_func`).
+  
+  7. Regresión Lineal Penalizada (Elastic Net): Un modelo lineal que incorpora regularización L1 (Lasso) y L2 (Ridge) para la selección de variables y la prevención del sobreajuste. Se ajusta por el parámetro de penalización (`penalty`) y la mezcla (`mixture`) de las regularizaciones L1 y L2.
+
+  8. Red Neuronal Multicapa (MLP): Un modelo de aprendizaje profundo que consiste en múltiples capas de neuronas interconectadas, capaz de aprender patrones complejos en los datos. Se ajusta en términos de unidades ocultas (`hidden_units`), penalización L2 (`penalty`), y épocas de entrenamiento (`epochs`). La función de pérdida en una red neuronal con regularización L2 (donde $\text{Loss}$ es la función de pérdida, $\hat{y}_i(\mathbf{w})$ es la predicción del modelo con pesos $\mathbf{w}$, $\lambda$ es el parámetro de penalización L2, y $w_j$ son los pesos individuales de la red) se minimiza de la forma:  
+  
+  $$\mathcal{L}(\mathbf{w}) = \frac{1}{N}\sum_{i=1}^N \text{Loss}(y_i,\hat{y}_i(\mathbf{w})) + \lambda\sum_j w_j^2$$
+  
+Los flujos de trabajo se mapean utilizando validación cruzada a través de múltiples pliegues y repeticiones, evaluando cada configuración en una cuadrícula de hiperparámetros. Durante este proceso, el rendimiento de cada modelo se registra en términos de la Raíz del Error Cuadrático Medio (RMSE), que sirve como una métrica clave para identificar la precisión de las predicciones. El RMSE se calcula como:
+
+$$RMSE =\sqrt{\frac{1}{N}\sum_{i=1}^N(y_i-\hat{y}_i)^2}.$$
+Donde N es el número total de observaciones, $y_i$ es el valor real de la observación i, y $\hat{y}_i$ es el valor predicho para la observación i.
+
+Posteriormente, se selecciona el mejor flujo de trabajo identificando aquel con el RMSE promedio más bajo en la validación cruzada. Una vez elegido el flujo óptimo, se extrae el modelo correspondiente y se prepara un flujo final, ajustado específicamente con los mejores parámetros encontrados.
+
+En la etapa de predicción, el tipo de predicción elegido define el flujo del proceso. Si el modelo se ajusta al conjunto de datos completo, las predicciones se generan para todas las observaciones, devolviendo también el RMSE como medida de precisión global. Por otro lado, si se realizan predicciones en lotes, se divide el conjunto de datos en bloques de tamaño adecuado para manejar conjuntos de datos grandes o computacionalmente intensivos, ajustando el modelo y generando predicciones en cada bloque de forma iterativa. Esta metodología optimiza el proceso de ajuste y predicción de modelos a través de una estructura modular y ajustable, adaptándose a diferentes necesidades analíticas y computacionales.
+
+En el flujo de trabajo, se ha seleccionado un modelo de red neuronal como uno de los modelos predictivos clave. Este modelo tiene los siguientes hiperparámetros específicos:
+
+  - Unidades ocultas: Al definir un modelo con 5 unidades ocultas, se permite que el modelo capture relaciones complejas en la interacción entre las cargas virales y los recuentos de CD4, considerando que este número de unidades equilibra la capacidad de aprendizaje y el riesgo de sobreajuste.
+
+  - Regularización L2: La penalización de 0.1673 controla la magnitud de los pesos de conexión, limitando la complejidad del modelo y ayudando a prevenir el sobreajuste. Esto permite estimaciones más consistentes al reducir el impacto de la varianza en las predicciones de beneficio.
+
+  - Épocas: Con 673 épocas de entrenamiento, el modelo tiene suficientes iteraciones para ajustar óptimamente los parámetros y alcanzar una convergencia que maximiza la precisión en la clasificación de interacciones fenotípicas.  
+  
+Esta configuración de red neuronal permite realizar estimaciones tanto en el conjunto de datos completo como mediante procesamiento por lotes. En el procesamiento de datos completo, el modelo ajusta todas las observaciones a la vez, generando predicciones de beneficio para cada interacción basándose en los parámetros optimizados. En contraste, en el procesamiento por lotes, el conjunto de datos se divide en bloques, lo cual es útil para manejar grandes volúmenes de datos y reducir la carga computacional.
+
+  - Estimación de datos completos: Este enfoque proporciona una visión global y un RMSE de precisión general al evaluar el modelo sobre todas las observaciones.
+
+  - Estimación por lotes: Este proceso iterativo divide el conjunto de datos, ajustando el modelo en cada bloque para obtener beneficios promedio en el lote. Esto proporciona flexibilidad y control, asegurando que el modelo mantenga la precisión en contextos de datos grandes.  
+  
+La red neuronal se integra en el flujo de trabajp modular que permite probar diferentes configuraciones de modelos y métodos de preprocesamiento. Siguiendo el proceso de validación cruzada, se elige el modelo óptimo, basándose en el RMSE más bajo.
+
+La asignación final de parámetros del modelo de juego cuántico se obtiene agrupando las observaciones según la clasificación fenotípica, como se muestra en la Tabla 6 para las diferentes clasificaciones de interacción fenotípica, proporcionando estimaciones tanto para el conjunto de datos completo como estimaciones por lotes. Esto optimiza la clasificación y asegura un análisis robusto y afinado de los beneficios de los fenotipos virales en competencia con las células T CD4 y las cargas virales del sistema inmune de cada paciente dentro de la cohorte.
+
+Utilizando un objeto de la clase `InteractionClassification`, el proceso de estimación de parámetro encapsula las diferencias de carga viral y los recuentos de CD4. A continuación, se implementa la función `viralpreds` del paquete `viralmodels` para obtener predicciones de carga viral basadas en varios modelos de aprendizaje automático, lo que permite identificar el modelo más adecuado para un conjunto de datos dado, mientras se realiza la validación cruzada para asegurar estimaciones robustas.
+
+Con las predicciones a mano, se utiliza la función `estimate_payoffs` para derivar los parámetros de beneficio para el modelo de juego cuántico, con un método `summary` proporcionado para recopilar los resultados en formato tabular. Las predicciones deben alinearse con las clasificaciones contenidas en un objeto `InteractionClassification`.
+
+La función `viralpreds` incluye un parámetro `prediction_type` para elegir entre predicciones `"full"` (el modelo se entrena en todo el conjunto de datos a la vez) y `"batch"` (habilita el entrenamiento del modelo dividiendo los datos en lotes más pequeños). Esto permite explorar la dinámica de los fenotipos del VIH bajo diferentes escenarios, particularmente enfocándose en los efectos de las mutaciones y sus implicaciones para las estrategias de tratamiento, mejorando en última instancia la comprensión de las dinámicas competitivas.
+
+Estos resultados son objetos de la clase `payoffs` que contienen los parámetros estimados cruciales para modelar las interacciones entre los fenotipos del VIH dentro del marco cuántico. Estos parámetros pueden interpretarse en el contexto de cómo las diferencias medias en las cargas virales se correlacionan con las diferencias medias en los recuentos de CD4, proponiendo así valores para las interacciones estratégicas del modelo de juegos cuánticos.
+
+```{r params, eval=FALSE, echo=TRUE}
+library(viralmodels)
+cd_result <- cds_diff(cd_data)
+vl_result <- vlogs_diff(vl_data)
+class_obj <-
+  InteractionClassification(cds_diff(cd_data), vlogs_diff(vl_data),
+                          k=4, seed=123)
+
+predictions_df <- 
+  viraltab(tibble(cd_result,vl_result), 123, "vlogs3_diff", c(), 10, 7, 
+         2, 2, rank_output = FALSE)  |>
+  viralpreds(123, tibble(cd_result,vl_result), prediction_type = "full")
+predictions_df2 <- 
+  viraltab(tibble(cd_result,vl_result), 123, "vlogs3_diff", c(), 10, 2, 
+         3, 3, rank_output = FALSE)  |>
+  viralpreds(123, tibble(cd_result,vl_result), prediction_type = "batch")
+
+estimate_payoffs(class_obj, predictions_df) |>
+  summary() 
+
+estimate_payoffs(class_obj, predictions_df2) |>
+  summary()
+```
+
+```{r paramsR, eval=FALSE, echo=FALSE, tab.cap="Parámetros del modelo de juegos cuánticos para las interacciones fenotípicas del VIH. \\label{tab:params}"}
+library(viralmodels)
+cd_result <- cds_diff(cd_data)
+vl_result <- vlogs_diff(vl_data)
+class_obj <-
+  InteractionClassification(cds_diff(cd_data), vlogs_diff(vl_data),
+                          k=4, seed=123)
+
+predictions_df <-
+  viraltab(tibble(cd_result,vl_result), 123, "vlogs3_diff", c(), 10, 7,
+         2, 2, rank_output = FALSE)  |>
+  viralpreds(123, tibble(cd_result,vl_result), prediction_type = "full")
+
+estimate_payoffs(class_obj, predictions_df) |> summary() %>%
+  left_join(
+    estimate_payoffs(class_obj, preds2) |> summary() |> select(classification, payoff_mean),
+    by = "classification"
+  ) %>%
+  rename(payoff_full = payoff_mean.x,
+         payoff_batch = payoff_mean.y) |> relocate(n,.after = last_col()) |> kable()
+```
+
+
+### Simulación
+
+Los simuladores cuánticos permiten el modelado eficiente de grandes espacios de estados. La superposición permite explorar todos los estados posibles simultáneamente, reduciendo el tiempo para encontrar estados estables o puntos de equilibrio. Esta simulación es adecuada para sistemas donde la superposición y el entrelazamiento son relevantes, como en poblaciones de fenotipos mutantes que pueden aplicar puertas cuánticas como T o Y, ayudando a comprender la dinámica del sistema.
+
+Las simulaciones de estados cuánticos son teóricamente sólidas para modelar sistemas donde los efectos cuánticos (como la superposición y el entrelazamiento) juegan un papel significativo. En el contexto de una población con un fenotipo mutante que puede aplicar la puerta T o Y, estos fenómenos cuánticos son cruciales para entender la verdadera dinámica del sistema. Las simulaciones cuánticas respetan inherentemente la naturaleza probabilística de los sistemas cuánticos, proporcionando predicciones más precisas y realistas de cómo el fenotipo mutante interactuará con el resto de la población.
+
+La simulación de estados cuánticos es fundamental para modelar sistemas donde la superposición y el entrelazamiento son cruciales, como en poblaciones de fenotipos mutantes que pueden aplicar diversas puertas cuánticas. Esta aproximación respeta la naturaleza probabilística de los sistemas cuánticos, ofreciendo predicciones más precisas de cómo los fenotipos mutantes interactúan con la población viral.
+
+La simulación de la dinámica de fenotipos del VIH se realiza mediante la función `phen_hiv`, que implementa un juego cuántico para dos fenotipos, v (baja replicación) y V (alta replicación). Esta función toma como entradas las matrices que representan las puertas cuánticas elegidas por cada fenotipo y los parámetros de beneficio clásicos $(\alpha, \beta, \gamma, \theta)$ obtenidos de la fase de estimación.
+
+El proceso de simulación implica la evolución de un estado cuántico que representa la superposición de las estrategias de los fenotipos. Se inicializa un estado cuántico que luego es sometido a un operador de entrelazamiento. Posteriormente, cada fenotipo aplica su estrategia mediante la aplicación de una puerta cuántica específica. Tras la aplicación de las estrategias, se aplica un operador de desentrelazamiento para preparar el estado final para la medición. Finalmente, se calculan las probabilidades de los cuatro resultados clásicos posibles (ambos v, v y V, V y v, ambos V) y se derivan los beneficios esperados, $\pi_v$ y $\pi_V$, para cada fenotipo, ponderando los beneficios clásicos por las probabilidades obtenidas. Este enfoque permite explorar la distribución de beneficios para cada resultado clásico, como se muestra en la Tabla \ref{tab:params}.
+
+Los parámetros de beneficio utilizados en estas simulaciones provienen de la fase de estimación y se dividen en dos conjuntos: aquellos derivados de la estimación con el conjunto de datos completo y aquellos de la estimación por lotes.
+
+```{r sort, eval=TRUE, echo=FALSE}
+# OrdenaR los parámetros de beneficio para cada conjunto de predicciones
+# opt_pars <- 
+#   summary(estimate_payoffs(class_obj, predictions_df))$payoff_mean |> 
+#   sort()
+alpha <- -0.5661623#opt_pars[3]
+beta <- -1.3094183#opt_pars[1]
+gamma <- -0.2299014#opt_pars[4]
+theta <- -0.7540165#opt_pars[2]
+
+# opt_pars2 <- 
+#   summary(estimate_payoffs(class_obj, predictions_df2))$payoff_mean |> 
+#   sort()
+alpha2 <- -0.3100830#opt_pars2[3]
+beta2 <- -1.2428900#opt_pars2[1]
+gamma2 <- -0.1675107#opt_pars2[4]
+theta2 <- -0.5627486#opt_pars2[2]
+class_obj <-
+  InteractionClassification(cds_diff(cd_data), vlogs_diff(vl_data),
+                          k=4, seed=123)
+```
+
+```{r sortR, eval=FALSE, echo=TRUE}
+opt_pars <- 
+  summary(estimate_payoffs(class_obj, predictions_df))$payoff_mean |> 
+  sort()
+alpha <- opt_pars[3]
+beta <- opt_pars[1]
+gamma <- opt_pars[4]
+theta <- opt_pars[2]
+
+opt_pars2 <- 
+  summary(estimate_payoffs(class_obj, preds2))$payoff_mean |> 
+  sort()
+alpha2 <- opt_pars2[3]
+beta2 <- opt_pars2[1]
+gamma2 <- opt_pars2[4]
+theta2 <- opt_pars2[2]
+```
+
+Estos parámetros, que mantienen la relación jerárquica $\gamma > \alpha > \theta > \beta$, guían el juego cuántico e influyen en los resultados de las interacciones fenotípicas. La función `payoffs_list` utiliza estos parámetros y una selección de puertas cuánticas para generar una lista exhaustiva de escenarios de beneficio cuánticos posibles, asociados a cada combinación de puertas. Esta lista representa los posibles beneficios de las interacciones de fenotipos del VIH bajo influencia cuántica.
+
+```{r plis, eval=TRUE, echo=TRUE}
+gates <- list(Tg = Tgate()$data,
+              X = PauliX()$data,
+              I = Identity()$data,
+              H = Hadamard()$data,
+              Z = PauliZ()$data,
+              S = Sgate()$data,
+              Y = PauliY()$data,
+              Z = PauliZ()$data
+              )
+
+plist <-
+  payoffs_list(
+    gates, alpha, beta, gamma, theta, alpha2, beta2, gamma2, theta2)
+```
+
+La función `nearest_payoff` es una herramienta clave para la predicción y explicabilidad. Esta función identifica el valor de beneficio más cercano a una diferencia de carga viral (o en su caso de diferencias de CD4) observada en un paciente individual. Al buscar en los beneficios generados previamente, devuelve tanto el valor de beneficio más cercano como el nombre asociado a la combinación de puertas cuánticas que generó ese beneficio. Esto permite categorizar la dinámica viral de cada fenotipo en términos de supervivencia o reproducción bajo las condiciones simuladas, ofreciendo una interpretación directa de las interacciones fenotípicas.
+
+El marco de simulación permite la asignación automatizada de beneficios, lo que es crucial para identificar patrones fenotípicos en cohortes de pacientes con VIH. Este método es aplicable para evaluar la progresión de la resistencia a los medicamentos y comprender mejor los perfiles de los pacientes que responden o no a ciertos regímenes terapéuticos.
+
+Los valores de las diferencias en la carga viral y los recuentos de CD4 representan los cambios en los linfocitos CD4 y la efectividad de cada fenotipo para reproducirse o persistir bajo diferentes estrategias, lo cual es crucial para comprender la agresividad o resiliencia de ciertos fenotipos. La asignación del beneficio más cercano ayuda a caracterizar las tendencias individuales de cada paciente. Los beneficios inferidos permiten comprender las dinámicas de reproducción y adaptación fenotípica, lo que a su vez simula escenarios de resistencia o agresividad viral y ayuda a identificar puntos críticos de intervención.
+
+Para pacientes con coinfección por tuberculosis, la simulación de _beneficio más cercano_ proporciona una herramienta para entender las interacciones fenotípicas. La Tabla \ref{tab:neartb} presenta los resultados de la simulación de la competencia en carga viral para un subgrupo de estos pacientes.
+
+Para pacientes que presentan genoresistencia al tratamiento, la simulación de revela patrones distintos en las interacciones fenotípicas, como se muestra en la Tabla \ref{tab:neargr}.
+
+```{r neargr, eval=TRUE, echo=TRUE, tab.cap="Simulación de la competencia en carga viral para pacientes con resistencia al tratamiento. \\label{tab:neargr}"}
+# Filtrar datos para pacientes que presentan genoresistencia
+filtered_data_gr <- class_obj |>
+      dplyr::bind_cols(id = cd_3$ID) |>
+      dplyr::relocate(id) |>
+      dplyr::filter(id %in% c(151:159))
+
+# Aplicar función nearest_payoff por fila
+filtered_data_gr <- filtered_data_gr |>
+    dplyr::rowwise() |>
+    dplyr::mutate(
+      nearest = list(nearest_payoff(vlogs3_diff, plist))
+      ) |>
+    dplyr::mutate(
+      nearest_payoff = nearest$value, payoff_name = nearest$name) |>
+    dplyr::select(-nearest)
+filtered_data_gr |> kable()
+```
+
+En esta cohorte, las interacciones v_X_I_b (beneficio por lotes) se observan en varios pacientes (IDs 151, 152, 153, 156, 159). Esto indica una dinámica en la que la carga viral puede estar en aumento, incluso bajo tratamiento, sugiriendo un fenotipo resistente o adaptativo que permite una mayor replicación. En contraste, el paciente ID 154, coaracterizado como v_X_I (beneficio de datos completos), muestra un comportamiento más controlado de la carga viral.
+
+La identificación de estas interacciones permite inferir las dinámicas en términos de capacidad de reproducción y adaptación fenotípica. Las interacciones I-I (ambos fenotipos actúan con Identidad) sugieren una replicación viral controlada sin intervención significativa, manteniéndose en equilibrio en casos menos agresivos. Las interacciones X-I (un fenotipo agresivo y otro pasivo) y sus variantes con estimadores por lotes, observadas en pacientes con cargas virales más altas o negativas, pueden indicar resistencia o adaptación que permite una mayor replicación bajo condiciones adversas. Los beneficios asociados a interacciones X-X (ambos fenotipos agresivos o mutantes) podrían indicar una capacidad de mutación o adaptación del virus, permitiendo la replicación incluso si no es el fenotipo dominante.
+
+En resumen, la clasificación de interacciones mediante puertas cuánticas ofrece un marco para analizar la relevancia de los patrones de interacción en la progresión de la enfermedad. Perfiles de tuberculosis con baja progresión en carga viral y pacientes con mayor progresión clasificados en estados avanzados de interacción son ejemplos de cómo este enfoque es clave para terapias personalizadas. Al permitir la identificación de patrones específicos de carga viral y recuento de CD4 en pacientes, la simulación cuántica orienta las estrategias de tratamiento personalizadas y permite un monitoreo más estrecho de los pacientes clasificados con beneficios específicos.
+
+### Comparación de Modelos
+
+La integración de puertas cuánticas permite capturar interacciones más complejas y diferenciadas entre los fenotipos virales, lo que se traduce en predicciones de los cambios en la competencia de la carga viral más cercanas a la realidad clínica.
+
+Para ilustrar la superioridad del enfoque cuántico, se analizaron las interacciones de carga viral diferencial de pacientes específicos y se contrastaron las predicciones del modelo cuántico representado por el beneficio más cercano con las predicciones del modelo clásico representado por un modelo de aprendizaje estadístico y con el modelo ad-hoc representado por las medias de carga viral diferencial de los grupos de clasificación por k-medias.
+
+La Tabla \ref{tab:comptb-table} presenta esta comparación para el subgrupo de pacientes diagnosticados con coinfección por tuberculosis, incluyendo el Error Absoluto Medio (MAE) como métrica clave para evaluar la precisión de cada modelo. La Tabla \ref{tab:compgr-table} muestra la comparación ára el subgrupo de genoresistencia.
+
+```{r comptb, eval=FALSE, echo=FALSE, tab.cap="Comparación de modelos para pacientes con coinfección por tuberculosis. \\label{tab:comptb}"}
+filtered_data_tb2<- estimate_payoffs(class_obj, predictions_df) |>
+     bind_cols(id = cd_3$ID) |>
+     relocate(id) |>
+     bind_cols(payoffs_b = estimate_payoffs(class_obj, preds2)$predictions) |>
+     dplyr::filter(id %in% c(37, 102, 148, 174, 180, 205)) |>
+  dplyr::select(c(1:7,12:14)) |>
+  bind_cols(filtered_data_tb[5:6])
+mae_quantum <- mean(abs(filtered_data_tb$vlogs3_diff - filtered_data_tb$nearest_payoff))
+mae_classic <- mean(abs(filtered_data_tb2$vlogs3_diff - filtered_data_tb2$predictions))
+mae_adhoc <- mean(abs(filtered_data_tb2$vlogs3_diff - filtered_data_tb2$vlogs_diff_mean))
+mae_row <- tibble::tibble(
+    ID = NA,
+    `VL diff` = NA, # No aplica para el MAE
+    `Quantum Model` = round(mae_quantum, 4),
+    `Classic Model` = round(mae_classic, 4),
+    `Ad-Hoc Model` = round(mae_adhoc, 4)
+)
+filtered_data_tb2 |>
+    dplyr::select(
+        ID = id,
+        `VL diff` = vlogs3_diff,
+        `Quantum Model` = nearest_payoff,
+        `Classic Model` = predictions,
+        `Ad-Hoc Model` = vlogs_diff_mean
+    ) |>
+    # Redondear los valores para presentación en tabla
+    dplyr::mutate(
+        `VL diff` = round(`VL diff`, 4),
+        `Quantum Model` = round(`Quantum Model`, 3),
+        `Classic Model` = round(`Classic Model`, 4),
+        `Ad-Hoc Model` = round(`Ad-Hoc Model`, 4)
+    ) |> bind_rows(mae_row) |> kable()
+```
+
+```{r comptb-table, echo=FALSE, eval=TRUE}
+# Definición del dataframe con los resultados comparativos de los modelos
+df_models <- data.frame(
+  ID = c("37", "102", "148", "174", "180", "205", "Mean Error"),
+  VL_diff = c(-0.4841, -3.0153, -0.4930, -1.4319, -0.9103, -0.0335, NA),
+  Quantum_Model = c(-0.4920, -1.9880, -0.4920, -1.3310, -0.9380, 0.0350, 0.2056),
+  Classic_Model = c(-0.2514, -1.1455, -0.3176, -0.5621, -0.2791, 0.0956, 0.6513),
+  Ad_Hoc_Model = c(-0.0139, -3.0392, -0.0139, -1.1464, -1.1464, -0.0139, 0.2524)
+)
+
+# Generación de la tabla con knitr::kable
+knitr::kable(df_models,
+             format = "latex",
+             booktabs = TRUE,
+             digits = 4,caption = "Comparación de modelos para pacientes con coinfección por tuberculosis.")
+```
+
+```{r comptb2, eval=FALSE, echo=FALSE, tab.cap="Comparación de modelos para pacientes 2. \\label{tab:comptb2}"}
+estimate_payoffs(class_obj, predictions_df) |>
+     bind_cols(id = cd_3$ID) |>
+     relocate(id) |>
+     bind_cols(payoffs_b = estimate_payoffs(class_obj, preds2)$predictions) |>
+     dplyr::filter(id %in% c(2)) |>
+  dplyr::select(c(3,6,9,11,12,14)) |>
+  bind_cols(filtered_data_tb[5:6])
+```
+
+```{r comptb2-table, eval=FALSE, echo=FALSE}
+# Definición del dataframe con métricas de predicción y payoffs
+df_preds <- data.frame(
+  vlogs3_diff = rep(0.1315947, 6),
+  vlogs_diff_mean = rep(-0.01390778, 6),
+  vlogs_diff_e = rep(0.1455025, 6),
+  vlogs_diff_se = rep(0.02117097, 6),
+  predictions = rep(-0.5376463, 6),
+  payoffs_b = rep(-0.4186471, 6),
+  nearest_payoff = c(-0.49195893, -1.98752390, -0.49195893, -1.33100528, -0.93779031, 0.03478892),
+  payoff_name = c("V_X_H", "V_X_I_b", "V_X_H", "v_X_H_b", "v_H_Z", "V_Tg_X_b")
+)
+
+# Generación de la tabla en formato LaTeX para el reporte
+knitr::kable(df_preds,
+             format = "latex",
+             booktabs = TRUE,
+             digits = 4,
+             caption = "Detalle de la Predicción del Modelo Cuántico: Métrica y Mapeo de Estados (Análisis de Beneficios).")
+```
+
+```{r compgr, eval=FALSE, echo=FALSE, tab.cap="Comparación de modelos para pacientes con resistencia al tratamiento. \\label{tab:compgr}"}
+filtered_data_gr2 <- estimate_payoffs(class_obj, predictions_df) |>
+     bind_cols(id = cd_3$ID) |>
+     relocate(id) |>
+     bind_cols(payoffs_b = estimate_payoffs(class_obj, preds2)$predictions) |>
+     dplyr::filter(id %in% c(151:159)) |>
+  dplyr::select(c(1:7,12:14)) |>
+  bind_cols(filtered_data_gr[5:6])
+mae_quantum2 <- mean(abs(filtered_data_gr2$vlogs3_diff - filtered_data_gr2$nearest_payoff))
+mae_classic2 <- mean(abs(filtered_data_gr2$vlogs3_diff - filtered_data_gr2$predictions))
+mae_adhoc2 <- mean(abs(filtered_data_gr2$vlogs3_diff - filtered_data_gr2$vlogs_diff_mean))
+mae_row2 <- tibble::tibble(
+    ID = NA,
+    `VL diff` = NA, # No aplica para el MAE
+    `Quantum Model` = round(mae_quantum2, 4),
+    `Classic Model` = round(mae_classic2, 4),
+    `Ad-Hoc Model` = round(mae_adhoc2, 4)
+)
+filtered_data_gr2 |>
+    dplyr::select(
+        ID = id,
+        `VL diff` = vlogs3_diff,
+        `Quantum Model` = nearest_payoff,
+        `Classic Model` = predictions,
+        `Ad-Hoc Model` = vlogs_diff_mean
+    ) |>
+    # Redondear los valores para presentación en tabla
+    dplyr::mutate(
+        `VL diff` = round(`VL diff`, 4),
+        `Quantum Model` = round(`Quantum Model`, 3),
+        `Classic Model` = round(`Classic Model`, 4),
+        `Ad-Hoc Model` = round(`Ad-Hoc Model`, 4)
+    ) |> bind_rows(mae_row2) |> kable()
+```
+
+```{r compgr-table, eval=TRUE, echo=FALSE}
+# Definición del dataframe con resultados de validación cruzada
+df_validation <- data.frame(
+  ID = c("151", "152", "153", "154", "156", "157", "159", "Mean Error"),
+  VL_diff = c(0.2359, 0.2879, 0.3973, -0.2412, 0.3584, 0.1274, 0.6893, NA),
+  Quantum_Model = c(0.3820, 0.3820, 0.3820, -0.2300, 0.3820, 0.0640, 0.3820, 0.0944),
+  Classic_Model = c(0.1013, 0.0928, -0.2788, -0.2236, -0.0911, -0.2468, -0.6189, 0.4507),
+  Ad_Hoc_Model = c(-0.0139, -0.0139, -0.0139, -0.0139, -0.0139, -0.0139, 0.3921, 0.2859)
+)
+
+# Generación de la tabla optimizada para LaTeX
+knitr::kable(df_validation,
+             format = "latex",
+             booktabs = TRUE,
+             digits = 4,
+             caption = "Comparación de modelos para pacientes con resistencia al tratamiento.")
+```
+
+Como se observa en la Tabla \ref{tab:comptb-table}, para los pacientes con coinfección por tuberculosis, el modelo cuántico presenta consistentemente valores de predicción más cercanos a la carga viral diferencial observada (VL diff) en comparación con el modelo clásico y el modelo ad-hoc. Esto se refleja en su MAE de 0.2056, que es notablemente inferior al MAE del modelo clásico (0.6513) y ligeramente mejor que el del modelo ad-hoc (0.2524).
+
+De manera similar, la Tabla \ref{tab:compgr-table}, que analiza a los pacientes con genoresistencia, refuerza esta tendencia. El modelo cuántico exhibe un MAE de 0.0944, significativamente más bajo que el del modelo clásico (0.4507) y el modelo ad-hoc (0.285). Esta menor divergencia en las predicciones del modelo cuántico subraya su capacidad superior para capturar la complejidad y las interacciones no lineales presentes en la dinámica fenotípica del VIH, especialmente en poblaciones con características clínicas específicas.
+
+La supremacía cuántica se destaca por la captura precisa de las interacciones de fenotipos virales mediante la aplicación de puertas cuánticas, lo que permite que el modelo represente mejor los patrones complejos y no lineales de la competencia viral. Esta comparación demuestra que las estrategias cuánticas no solo mejoran el poder predictivo, sino que también proporcionan información sobre el comportamiento viral adaptativo que va más allá de lo que los métodos clásicos pueden lograr.
+
+Al calcular los _beneficios más cercanos_ para cada interacción fenotípica utilizando las estrategias de puertas cuánticas, el modelo cuántico demuestra cómo es posible identificar con precisión fenotipos específicos con mayor carga viral o resistencia.
+
+Actualmente, los pacientes del IMSS Guerrero con diagnósticos de genoresistencia al tratamiento son referidos a la Ciudad de México para su manejo, lo que implica una carga logística y económica significativa tanto para los pacientes como para el sistema de salud. La alta precisión del modelo cuántico en la predicción de la carga viral diferencial, evidenciada por los menores MAE en comparación con los modelos clásicos y ad-hoc, sugiere la posibilidad de identificar tempranamente y con mayor fiabilidad los casos de genoresistencia. Esto permitiría al IMSS Guerrero tomar decisiones más informadas, optimizando los recursos y, potencialmente, desarrollando protocolos para iniciar tratamientos específicos o ajustar regímenes terapéutivos localmente, reduciendo la necesidad de traslados costosos y mejorando la adherencia al tratamiento.
+
+La mejora en la predicción y el manejo de la resistencia al tratamiento se alinea directamente con los objetivos globales de salud pública, como la meta de erradicar la pandemia del VIH para 2030, promovida por organizaciones como ONUSIDA y la OMS. Al permitir una detección más temprana y precisa de la genoresistencia, el modelo cuántico proporciona una herramienta robusta para monitorear la evolución de la resistencia a nivel poblacional.
+
+Aunque la genoresistencia pueda ser considerada un evento "muy poco común" en ciertos contextos, su impacto es desproporcionadamente alto debido a sus consecuencias clínicas, económicas y sociales. La dificultad en la gestión de estos casos, que requieren tratamientos de segunda o tercera línea más complejos y costosos, justifica la inversión en herramientas predictivas de alta precisión. El modelo cuántico, al mejorar significativamente la detección temprana y la caracterización de estas "excepciones", transforma un evento raro pero grave en una oportunidad para la intervención oportuna, minimizando el riesgo de fallas terapéuticas y la aparición de nuevas variantes resistentes.
+
+Es importante abordar que este modelo no atribuye "intención" al virus en el sentido antropomórfico. En cambio, utiliza la teoría de juegos cuánticos como un marco matemático para modelar las interacciones dinámicas y las "estrategias" evolutivas que los fenotipos virales emplean para sobrevivir y replicarse en un entorno hostil (como el cuerpo humano bajo tratamiento). El concepto de "estrategia" aquí se refiere a las propiedades inherentes del virus que le permiten interactuar con el sistema inmune y los antirretrovirales. La superioridad del modelo cuántico, evidenciada por la mejora en las predicciones, valida su utilidad como una metodología innovadora para comprender y predecir la compleja biología del VIH, independientemente de la noción de "intención".
+
+En última instancia, la principal motivación detrás de este desarrollo es que las predicciones mejoran significativamente con el enfoque cuántico. Esto no solo valida la utilidad de la teoría de juegos cuánticos en el campo de la virología y la bioinformática, sino que también abre la puerta a la implementación de modelos predictivos avanzados que pueden transformar la gestión clínica. Este avance podría llevar a tratamientos más personalizados y eficientes, contribuyendo de manera sustancial a los esfuerzos globales para controlar y, en última instancia, erradicar la pandemia del VIH.
+
+## El Algoritmo del Beneficio más Cercano
+
+El algoritmo es una componente fundamental en la modelación de juegos cuánticos de fenotipos del VIH. Su propósito es vincular las observaciones clínicas reales de la dinámica viral de un paciente con el vasto espacio de posibles resultados de interacciones fenotípicas simuladas cuánticamente. Actúa como un puente entre la teoría cuántica y la aplicación práctica, permitiendo la asignación de una "etiqueta" de comportamiento fenotípico (representada por una combinación de puertas cuánticas) que mejor describe la trayectoria viral observada.
+
+Este algoritmo no solo proporciona una predicción numérica, sino que también ofrece una capa de interpretabilidad, al asociar la dinámica observada del paciente con un escenario de juego cuántico específico.
+
+
+## Modelo de Juegos Cuánticos como Ingeniería de Caracerísticas
+
+
+
+```{r qphen, eval=FALSE, echo=TRUE}
+data("qphen")
+qphen |>
+  glimpse()
+```
+
+
+```{r qphenR, eval=TRUE, echo=FALSE, tab.cap="Interacciones cuánticas de los fenotipos en modelo de VIH. \\label{tab:qphen}"}
+library(dplyr)
+library(tidyr)
+library(purrr)
+library(knitr)
+
+n_values <- 6
+
+# Define explicitly which variables should be shown as integers
+int_vars <- c("id", "n", "classification_2", "classification_3", "classification_4",
+              "phen_1", "str1_2", "str1_3", "str2_2", "str2_3", "str2_4",
+              "str2_5", "str2_6", "str2_7", "batch_1", "TB_1", "GR_1")
+
+qphen_summary <- tibble(
+  Variable = names(qphen),
+  Class = map_chr(qphen, ~ class(.x)[1]),
+  Values = map_chr(names(qphen), function(var) {
+    x <- qphen[[var]]
+    # Aplica formato según tipo de variable
+    values <- if (var %in% int_vars) {
+      as.integer(head(x, n_values))
+    } else if (is.numeric(x)) {
+      formatC(head(x, n_values), format = "f", digits = 4)
+    } else {
+      head(x, n_values)
+    }
+    # Convierte a string y agrega "..." si excede
+    values_str <- paste0(values, collapse = ", ")
+    if (length(x) > n_values) {
+      values_str <- paste0(values_str, ", ...")
+    }
+    values_str
+  })
+)
+
+kable(qphen_summary)
+```

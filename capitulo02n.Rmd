@@ -21,7 +21,712 @@ source("cabecera_chunk_inicio.R")
 ```
 
 
-# Título del Capítulo
 
-## Primera sección
+# Materiales y Métodos
+
+Se utilizó una base de datos longitudinal recopilada de una cohorte de personas que viven con VIH en México. Este análisis abarcó datos de 213 personas atendidas en la Clínica de VIH del Hospital Vicente Guerrero del Instituto Mexicano del Seguro Social (IMSS), obtenidos entre 2018 y 2024.
+
+Todos los procedimientos realizados en este estudio que involucraron a participantes humanos se llevaron a cabo de acuerdo con los estándares éticos del comité de investigación institucional y nacional, y con la Declaración de Helsinki de 1964 y sus enmiendas posteriores. El protocolo del estudio fue revisado y aprobado por el Comité Local de Investigación en Salud 1102 del Hospital General Regional No. 1, con los siguientes números de registro:
+
+  - Registro COFEPRIS: 17 CI 12 001 066
+
+  - Registro CONBIOÉTICA: CONBIOÉTICA 12 CEI 002 2018082
+
+  - Número de Registro Institucional: R-2023-1102-029
+
+La información recopilada incluyó mediciones clave para el seguimiento de la infección por VIH:
+
+  - Recuentos de linfocitos T CD4: Estas medidas reflejan la salud del sistema inmunitario de los pacientes. Recuentos bajos de CD4 se asocian con una mayor vulnerabilidad a infecciones oportunistas.
+
+  - Carga viral: Niveles plasmáticos de ARN del VIH, indicativos de la cantidad de virus en el cuerpo y un marcador principal de la eficacia de ART.
+
+  - Diagnóstico de Tuberculosis (TB): Información sobre la coinfección con TB, una de las principales complicaciones en personas que viven con VIH.
+  
+  - Indicador de genoresistencia (GR): Presencia de resistencia al tratamietno (1 = resistente, 0 = no resistente).
+  
+Inicialmente, la cohorte comprendía 213 registros. Sin embargo, para permitir el cálculo de diferencias ponderadas que representan la competencia de linfocitos y carga viral a lo largo del tiempo, y como estrategia para manejar valores faltantes e irregularidades en la periodicidad de las mediciones, se realizó un proceso de limpieza de datos. Este proceso incluyó la exclusión de registros con un solo valor longitudinal, ya que no permitían la derivación de tasas de cambio o dinámicas temporales necesarias para el modelo. Tras esta depuración, la base de datos se redujo a 176 registros, los cuales fueron utilizados para el análisis.  
+
+En Qvirus se han docuemntado estas bases de datos. Dispone de dos conjuntos de datos principales: `cd_3` y `vl_3`. Estos conjuntos contienen recuentos longitudinales de linfocitos CD4 y cargas virales para los 176 pacientes con VIH incluidos en el estudio, abarcando el periodo de 2018 a 2024. Estos datos proporcionan información crítica para monitorear la respuesta de cada paciente a ART y la salud del sistema inmunitario a lo largo del tiempo.
+
+El conjunto de datos `vl_3`, que representa los niveles longitudinales de carga viral, sirve como un marcador clave del ARN del VIH en la sangre y es un indicador principal de la efectividad de ART. El conjunto de datos `cd_3` con recuentos de CD4 es crucial para evaluar la salud inmunológica del paciente, ya que la disminución de los niveles de CD4 puede indicar una mayor vulnerabilidad a las infecciones.
+
+Cada nombre de variable en estos conjuntos de datos sigue un formato que indica el año y la secuencia de la medición, por ejemplo, `vl_2018_1` para la primera medición de carga viral en 2018.
+
+
+<!-- ## R -->
+
+<!-- El diseño del entorno S se centró en facilitar y promover un buen análisis estadístico, con las siguientes características distintivas [@Becker1988]: -->
+
+<!--   - Orientado a los datos: S proporciona herramientas generales y fáciles de usar para la organización, el almacenamiento y la recuperación de diversos tipos de datos. -->
+
+<!--   - Enfocado en el análisis: S incorpora los cálculos necesarios para la comprensión de los datos, ofreciendo métodos numéricos y otras técnicas computacionales. -->
+
+<!--   - Capacidades de programación: Los usuarios pueden programar funciones en el mismo lenguaje S, aprovechando su potencia y simplicidad. Además, el lenguaje ofrece interfaces sencillas para la comunicación con el sistema operativo y con rutinas escritas en C y Fortran, en caso de ser necesario. -->
+
+<!--   - Énfasis en la graficación: S destaca por sus capacidades para visualizar datos de maneras interactivas, informativas y flexibles. Sus funcionalidades están diseñadas para estimular la creación de nuevas herramientas y la exploración de nuevas ideas. -->
+
+<!-- Este mismo reconocimiento había sido otorgado años antes a los creadores del lenguaje C, lo que subraya la trascendencia de S en la informática y la estadística. -->
+
+<!-- ### Tidyverse -->
+
+<!-- De manera menos abstracta,  -->
+
+<!-- Se espera que casi todos los proyectos utilicen múltiples paquetes específicos de dominio fuera del Tidyverse: su objetivo es proporcionar herramientas para los desafíos más comunes; no para resolver todos los problemas posibles. En particular, el Tidyverse no incluye herramientas para la modelación o la comunicación estadística. Estos conjuntos de herramientas son críticos para la ciencia de datos, pero son tan grandes que merecen un tratamiento separado. El paquete Tidyverse permite a los usuarios instalar todos los paquetes de Tidyverse con un solo comando [@tidyverse]. -->
+
+<!-- Para instalar todos los paquetes del Tidyverse, se puede ejecutar el comando `install.packages("tidyverse")` en la consola de R.  Para cargar el Tidyverse core y tenerlo disponible en la sesión actual de R, se utiliza `library(tidyverse)`. Más información sobre el Tidyverse está disponible en su sitio web oficial: https://www.tidyverse.org. -->
+
+<!-- Desde la versión 1.3.0, los siguientes paquetes están incluidos en el Tidyverse core: -->
+
+<!--   - ggplot2: Es un sistema para crear gráficos de manera declarativa, basado en la Gramática de los Gráficos. El usuario proporciona los datos, indica a ggplot2 cómo mapear las variables a las estéticas y qué primitivas gráficas utilizar, y ggplot2 se encarga de los detalles. -->
+
+<!--   - dplyr: Proporciona una gramática de manipulación de datos, ofreciendo un conjunto consistente de "verbos" que resuelven los desafíos más comunes de la manipulación de datos. -->
+
+<!--   - tidyr: Ofrece un conjunto de funciones que ayudan a obtener "tidy data" [@Wickham2014-sv]. "Tidy data" es un formato consistente donde cada variable va en una columna y cada columna es una variable. -->
+
+<!--   - readr: Proporciona una forma rápida y amigable de leer datos rectangulares (como csv, tsv y fwf). Está diseñado para analizar de forma flexible muchos tipos de datos, pero también para fallar limpiamente cuando los datos cambian inesperadamente.    -->
+
+<!--   - purrr: Mejora el conjunto de herramientas de programación funcional (FP) de R, proporcionando un conjunto completo y consistente de herramientas para trabajar con funciones y vectores. Una vez que se dominan los conceptos básicos, purrr permite reemplazar muchos bucles "for" con código más fácil de escribir y más expresivo. -->
+
+<!--   - tibble: Es una reimaginación moderna del data frame, conservando lo que el tiempo ha demostrado que es efectivo y descartando lo que no. Los tibbles son data.frames que son "lazy" y "surly": hacen menos y se quejan más, forzando al usuario a enfrentar los problemas antes, lo que generalmente conduce a un código más limpio y expresivo. -->
+
+<!--   - stringr: Proporciona un conjunto cohesivo de funciones diseñadas para hacer que trabajar con cadenas de texto sea lo más fácil posible. Está construido sobre stringi, que utiliza la biblioteca ICU C para proporcionar implementaciones rápidas y correctas de las manipulaciones comunes de cadenas. -->
+
+<!--   - forcats: Ofrece un conjunto de herramientas útiles que resuelven problemas comunes con los factores. R utiliza factores para manejar variables categóricas, variables que tienen un conjunto fijo y conocido de valores posibles.   -->
+
+<!--   - lubridate: Proporciona un conjunto de funciones para trabajar con fechas y horas, extendiendo y mejorando el soporte existente de R para ellos. -->
+
+<!-- Además del core, el Tidyverse incluye muchos otros paquetes con usos más especializados. No se cargan automáticamente con `library(tidyverse)`, por lo que es necesario cargar cada uno con su propia llamada a `library()`. Para leer archivos planos, el Tidyverse instala otros paquetes además de readr para leer datos. Aademás de tidyr, dplyr y los tres paquetes especializados ya en el Tidyverse core (stringr, forcats y lubridate), hay otros paquetes diseñados para trabajar con tipos específicos de datos. Además de purrr, que proporciona métodos muy consistentes y naturales para iterar sobre objetos de R, magrittr proporciona el "pipe" (`%>%`) utilizado en todo el Tidyverse (hoy el pipe `|>` nativo en R). También proporciona operadores de "piping" más especializados, como `%$%` y `%<>%`, que pueden ser útiles en rutinas especializdas. -->
+
+<!-- ### Tidymodels -->
+
+<!-- Para comenzar a utilizar la mayoría de los paquetes que componen este ecosistema, se puede ejecutar el comando `install.packages("tidymodels")`. Posteriormente, cargar el paquete central con `library(tidymodels)` pondrá a disposición las funcionalidades esenciales en la sesión de R actual. -->
+
+<!-- El núcleo de Tidymodels se compone de varios paquetes que trabajan de manera conjunta para facilitar diversas aproximaciones de modelación: -->
+
+<!--   - rsample: Proporciona infraestructura para la división eficiente de datos y técnicas de remuestreo. -->
+
+<!--   - parsnip: Ofrece una interfaz ordenada y unificada para modelos, permitiendo probar una variedad de ellos sin verse abrumado por los detalles sintácticos de los paquetes subyacentes. -->
+
+<!--   - recipes: Presenta una interfaz ordenada para herramientas de preprocesamiento de datos, enfocándose en la ingeniería de características. -->
+
+<!--   - workflows: Permite agrupar los pasos de preprocesamiento, modelado y postprocesamiento de manera coherente. -->
+
+<!--   - tune: Ayuda en la optimización de los hiperparámetros del modelo y los pasos de preprocesamiento. -->
+
+<!--   - yardstick: Mide la efectividad de los modelos utilizando métricas de rendimiento. -->
+
+<!--   - broom: Convierte la información de objetos estadísticos comunes de R en formatos predecibles y fáciles de usar. -->
+
+<!--   - dials: Crea y gestiona parámetros de ajuste y rejillas de parámetros. -->
+
+<!-- Además de estos paquetes centrales, Tidymodels incluye otros paquetes especializados para tareas específicas de análisis y modelación, que deben cargarse individualmente con `library()`. Estos incluyen herramientas para inferencia estadística (infer, corrr), modelación espacial (spatialsample), definiciones de modelos adicionales (discrim, poissonreg, plsmod, rules, baguette, multilevelmod), pasos avanzados de preprocesamiento (embed, textrecipes, themis), conversión de ecuaciones de predicción (tidypredict, modeldb), comparación y ajuste de múltiples modelos (workflowsets, stacks, finetune, usemodels, probably, tidyposterior), reducción del tamaño de objetos (butcher), detección de extrapolación (applicable), interfaces Shiny para explorar resultados (shinymodels) y desarrollo de herramientas de modelación personalizadas (hardhat). -->
+
+<!-- El aprendizaje por conjuntos es una técnica que entrena un metamodelo para combinar las salidas de múltiples modelos constituyentes ("miembros"). El paquete stacks facilita la construcción de estos modelos por conjuntos de manera consistente con los principios de datos ordenados del Tidyverse. Permite combinar cualquier tipo de modelo miembro, esquema de validación cruzada y métrica de error implementada dentro del ecosistema Tidymodels. El flujo de trabajo típico implica definir los modelos candidatos, especificar un objeto de remuestreo, agregar los candidatos a una pila de datos (`data_stack`), ajustar un metamodelo (generalmente una regresión elastic net con `blend_predictions()`) para determinar los pesos óptimos de los modelos miembros, y finalmente ajustar los modelos miembros seleccionados en el conjunto de datos de entrenamiento completo con `fit_members()`. -->
+
+<!-- ### S3 -->
+
+<!-- La evolución de los lenguajes que originaron los conceptos de clases, propiedades, herencia y métodos surgió de diversas motivaciones, siendo Simula uno de los primeros, enfocado en la simulación de sistemas. A diferencia del enfoque funcional de S, donde los cálculos se realizan mediante llamadas a funciones, los lenguajes orientados a objetos (OOP) se basan en la invocación de métodos sobre objetos. -->
+
+<!-- En el paradigma OOP, a diferencia de S, los cálculos consisten en invocar un método sobre un objeto. Tras Simula en la década de 1960, varios lenguajes adoptaron este paradigma. C++ añadió clases y métodos a C, mientras que Smalltalk implementó de forma pura y simplificada las ideas de Simula, revolucionando las interfaces gráficas de usuario. -->
+
+<!-- En el contexto de S, la versión S3 marcó una transición hacia la modelación basada en objetos, aunque no completamente orientada a objetos. Si bien se introdujo la noción de objetos con atributos y componentes, aún no existían clases ni métodos. La filosofía de S3 se basaba en que "todo es un objeto" y "las llamadas a funciones realizan todos los cálculos". -->
+
+<!-- La influencia de la programación orientada a objetos en S se manifestó en la capacidad de extender la funcionalidad de los paquetes del Tidyverse para trabajar con nuevas clases de objetos R mediante el registro de los métodos S3 correspondientes [@Chambers2014-md]. Por ejemplo, `dplyr::mutate()` puede adaptarse para trabajar con cualquier objeto de clase `foo` creando el método S3 `mutate.foo()`. -->
+
+<!-- En esencia, la estructura general para crear una función en R que construye un objeto con una clase S3 específica, es la de una función que toma argumentos, los organiza en una lista, asigna un nombre de clase (y opcionalmente clases madre para herencia), y luego devuelve el objeto. -->
+
+<!-- ```{r oop, echo =TRUE} -->
+<!-- ClaseNombre <- function(argumento1, argumento2, ...) { -->
+<!--   # 1. Validar los argumentos de entrada (opcional pero recomendado) -->
+<!--   # 2. Crear una lista para guardar los datos de tu objeto -->
+<!--   objeto <- list( -->
+<!--     atributo1 = argumento1, -->
+<!--     atributo2 = argumento2, -->
+<!--     ... -->
+<!--   ) -->
+<!--   # 3. Añadir el atributo de clase al objeto -->
+<!--   class(objeto) <- c("NombreDeClase", "ClaseMadreOpcional1", ...) -->
+<!--   # 4. Devolver el objeto -->
+<!--   return(objeto) -->
+<!-- } -->
+<!-- ``` -->
+
+<!-- ## Viralsuite -->
+
+<!-- , y Viralsuite busca extender estas capacidades al entorno de R de una manera coherente y accesible. -->
+
+<!-- La estructura de Viralsuite se compone de los siguientes paquetes: -->
+
+<!-- ###  -->
+
+<!-- Este paquete, basado en la infraestructura de Tidymodels, proporciona modelos de regresión o clasificación especializados para predecir la dinámica de la carga viral y los linfocitos T CD4 en pacientes con VIH [@viralmodels2025]. Su integración con el Tidyverse facilita el preprocesamiento de datos y la evaluación de modelos de manera consistente. -->
+<!-- ### Viralx -->
+
+<!-- Enfocado en la interpretabilidad de los modelos de aprendizaje aplicados a la investigación del VIH, este paquete ofrece herramientas para comprender las relaciones entre las variables predictoras y las respuestas clínicas [@viralx2024]. -->
+<!-- ### Viraldomain -->
+
+<!-- Este paquete implementa métodos para evaluar el dominio de aplicabilidad de los modelos desarrollados, asegurando que las predicciones se realicen dentro de un espacio de datos confiable para el modelo [@viraldomain2024]. -->
+
+<!-- ### Viruslearner -->
+
+<!-- Este paquete se centra en el aprendizaje por conjuntos para métricas relacionadas con el VIH, permitiendo combinar múltiples modelos para mejorar la precisión predictiva [@viruslearner2024]. -->
+
+<!-- ```{r cd2, echo=TRUE, message=FALSE, warning=FALSE, eval=FALSE} -->
+<!-- library(viruslearner) -->
+<!-- data("cd_train", package = "viruslearner") -->
+<!-- outcome <- "cd_2023"  -->
+<!-- traindata <- cd_train  -->
+<!-- viralvars <- c("vl_2019", "vl_2021", "vl_2022", "vl_2023")  -->
+<!-- logbase <- 10  -->
+<!-- seed <- 1501  -->
+<!-- repetitions <- 11  -->
+<!-- gridsize <- 10 -->
+<!-- obj_mod <- -->
+<!--   cd_ens(outcome, traindata, viralvars, logbase, seed, -->
+<!--          repetitions, gridsize) -->
+<!-- testdata <- cd_test -->
+<!-- predicted <- ".pred" -->
+<!-- obj_mod |>  -->
+<!--   cd_fit(outcome, testdata, predicted, TRUE) -->
+<!-- ``` -->
+
+<!-- ```{r cd7, echo=FALSE, message=FALSE, warning=FALSE, eval=TRUE, tab.cap="Mejora en el ajuste empleando aprendizaje por conjuntos."} -->
+<!-- # data("cd_obj1", package = "viruslearner") -->
+<!-- # data("cd_test", package = "viruslearner") -->
+<!-- # testdata <- cd_test -->
+<!-- # outcome <- "cd_2023" -->
+<!-- # predicted <- ".pred" -->
+<!-- # cd_obj1 |> cd_fit(outcome, testdata, predicted, TRUE) -->
+<!-- library(viruslearner) -->
+<!-- data("fens_fit1", package = "viruslearner") -->
+<!-- fens_fit1 |>  -->
+<!--   kable() -->
+<!-- ``` -->
+
+<!-- ```{r cdstack, echo=TRUE, message=FALSE, warning=FALSE, eval=FALSE} -->
+<!-- obj_mod |>  -->
+<!--   cd_stack() -->
+<!-- ``` -->
+
+<!-- ### Qvirus -->
+
+
+## Álgebra Lineal Básica
+
+El objetivo de esta sección es sentar las bases para la manipulación eficiente de vectores y operadores en aplicaciones cuánticas, particularmente aquellas relacionadas con la construcción de operadores elementales. Estas herramientas serán esenciales en secciones posteriores para la implementación de algoritmos cuánticos y la estimación de parámetros en modelos bioinformáticos basados en juegos cuánticos.
+
+### Números Complejos
+
+Los números complejos ($C$) son una extensión del sistema de números reales ($R$) que incluyen la unidad imaginaria, denotada como *i*, donde *i² = -1*. Un número complejo *z* se expresa generalmente en la forma:
+
+\begin{equation*} \label{cplx}
+    z = a + bi, 
+\end{equation*}
+
+donde *a* es la parte real y *b* es la parte imaginaria, ambos pertenecientes al conjunto de los números reales (*a*, *b* $\in$ $R$).
+ 
+Los números complejos son fundamentales para la mecánica cuántica, que es la base de la computación cuántica. Las amplitudes de probabilidad en los cúbits son números complejos, y las operaciones cuánticas se describen mediante matrices con elementos complejos.
+
+**Operaciones Básicas:**
+
+   * **Suma:** (*a* + *bi*) + (*c* + *di*) = (*a* + *c*) + (*b* + *d*)*i*
+   * **Multiplicación:** (*a* + *bi*) (*c* + *di*) = (*ac* - *bd*) + (*ad* + *bc*)*i*
+   * **Conjugado:** El conjugado de *z* = *a* + *bi* es *z*\* = *a - bi*.
+   * **Módulo:** El módulo (o norma) de *z* = *a* + *bi* es |*z*| = $\sqrt{(a^2 + b^2)}$.
+
+
+En R, los números complejos se pueden representar y manipular directamente:
+
+```{r, echo =TRUE}
+z <- complex(real = 12, imaginary = 7)
+``` 
+
+Esto devuelve la solución como $12 + 7i$, donde `Re(z)` es la parte real del número complejo y `Im(z)` es la parte imaginaria del número complejo.
+
+Un número complejo $a + bi$ se puede representar en el plano complejo, donde el eje $x$ se denomina eje real y el eje $y$, eje imaginario. Usando el Teorema de Pitágoras y las propiedades de los números complejos y de su conjugado, para calcular la distancia desde el origen $(0, 0)$ hasta el punto $z = a + bi$, sea esta distancia $r = \sqrt{a^2 + b^2} = \sqrt{zz^*}$.
+
+Al dibujar $r$, se encuentra que forma un ángulo $\theta$ con el eje real positivo. Este ángulo se denomina argumento del número complejo y se obtiene como `Arg(z)`.
+
+Otros ejemplos básicos para tratar con software y números complejos los da @Esguerra-Prieto2018-dn.
+
+### Notación de Dirac
+
+La notación de Dirac, también conocida como notación bra-ket, es un sistema de notación estándar para describir estados cuánticos, ampliamente utilizado en mecánica cuántica y computación cuántica. La notación de Dirac simplifica enormemente la representación y manipulación de estados y operadores cuánticos. Facilita la escritura de expresiones complejas y la comprensión de los conceptos subyacentes. 
+
+  - Ket: Un ket, denotado como $|\psi\rangle$, representa un vector columna en un espacio de Hilbert complejo. En computación cuántica, $|\psi\rangle$ típicamente representa un estado cuántico. Si tenemos un ket en un espacio vectorial de dimensión $n$, se puede representar como:
+
+\begin{equation*} \label{ket}
+    |\psi \rangle = \begin{bmatrix} a_1 \\ a_2 \\ \vdots \\ a_n \end{bmatrix} = [ a_1 \,\,\ a_2 \,\,\ \dots \,\,\ a_n ]^{\intercal}, 
+\end{equation*}
+
+
+donde $a_1, a_2, ..., a_n$ son números complejos y $^{\intercal}$ denota la transpuesta de un vector.
+
+
+  - Bra: Un bra, denotado como $\langle \psi|$, es un vector fila, que es la transpuesta conjugada (o adjunta) del ket $| \psi \rangle$. Esto significa que si:
+
+\begin{equation*} \label{bra}
+    | \psi \rangle = [ a_1 \,\,\ a_2 \,\,\ \dots \,\,\ a_n ]^{\intercal}, 
+\end{equation*}
+
+entonces:
+
+\begin{equation*} \label{bra2}
+    \langle \psi | = [a_1^* \,\,\ a_2^* \,\,\ \dots \,\,\ a_n^*], 
+\end{equation*}
+
+
+donde $a_1^*, a_2^*, ..., a_n^*$ son los conjugados complejos de $a_1, a_2, ..., a_n$.
+
+
+
+
+  - Bra-Ket (Producto Interno): La notación $\langle \psi | \phi \rangle$ representa el producto interno (escalar) entre los estados $| \phi \rangle$ y $\langle \psi |$. El resultado es un número complejo.  Si:
+  
+\begin{equation*} \label{braket}
+    | \psi \rangle = [ a_1 \,\,\ a_2 \,\,\ \dots \,\,\ a_n ]^{\intercal}, 
+\end{equation*}  
+
+y
+
+\begin{equation*} \label{braket2}
+    | \phi \rangle = [ b_1 \,\,\ b_2 \,\,\ \dots \,\,\ b_n ]^{\intercal}, 
+\end{equation*}
+
+entonces:
+
+\begin{equation*} \label{braket3}
+    \langle \psi | \phi \rangle = [ a_1^* b_1 \,\,\ a_2^* b_2 \,\,\ \dots \,\,\ a_n^* b_n ]^{\intercal}. 
+\end{equation*}
+
+
+
+  - Ket-Bra (Producto Externo): La notación $|\psi\rangle \langle \phi |$ representa un operador lineal (una matriz) que mapea el estado $|\phi\rangle$ al estado $|\psi\rangle$. Por ejemplo, si
+
+\begin{equation*} \label{ketbra}
+    |\psi\rangle = \begin{bmatrix} a \\ b \end{bmatrix} \,\,\ \langle\phi| = \begin{bmatrix} c^* & d^* \end{bmatrix}, 
+\end{equation*}
+
+
+entonces:
+
+\begin{equation*} \label{ketbra2}
+    |\psi\rangle\langle\phi| = \begin{bmatrix} a \\ b \end{bmatrix} \begin{bmatrix} c^* & d^* \end{bmatrix} = \begin{bmatrix} ac^* & ad^* \\ bc^* & bd^* \end{bmatrix}. 
+\end{equation*}
+
+### Producto Tensorial
+
+Dados los kets $|\psi \rangle$ y $|\phi\rangle$, su producto tensorial es otro ket definido como:
+
+\begin{equation} \label{tens}
+    |\psi \rangle \otimes |\phi\rangle. 
+\end{equation}
+
+Este nuevo vector representa el estado conjunto de dos sistemas cuánticos. Sean, por ejemplo:
+
+\begin{equation*} \label{tens2}
+    |\psi\rangle = [a \,\,\ b]^{\intercal}, \,\,\ |\phi\rangle = [c \,\,\ d]^{\intercal}, 
+\end{equation*}
+
+entonces:
+
+\begin{equation*} \label{tens3}
+    |\psi \rangle \otimes |\phi\rangle = [a \,\,\ b]^{\intercal} \otimes [c \,\,\ d]^{\intercal} = [ac \,\,\ ad \,\,\ bc \,\,\ bd]^{\intercal}. 
+\end{equation*}
+
+Del producto tensorial de matrices y tensores, y su aplicación en el aprendizaje automático y el procesamiento de señales, se pueden extraer algunas ideas relevante para la noción básica del producto tensorial. En  se utiliza extensivamente el concepto de producto tensorial (o producto de Kronecker) para matrices, lo cual es una extensión de la idea del producto tensorial de vectores presentada. 
+
+En , aunque se enfoca en el "t-product" (tensor-tensor product) que es diferente al producto tensorial estándar, también maneja operaciones con tensores que generalizan las operaciones con matrices. Esto proporciona un contexto más amplio de cómo las ideas de álgebra lineal se extienden a objetos de orden superior (tensores).
+
+Esta definición generaliza la idea de "multiplicar" cada elemento de un vector por otro vector, llevándolo al caso de las matrices. Dadas dos matrices $A \in C^{m\times n}$ y $B \in C^{p\times q}$, su producto tensorial o producto de Kronecker, es la matriz:
+
+\begin{equation*} \label{tens4}
+    A \otimes B =
+\begin{bmatrix}
+a_{11}B & a_{12}B & \dots & a_{1n}B \\
+a_{21}B & a_{22}B & \dots & a_{2n}B \\
+\vdots & \vdots & \ddots & \vdots \\
+a_{m1}B & a_{m2}B & \dots & a_{mn}B
+\end{bmatrix}
+\in \mathbb{C}^{mp \times nq}. 
+\end{equation*}
+
+### Matrices Unitarias y Hermíticas {#sec:uh}
+
+En álgebra lineal, una matriz unitaria $U \in C^{n \times n}$ satisface la relación fundamental:
+
+\begin{equation*} \label{uh}
+    U^{\dagger}U = UU^{\dagger} = I,
+\end{equation*}
+
+donde $U^{\dagger}$ denota el conjugado transpuesto de $U$. Esta propiedad implica que las matrices unitarias conservan la norma euclidiana, siendo analogía compleja de las matrices ortogonales reales. En cómputo cuántico, las matrices unitarias son cruciales porque representan operaciones cuánticas (puertas cuánticas) que preservan la probabilidad.
+
+Para, expresiones del conjugado de matrices y vectors, se tiene la conversión entre bras y kets:
+
+\begin{equation*} \label{uh2}
+    |\psi\rangle^{\dagger} = \langle\psi|,
+\end{equation*}
+
+\begin{equation*} \label{uh3}
+    \langle\psi|^{\dagger} = |\psi\rangle.
+\end{equation*}
+
+Un ejemplo simple es la puerta de Hadamard ( H ), que se usa para crear superposiciones:
+
+\begin{equation*} \label{uh4}
+    H = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}.
+\end{equation*}
+
+
+Una matriz hermítica (o Hermitiana), por otro lado, cumple que $H = H^{\dagger}H = H^{\dagger}$, es decir, es igual a su conjugado transpuesto. Estas matrices son centrales en mecánica cuántica, ya que sus valores propios son reales y sus vectores propios forman una base ortonormal. Los observables en mecánica cuántica, como la energía o el espín, están representados por operadores hermitianos. Por ejemplo, la matriz de Pauli-Z ( Z ):
+
+\begin{equation*} \label{uh5}
+    Z = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix},
+\end{equation*}
+
+
+es hermítica y representa la medición del espín a lo largo del eje z de un qubit. Sus valores propios (+1 y -1) corresponden a los posibles resultados de la medición.
+
+Una matriz puede ser simultáneamente unitaria y hermítica. En estos casos, cumple:
+
+\begin{equation*} \label{uh6}
+    U^{\dagger} = U = U-1 \Rightarrow U^2 = I.
+\end{equation*}
+
+Este tipo de matrices aparecen frecuentemente en la implementación de reflecciones de Householder, una técnica usada para transformar un vector complejo arbitrario $x$ en un múltiplo escalar de $e_1$ (el primer vector de la base canónica). Como lo discute @Lehoucq1996-ff, estas matrices pueden escribirse como:
+
+\begin{equation*} \label{uh7}
+    U = I-2ww^{\dagger},
+\end{equation*}
+
+donde $w \in C^n$ y $||w||=1$. Esta formulación asegura que $U$ es tanto unitaria como hermítica, lo que las convierte en operadores altamente estables para aplicaciones numéricas como la factorización QR y la reducción a forma de Hessenberg, necesarias en algoritmos de valores propios .
+
+Estas matrices son fundamentales porque permiten la transformación de matrices sin necesidad de almacenar $U$ de forma explícita. Como se deduce de la expresión:
+
+\begin{equation*} \label{uh8}
+    UA = A-2w(w^{\dagger}A),
+\end{equation*}
+
+solo se requiere el cálculo del producto matriz-vector $w^{\dagger}Aw^{\dagger}A$ y una actualización de rango uno, lo cual es eficiente tanto en tiempo como en espacio computacional.
+
+El subprograma CLARFG de LAPACK implementa una versión de esta transformación, optimizada para minimizar errores numéricos en operaciones de punto flotante.  presenta cuatro variantes para construir estas matrices, incluyendo enfoques históricos como el de @Mitchell1967-ma y los métodos modernos de LINPACK y LAPACK.
+
+### Matriz Adjunta
+
+El concepto de la adjunta, históricamente ligado a la simplificación de ecuaciones diferenciales (Lagrange, según @Luchini2024-ox), tiene una aplicación crucial en el álgebra lineal, especialmente en la manipulación de matrices y vectores.  
+
+Considérese un sistema lineal discreto definido por:
+
+\begin{equation} \label{adj}
+    x = Hu,
+\end{equation}
+
+donde $x$ es un vector de dimensión $M$, $u$ es un vector de dimensión $N$, y $H$ es una matriz de $M \times N$. En computación cuántica, esta ecuación podría representar la aplicación de una secuencia de puertas cuánticas ( H ) a un estado inicial ( $|u\rangle$ ) para obtener un estado final ( $|x\rangle$ ).
+
+Si el objetivo es calcular una función lineal escalar $J$ de $x$, expresada como:
+
+\begin{equation} \label{adj2}
+    J = yx,
+\end{equation}
+
+donde $y$ es un vector de coeficientes de dimensión $M$, el cálculo directo implica la evaluación secuencial de (\ref{adj}) y (\ref{adj2}). Sin embargo, se puede optimizar este proceso utilizando la adjunta (@Luchini2024-ox).  
+
+Sustituyendo (\ref{adj}) en (\ref{adj2}), se obtiene:
+
+\begin{equation} \label{adj3}
+   J = yHu = v^{\intercal}u,
+\end{equation}
+
+
+donde $v^{\intercal} = yH$, o equivalentemente:
+
+\begin{equation} \label{adj4}
+   v = H^{\intercal}y.
+\end{equation}
+ 
+Aquí, $H^{\intercal}$ denota la transpuesta de la matriz $H$.  
+
+La Ecuación (\ref{adj4}) define el problema adjunto de (\ref{adj}).  Calcular $v$ a partir de $y$ tiene la misma complejidad computacional que aplicar (\ref{adj}), pero una vez calculado $v$, se puede obtener $J$ para diferentes valores de $u$ con un costo computacional menor. En un algoritmo cuántico, si H representa una red de puertas cuánticas, $|u\rangle$ es el estado inicial, $|x\rangle$ es el estado final, e $y$ define una medición, entonces $v$ permite calcular el valor esperado de esa medición de manera eficiente.
+
+Además de la transpuesta, existe la adjunta hermitiana, que es particularmente relevante en espacios de Hilbert (@Fleming1974-uz). Para vectores de dimensión finita, un producto interno general se define como:  
+
+\begin{equation} \label{adj5}
+   \langle x_1, x_2 \rangle = x_1^* Qx_2,
+\end{equation}
+
+donde $x^*$ denota la conjugada transpuesta de $x$, y $Q$ es una matriz hermitiana definida positiva. En el contexto de la computación cuántica, $Q$ a menudo es la matriz identidad $I$ cuando se usa la base computacional estándar, y el producto interno se simplifica al producto punto entre vectores. El producto interno $\langle \psi | \phi \rangle$ entre dos estados cuánticos $|\psi\rangle$ y $|\phi\rangle$ da la amplitud de probabilidad de que el sistema en el estado $|\phi\rangle$ se mida en el estado $|\psi\rangle$.  
+
+En este contexto, las Ecuaciones (\ref{adj2}) y (\ref{adj5}) pueden reescribirse como:
+
+\begin{equation} \label{adj6}
+   J = \langle y, x \rangle = \langle v, u \rangle,
+\end{equation}
+
+donde,
+
+\begin{equation} \label{adj7}
+   y = y^* Q,  \,\,\,\,\,\ v = v^* Q,
+\end{equation}
+
+y $v$ se denomina adjunto hermitiano.  
+
+El concepto de adjunta, especialmente la adjunta hermitiana, es fundamental en diversas aplicaciones y, por lo tanto, se implementa en varias herramientas de software. Algunos ejemplos incluyen:
+
+  - Paquete pdSpecEst: Este paquete de R [@pdSpecEst] proporciona herramientas para el análisis de matrices definidas positivas hermitianas, como matrices de covarianza y matrices de densidad espectral. Permite realizar transformadas wavelet intrínsecas y análisis exploratorio de datos en el espacio de estas matrices.
+    
+  - Paquete QuantumOps: Este paquete de R implementa operaciones de álgebra lineal utilizadas en computación cuántica y algoritmos cuánticos. Incluye funciones para determinar si una matriz es hermitiana, lo cual es crucial en mecánica cuántica. La función `hermitian(m)` verifica si una matriz `m` es hermitiana comparándola con su adjunta [@QuantumOps]. 
+
+### Valores y Vectores Propios
+
+Los valores y vectores propios son conceptos fundamentales que describen las propiedades intrínsecas de una matriz. Dado una matriz $A \in C^{n \times n}$, un vector propio ( $|\psi\rangle \neq 0$ ) es un vector que, cuando se multiplica por $A$, solo cambia por un factor escalar $\lambda$, llamado valor propio:
+
+\begin{equation*} \label{eig}
+   A|\psi\rangle = \lambda |\psi\rangle.
+\end{equation*}
+
+Esto se puede reescribir como:
+
+\begin{equation*} \label{eig2}
+   (A - \lambda I)|\psi\rangle = 0,
+\end{equation*}
+
+donde $I$ es la matriz identidad de $n \times n$. Los valores propios $\lambda$ son las soluciones de la ecuación característica:
+
+\begin{equation*} \label{eig3}
+   \text{det}(A - \lambda I) = 0.
+\end{equation*}
+
+Los valores y vectores propios son esenciales porque los operadores que representan observables (como la energía o el espín) tienen valores propios que corresponden a los posibles resultados de una medición, y los vectores propios corresponden a los estados cuánticos que dan esos resultados.
+
+Considerando la matriz de Pauli-Z, para encontrar sus valores propios, se resuelve: 
+
+\begin{equation*} \label{eig4}
+   \text{det}(Z - \lambda I) = \text{det} \begin{bmatrix} 1 - \lambda & 0 \\  0 & -1 - \lambda \end{bmatrix} = (1 - \lambda)(-1 - \lambda) = 0.
+\end{equation*}
+
+Esto da $\lambda_1 = 1$ y  $\lambda_2 = -1$. Los vectores propios correspondientes son $|0\rangle = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$ y $|1\rangle = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$, respectivamente. Estos estados representan los posibles resultados de medir el espín de un qubit a lo largo del eje $z$.
+
+Las bibliotecas de álgebra lineal como LAPACK y SciPy  proporcionan funciones eficientes para calcular valores y vectores propios. Las bibliotecas de cómputo cuántico como Qiskit  utilizan estas operaciones para simular y ejecutar algoritmos cuánticos.
+
+### Traza de una Matriz
+
+La traza de una matriz cuadrada $A \in C^{n \times n}$ se define como la suma de los elementos de su diagonal principal:
+
+\begin{equation} \label{tr}
+  \text{tr}(A) = \sum_{i=1}^{n} a_{ii}.
+\end{equation}
+
+La traza tiene varias propiedades útiles, incluyendo la invariancia cíclica:
+
+\begin{equation*} \label{tr2}
+  \text{tr}(ABC) = \text{tr}(BCA) = \text{tr}(CAB).
+\end{equation*}
+
+La traza se utiliza en varias operaciones, como calcular la fidelidad entre estados cuánticos o la pureza de un estado. Por ejemplo, la pureza de un estado cuántico $\rho$ (representado por una matriz de densidad) se calcula como $\text{tr}(\rho^2)$. Un estado puro tiene una pureza de 1, mientras que un estado mixto tiene una pureza menor que 1.
+
+Consideremos un estado mixto de un qubit:
+
+\begin{equation*} \label{tr3}
+  \rho = \frac{1}{2} \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.
+\end{equation*}
+
+La pureza de este estado es:
+
+\begin{equation*} \label{tr4}
+  \text{tr}(\rho^2) = \text{tr} \left( \frac{1}{4} \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} \right) = \frac{1}{4} + \frac{1}{4} = \frac{1}{2}.
+\end{equation*}
+
+La traza es una operación básica en álgebra lineal y está implementada en bibliotecas como NumPy [@Harris2020-kg] y TensorFlow [@Abadi2016-vd]. En computación cuántica, las bibliotecas de simulación cuántica la utilizan para calcular propiedades de los estados cuánticos. En la teoría de la información cuántica, la traza se utiliza para definir medidas de entrelazamiento y correlaciones cuánticas. Como en @Horodecki2009-vx, donde se explora cómo calcular eficientemente la traza en sistemas cuánticos de gran escala para aplicaciones en la caracterización de dispositivos cuánticos y la verificación de circuitos cuánticos.
+
+### Espacios de Hilbert
+
+En el contexto de la mecánica cuántica y, por extensión, de la computación cuántica, el concepto de Espacio de Hilbert es fundamental. Un espacio de Hilbert ($\mathcal{H}$) es un espacio vectorial complejo con un producto interno que es completo (es decir, cada sucesión de Cauchy en el espacio converge a un punto en el mismo espacio). Esta propiedad de completitud es crucial porque permite realizar operaciones de límite y convergencia, esenciales para el análisis de estados cuánticos y la evolución temporal.
+
+Formalmente, 
+
+En computación cuántica, los estados de un sistema se representan como vectores en un espacio de Hilbert. Por ejemplo, un qubit individual, que puede estar en una superposición de los estados $|0\rangle$ y $|1\rangle$, se representa como un vector en un espacio de Hilbert bidimensional. Para un sistema de n qubits, el espacio de Hilbert es de $2^n$ dimensiones, y los estados se representan como vectores en este espacio.
+
+El producto interno en un espacio de Hilbert permite calcular la "proyección" de un estado sobre otro, lo que en mecánica cuántica se interpreta como la amplitud de probabilidad de medir un estado en particular. Por ejemplo, la probabilidad de que un sistema en el estado $|\psi\rangle$ se encuentre en el estado $|\phi\rangle$ después de una medición está dada por $|\langle \phi | \psi \rangle|^2$.
+
+Las operaciones cuánticas, como las puertas cuánticas, se representan como operadores unitarios que actúan sobre los vectores en el espacio de Hilbert, preservando su norma y, por lo tanto, la probabilidad total del sistema. Los observables, es decir, las cantidades físicas que se pueden medir (como la energía o el espín), se representan mediante operadores hermitianos (o autoadjuntos) en este espacio.
+
+La notación de Dirac (o notación "bra-ket") se emplea para representar los elementos de un espacio de Hilbert. Además, la comprensión de los espacios de Hilbert es esencial para definir formalmente un juego cuántico Q, donde $\mathcal{H}$ se establece como el espacio de Hilbert en el que se desarrollan las estrategias y los estados de los jugadores.
+
+## Complejidad Computacional
+
+En el desarrollo de software, es crucial entender la eficiencia de los algoritmos para crear código optimizado. Para evaluar esta eficiencia, se usa la complejidad computacional, una métrica que predice cómo se escalan los requisitos de recursos de un programa (como el tiempo de ejecución y la memoria) a medida que aumenta el tamaño del problema, $n$. Esto es diferente del rendimiento, que mide el consumo real de recursos en una máquina específica y puede variar según el hardware y el compilador. La complejidad se centra en la tasa de crecimiento, no en los valores absolutos.
+
+La notación $\mathcal{O}$-grande, o de "orden grande", es una herramienta principal para clasificar algoritmos según su complejidad. Esta notación describe el peor escenario del tiempo de ejecución o espacio en memoria requerido, expresándolo como una función del tamaño de la entrada, $n$. Formalmente, una función $f$ es de orden $\mathcal{O}$-grande de otra función $g$ si existen constantes positivas $c$ y $k$ tales que $f(n) \leq cg(n)$ para toda $n\geq k$. 
+
+Al analizar la complejidad, no importa el número exacto de operaciones, sino la relación entre este número y el tamaño del problema. El tiempo de ejecución de un algoritmo es proporcional al número de operaciones básicas que realiza, como una suma, una asignación o una comparación. Para valores grandes de $n$, los términos de orden inferior y las constantes se vuelven insignificantes, por lo que se omiten en la notación $\mathcal{O}$-grande. Por ejemplo, una complejidad de $\mathcal{O}(n^2+n+10)$ se simplifica a $\mathcal{O}(n^2)$.
+
+Considérese la función $f(n)=n^2+3n+4$. Esta función no puede ser $\mathcal{O}(n)$, ya que, suponiendo que fuera $\mathcal{O}(n)$, como para $n\geq 1$ se puede dividir entre $n$ ambas partes de la desigualdad, se tiene que del lado izquierdo $n+3+\frac{4}{n} \rightarrow \infty$ conforme $n \rightarrow \infty$, mientras que el lado derecho se simplifica a $c$, por lo que $\infty \geq c$ para cualquier $c$ y cualquier $n\geq k$. Sin embargo $f$ es $\mathcal{O}(n^2)$, ya que $n^2+3n+4 < n^2+3n^2+4n^2=8n^2$. Así, para toda $n\geq k=2$, se tiene que $f(n)<8n^2$, con $c=8$.
+
+### Reglas para el Análisis de Complejidad
+
+Para estimar la complejidad de un algoritmo, se pueden aplicar las siguientes reglas:
+
+  1. Secuencia de sentencias. La complejidad total es la suma de las complejidades de cada sentencia. Si las sentencias son simples y solo involucran operaciones básicas, su complejidad es constante, $\mathcal{O}(1)$.
+
+  2. Estructuras condicionales: Para una sentencia `if-else`, la complejidad en el peor caso es la del bloque de código más lento. Si un bloque es $\mathcal{O}(1)$ y el otro es $\mathcal{O}(n)$, la sentencia completa será $\mathcal{O}(n)$.
+  
+  3. Bucles simples: La complejidad es el número de iteraciones del bucle multiplicado por la complejidad de las operaciones dentro de él. Un bucle que se ejecuta $n$ veces con operaciones de $\mathcal{O}(1)$ tiene una complejidad de $\mathcal{O}(n)$. 
+  
+  4. Bucles anidados: La complejidad es el producto de las iteraciones de cada bucle. Dos bucles anidados que se ejecutan $n$ veces cada uno resultan en una complejidad de $\mathcal{O}(n^2)$.
+  
+  5. Llamadas a funciones: La complejidad de una sentencia que llama a una función debe incluir la complejidad de la función misma. Si un bucle llama a una función con complejidad $\mathcal{O}(k)$, la complejidad total será $n\times\mathcal{O}(k)$.
+
+### Ejemplos de Complejidad Temporal
+
+A continuación se presentan ejemplos de distintas complejidades temporales, ilustrando cómo el diseño del algoritmo impacta directamente en su eficiencia.
+
+#### Complejidad Constante: $\mathcal{O}(1)$
+
+La complejidad temporal $\mathcal{O}(1)$ se refiere a un tiempo constante que tarda un algoritmo en correr, independiente del tamaño del parámetro de entrada. Como ejemplos se puede considerar la impresión de una cadena o la impresión de la primera entrada de un vector.
+
+```{r o1}
+o1_v <- function(n){
+  n[1]
+}
+```
+
+```{r beo1, echo=TRUE}
+library(bench)
+bench::mark(o1_v(1:2), o1_v(1:2000))
+```
+
+#### Complejidad Exponencial: $\mathcal{O}(2^n)$
+
+La complejidad exponencial se encuentra en algoritmos cuyo tiempo de ejecución se duplica con cada incremento en el tamaño de la entrada. Un ejemplo clásico es la función recursiva de Fibonacci (`fibonacci_1`), que calcula valores repetidamente, resultando en un número de operaciones que crece exponencialmente con $n$.
+
+```{r fib1}
+fibonacci_1 <- function(n) {
+  fib <- function(k) {
+    if (k == 1) return(0)
+    if (k == 2) return(1)
+    return(fib(k - 1) + fib(k - 2))
+  }
+  sapply(1:n, fib)
+}
+```
+
+#### Complejidad Lineal: $\mathcal{O}(n)$
+
+En contraste, un algoritmo con complejidad lineal crece de manera proporcional al tamaño de la entrada. La implementación de Fibonacci mediante un bucle (`fibonacci_2`) es un ejemplo de esto, ya que cada término se calcula una sola vez, resultando en $n$ operaciones por llamada a la función.
+
+```{r fib2}
+fibonacci_2 <- function(n) {
+  fib <- numeric(n)   
+  fib[1] <- 0
+  if (n > 1) fib[2] <- 1
+  if (n > 2) {
+    for (i in 3:n) {
+      fib[i] <- fib[i-1] + fib[i-2]
+    }
+  }
+  return(fib)
+}
+```
+
+Al comparar ambas implementaciones de la secuencia de Fibonacci, se puede observar cómo el diseño del algoritmo es crucial para su eficiencia, demostrando que una solución recursiva, aunque conceptualmente sencilla, puede ser significativamente menos eficiente que una solución iterativa.
+
+```{r benc, echo=TRUE}
+bench::mark(fibonacci_1(1), fibonacci_2(1))
+```
+
+Otro ejemplo de complejidad lineal es la búsqueda lineal, que recorre cada elemento de una colección hasta encontrar una coincidencia. El tiempo de ejecución en el peor caso es $\mathcal{O}(n)$, ya que el elemento puede estar al final de la lista.
+
+```{r bl}
+busquedaLineal <- function(x, item) {
+    for (i in seq_along(x)) {
+        if (x[i] == item) {
+            return(i)
+        }
+    }
+}
+```
+
+La operación básica aquí es la prueba `x[i] == item`. Se tarda exactamente una unidad de tiempo en recorrer cada elemento, y el peor escenario posible es si el objetivo se encuentra al final del arreglo. En otras palabras, el límite superior para el número de pruebas `x[i] == item` es $n$. En la búsqueda lineal, el caso más rápido se da si el elemento a buscar es el primero, y el más lento si es el último. Si se busca un elemento que s el último, lo que resulta en un tiempo de ejecución del programa más lento.
+
+#### Complejidad Logarítmica: $\mathcal{O}(\log(n))$
+
+La complejidad $\mathcal{O}(\log(n))$ ocurre cuando el tiempo de ejecución de un algoritmo crece lentamente respecto al tamaño del parámetro de entrada. Como ejemplo se puede analizar la búsqueda binaria, ya que en el peor escenario el tiempo de ejecución la búsqueda toma la mitad del espacio de búsqueda (en paticular $log_2(n)$). 
+
+```{r bs}
+busquedaBinaria = function(x,item) {
+  low <- 1
+  high <- length(x)
+  while (low <= high){
+    mid <- as.integer(round((low + high) / 2)) 
+    if (abs(x[mid] - item) ==0) {
+      return(mid) # se ha encontrado el elemento
+    } else if (x[mid] < item) {
+      low <- mid + 1 # el elemento está en la mitad inferior del vector
+    } else {
+      high <- mid - 1 # el elemento está en la mitad superior del vector
+    }
+  } # repetir hasta encontrar el elemento
+  return(0)
+}
+```
+
+```{r, echo=FALSE}
+knitr::include_graphics("bb_vs_bl.png")
+```
+
+#### Complejidad Cuadrática: $\mathcal{O}(n^2)$
+
+La complejidad cuadrática ocurre cuando el tiempo de ejecución es proporcional al cuadrado de la entrada. Un ejemplo típico es un bucle anidado, donde las operaciones del bucle interno se ejecutan $n$ veces por cada iteración del bucle externo. Si ambos bucles recorren $n$ elementos, la operación central se ejecuta $n\times n=n^2$ veces.
+
+```{r ba}
+bucleAnidado <- function(n) {
+    for (i in 1:n) {
+        for (j in 1:n) {
+            print(paste("i:", i, "j:", j))
+        }
+    }
+}
+```
+
+La operación básica es `print(paste("i:", i, "j:", j))`, que se ejecutará $n^2$ veces.
+
+```{r, echo=FALSE}
+knitr::include_graphics("ba_vs_bb_vs_bl.png")
+```
+
+### Otras Notaciones de Complejidad
+
+Además de la notación $\mathcal{O}$-grande, existen otras para describir los límites del tiempo de ejecución de un algoritmo.
+
+  - Notación $\Omega$-grande: Representa una cota inferior en la complejidad. Una función $f$ está en $\Omega(g(n))$ si existen constantes positivas $c$ y $k$ tales que $f(n)\geq cg(n)$ para toda $n>k$. Es decir, el algoritmo siempre se ejecutará en al menos $cg(n)$ pasos.
+
+  - Notación $\Theta$-grande: Se conoce como la cota ajustada. Un algoritmo está en $\Theta(g(n))$ si su complejidad está acotada tanto por arriba como por abajo por la misma función $g$. Formalmente, $f$ es $\Theta(g(n))$ si existen constantes positivas $c_1,c_2,k$ tales que $c_1g(n)\leq f(n)\leq c_2g(n)$ para toda $n\geq k$. Esto significa que el crecimiento de $f$ es exactamente proporcional al de $g$.
+
+Un excelente ejemplo de la notación $\Theta$-grande es la búsqueda binaria, que tiene una complejidad de $\mathcal{O}(\log(n))$, $\Omega(\log(n))$ y, por lo tanto, $\Theta(\log(n))$. Este algoritmo encuentra un elemento en un vector ordenado dividiendo repetidamente el espacio de búsqueda a la mitad, lo que lo hace mucho más eficiente que una búsqueda lineal para conjuntos de datos grandes. El número de comparaciones es igual a $\lfloor\log_2(n)\rfloor+1$. Por arriba, $f(n)\leq\log_2(n)+1\leq2\log_2(n)$, por lo que es $\mathcal{O}(\log(n))$. Por abajo, $f(n)\geq\log_2(n)$, por lo que es $\Omega(\log(n))$. Al estar acotada por la misma función tanto por arriba como por abajo, la búsqueda binaria es $\Theta(\log(n))$.
+
+Para corroborar $\mathcal{O}(\log n)$ experimentalmente se generan vectores ordenados de tamaños crecientes $n$, se mide el tiempo de búsqueda de un elemento con búsuqeda binaria y se grafica el tiempo contra $\log_2(n)$. Si el algoritmo es $\mathcal{O}(\log n)$, el gráfico debería ser aproximadamente lineal con $\log_2(n)$.
+
+```{r, echo=FALSE}
+knitr::include_graphics("bb_log2n.png")
+```
+
+Como otro ejemplo, para la función lineal $f(n)=3n+2$, por arriba $f(n)\leq5n$, por lo que $f$ es $\mathcal{O}(n)$. Por abajo, $f(n)\geq3n$, y así $f$ es $\Omega(n)$. Entonces $f$ es $\Theta(n)$. Intuitivamente $\mathcal{O}(n)$ dice que $f$ no crece más rápido que $n$, $\Omega(n)$ dice que $f$ crece más lento que $n$ y $\Theta(n)$ dice que $f$ crece exactamente como $n$, dentro de un rango constante.
+
+### Teoría de la Complejidad Computacional y Clases de Problemas
+
+Más allá de la complejidad de algoritmos individuales, la teoría de la complejidad computacional clasifica los problemas en categorías basadas en los recursos que requieren para ser resueltos. Estas clases de complejidad nos permiten entender la dificultad inherente de un problema, sin importar el algoritmo específico que se utilice. Las notaciones $\mathcal{O}, \Omega$ y $\Theta$ describen el crecimiento de una función (el algoritmo), mientras que la teoría de la complejidad clasifica el crecimiento de la dificultad de los problemas mismos.
+
+Las categorías más conocidas son:
+
+  - Clase $\mathbf{P}$ (Tiempo Polinomial): Esta clase agrupa los problemas de decisión que pueden ser resueltos por un algoritmo determinista en tiempo polinomial, es decir, con una complejidad de $\mathcal{O}(n^k)$ para alguna constante $k$. Los problemas en $\mathbf{P}$ son considerados computacionalmente "fáciles" o "tratables". La búsqueda lineal o la búsqueda binaria, que tienen complejidades de $\mathcal{O}(n)$ y $\mathcal{O}(\log(n))$ respectivamente, son ejemplos de algoritmos que resuelven problemas en la clase $\mathbf{P}$.
+
+  - Clase $\mathbf{NP}$ (Tiempo Polinomial no Determinista): Contiene problemas de decisión para los cuales, si se da una solución, se puede verificar su validez en tiempo polinomial. Esto no significa que encontrar la solución sea fácil; de hecho, para la mayoría de los problemas $\mathbf{NP}$, no se conocen algoritmos de tiempo polinomial para resolverlos. La diferencia clave es que, una vez que se tiene una "respuesta", la confirmación es rápida. Un ejemplo clásico es el problema del subconjunto suma: dado un conjunto de números, ¿existe un subconjunto cuya suma sea cero? Si se da un subconjunto específico, es trivial verificar en tiempo lineal si su suma es cero. Sin embargo, encontrar ese subconjunto puede ser muy difícil.
+  
+  - Clase $\mathbf{NP}$-completa ($\mathbf{NP}-C$): Esta es una subcategoría crucial de la clase $\mathbf{NP}$. Los problemas $\mathbf{NP}-C$ son considerados los "rompecabezas maestros" de la informática, ya que son los más difíciles dentro de la clase $\mathbf{NP}$. Lo que los hace especiales es que están intrínsecamente conectados: si se encontrara un algoritmo eficiente (en tiempo polinomial) para resolver solo uno de ellos, ese mismo método podría usarse para resolver todos los demás problemas de la clase $\mathbf{NP}$. Esto es posible porque cualquier problema en $\mathbf{NP}$. puede ser transformado rápidamente en un problema $\mathbf{NP}-C$.
+  
+  - Clase $\mathbf{NP}$-difícil ($\mathbf{NP}$-hard): Incluye problemas que son al menos tan difíciles como los problemas $\mathbf{NP}-C$. La principal distinción es que no necesariamente tienen que ser problemas de decisión (con respuesta de "sí" o "no"). Un problema $\mathbf{NP}$-difícil podría ser un problema de optimización, donde se busca el valor óptimo. Un ejemplo famoso es el problema del viajante (encontrar la ruta más corta para visitar todas las ciudades). Este no es un problema de decisión, pero es tan complejo como un problema NP-C, lo que lo coloca en esta categoría.
+  
+La complejidad computacional y las notaciones $\mathcal{O}, \Omega$ y $\Theta$ son herramientas fundamentales para entender y predecir el comportamiento de los algoritmos. A través de este análisis, se ha visto que el diseño del algoritmo es crucial, ya que incluso para el mismo problema, como la secuencia de Fibonacci, una solución recursiva puede tener una complejidad exponencial ($\mathcal{O}(2^n)$) mientras que una iterativa es lineal ($\mathcal{O}(n)$). Esto demuestra que el código optimizado no solo es más rápido en una máquina específica, sino que también escala de manera eficiente a medida que el tamaño del problema aumenta.
+
+Comprender la relación entre estas notaciones y las grandes clases de problemas, como $\mathbf{P}, \mathbf{NP}, \mathbf{NP}$-completo y $\mathbf{NP}$-difícil, brinda una visión más profunda de las limitaciones de la computación misma. Aunque la famosa pregunta de si $\mathbf{P}=\mathbf{NP}$ sigue sin respuesta, el estudio de estas clases permite clasificar los problemas según su dificultad inherente. Al final, el análisis de la complejidad no se trata solo de escribir código más rápido, sino de tomar decisiones informadas sobre la viabilidad de resolver un problema, eligiendo siempre la solución más eficiente para la tarea en cuestión.
 

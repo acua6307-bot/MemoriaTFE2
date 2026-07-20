@@ -3,4 +3,10 @@ output: pdf_document
 ---
 
 
-Escrito colocado al comienzo de una obra en el que se incluyen los agradecimientos.
+La realización de esta tesis ha sido posible gracias al apoyo constante, la inspiración y los conocimientos compartidos por muchas personas y herramientas fundamentales que me acompañaron durante este camino.
+
+En primer lugar, deseo expresar mi más profundo agradecimiento a mis directores/as y docentes, quienes con su guía y confianza me impulsaron a enfrentar retos conceptuales, metodológicos y técnicos con rigor y creatividad.
+
+Gracias también a mis compañeras y compañeros por sus conversaciones esclarecedoras, por sus preguntas difíciles y por ayudarme a mantener la curiosidad encendida.
+
+Finalmente, dedico este trabajo a mi familia y seres queridos, quienes con paciencia y cariño me acompañaron en este viaje. Su apoyo ha sido el verdadero entorno de desarrollo que hizo esta tesis posible.

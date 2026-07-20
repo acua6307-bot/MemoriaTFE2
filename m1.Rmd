@@ -1,0 +1,108 @@
+---
+title: "m1"
+author: "Juan Pablo Acuña González"
+date: "2025-10-08"
+output: html_document
+header-includes:
+  - \usepackage{xcolor}
+  - \usepackage{bbding}
+  - \usepackage{multirow}
+  - \definecolor{IPNRed}{RGB}{110,27,61}      % Guinda IPN
+  - \definecolor{CITEDIGreen}{RGB}{0,127,63} % Verde lima brillante
+  - \setbeamercolor{frametitle}{bg=IPNRed, fg=white}
+  - \setbeamercolor{block title}{bg=CITEDIGreen, fg=black}   % fuerza verde lima en bloques
+  - \setbeamercolor{block body}{bg=white, fg=black}          % fondo claro dentro de bloques
+  - \setbeamercolor{alerted text}{fg=CITEDIGreen}            % textos resaltados en verde lima
+  - \setbeamercolor{progress bar}{fg=CITEDIGreen,bg=gray!30} % barra de progreso en verde lima
+  - \usepackage{graphicx}
+  - \usepackage{tikz}
+  - |
+    \setbeamertemplate{footline}{
+      \leavevmode%
+      \vspace{0.4cm}
+      \hbox{%
+        \begin{beamercolorbox}[wd=.5\paperwidth,ht=3ex,dp=1ex,left]{author in head/foot}%
+          \includegraphics[height=0.9cm]{logo-ipn-guinda.jpg}\hspace{3mm}
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[wd=.5\paperwidth,ht=3ex,dp=1ex,right]{date in head/foot}%
+          \hspace{3mm}\includegraphics[height=0.9cm]{logo_citedi_ipn.png}
+        \end{beamercolorbox}}%
+      \vskip0pt%
+    }
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{tikz}
+\centering
+\small
+\begin{tikzpicture}[node distance=2.5cm, auto, >=stealth, align=center, thick]
+
+% Definición de estilos de nodos
+\tikzstyle{startend} = [rectangle, rounded corners, minimum width=4cm, minimum height=1cm, text centered, draw=black, fill=blue!10, text width=6cm]
+\tikzstyle{process} = [rectangle, minimum width=5cm, minimum height=1cm, text centered, draw=black, fill=gray!20, text width=6cm]
+\tikzstyle{hybrid} = [rectangle, minimum width=10cm, minimum height=2.5cm, text centered, draw=CITEDIGreen, very thick, fill=CITEDIGreen!20] % Bloque grande horizontal
+\tikzstyle{substep} = [rectangle, minimum width=2.5cm, minimum height=1cm, text centered, draw=black, fill=gray!10]
+
+% NODOS VERTICALES PRINCIPALES (4)
+% Bloque 1: Inicialización (Clásico)
+\node (Init) [startend] {\textbf{1. INICIALIZACIÓN (Clásico)}\\ Datos $F, y$ y Pre-cálculo de Expectation Values $\mathbf{E}_{X,Y,Z}$};
+
+% Bloque 2: Bucle Híbrido (Estructura Horizontal)
+% Usamos un rectangulo invisible como contenedor
+\node (LoopStart) [rectangle, draw=IPNRed, very thick, fill=IPNRed!10, minimum width=12.5cm, minimum height=3cm, below of=Init, yshift=-0.5cm] {};
+\node (LoopTitle) at (LoopStart.north) [anchor=north, yshift=-0.2cm, font=\bfseries\color{IPNRed}] {2. BUCLE: BÚSQUEDA DEL MEJOR CLASIFICADOR ($\mathbf{N_{\max}}$)};
+
+% Sub-Nodos dentro del Bucle Híbrido (Horizontal Flow)
+\node (Sample) [substep, minimum width=2.3cm, xshift=-4.5cm] at (LoopStart.center) {\textbf{A. Muestreo de 3 Features}\\ $\rightarrow$ Coeficientes $\mathbf{c}$ (Correlación)};
+\node (Hamiltonian) [substep, draw=CITEDIGreen, fill=CITEDIGreen!10, right of=Sample, xshift=1.2cm, minimum width=2.8cm] {\textbf{B. Hamiltoniano $\hat{\mathcal{H}}$}\\ $\hat{\mathcal{H}} = \sum c_i \hat{P}_i$};
+\node (Score) [substep, draw=CITEDIGreen, fill=CITEDIGreen!10, right of=Hamiltonian, xshift=1.2cm, minimum width=2.3cm] {\textbf{C. Score Cuántico}\\ $score = \sum c_i E_i$};
+\node (Threshold) [substep, right of=Score, xshift=1.2cm, minimum width=2.3cm] {\textbf{D. Optimización Clásica}\\ Búsqueda de Umbral $\tau \rightarrow \min \text{Error}$};
+
+% Flechas dentro del Bucle
+\draw[->, densely dotted, line width=0.5pt] (Sample) -- (Hamiltonian);
+\draw[->, densely dotted, line width=0.5pt] (Hamiltonian) -- (Score);
+\draw[->, densely dotted, line width=0.5pt] (Score) -- (Threshold);
+
+% Bloque 3: Decisión y Optimización
+\node (Decision) [startend, text width=6cm, fill=red!10, below of=LoopStart, yshift=-0.8cm] {\textbf{3. EVALUACIÓN Y ACTUALIZACIÓN}\\ $\text{Si Error}_{\text{actual}} < \varepsilon^*$: Actualizar $(\hat{\mathcal{H}}^*, \mathbf{F}^*, \tau^*)$};
+
+% Flecha de Retorno del Loop
+\draw[->, thick, dashed, color=IPNRed, shorten >= 5pt, shorten <= 5pt] (Decision.west) -- ++(-4.5, 0) |- (LoopStart.south west);
+
+% Bloque 4: Salida
+\node (Output) [startend, text width=6cm, fill=blue!20, below of=Decision, yshift=-0.5cm] {\textbf{4. OUTPUT}\\ $\hat{\mathcal{H}}^*, \mathbf{F}^*, \tau^*, \varepsilon^*$};
+
+% Flechas Verticales Principales
+\draw[->] (Init) -- (LoopStart.north);
+\draw[->] (Threshold.south) -- (Decision); % Conecta el último paso del bucle con la decisión.
+\draw[->] (Decision) -- (Output);
+
+
+
+
+\end{tikzpicture}
+```
+
+
+```{r cars}
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.

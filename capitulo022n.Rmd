@@ -1,0 +1,1862 @@
+---
+output:
+  pdf_document:
+    keep_tex: yes
+    number_sections: yes
+    citation_package: natbib  # comentado usa: pandoc-citeproc
+    template: latex/templateMemoriaTFE.tex
+    pandoc_args: ["--metadata-file=cabecera_capitulos.yaml"]
+  html_document: default
+#bibliography: bib/library.bib # descomentar si: editor visual RStudio  
+---
+
+<!-- escribir 2 para capítulo 3 -->
+<!-- \setcounter{chapter}{2} --> 
+<!-- \pagenumbering{arabic} -->
+
+`r xfun::file_string('cabecera_capitulos.tex')`
+
+```{r include=FALSE}
+source("cabecera_chunk_inicio.R")
+```
+
+
+
+# Materiales y Métodos
+
+
+## Cohorte de Estudio y Base de Datos Clínica
+
+### Descripción de la Cohorte
+
+Se utilizó una base de datos longitudinal recopilada de una cohorte de PLWH atendidas en la ciudad de Acapulco en Guerrero, México. Este análisis abarcó datos de 213 personas atendidas en la Clínica de VIH del Hospital General Regional No. 1: Vicente Guerrero del Instituto Mexicano del Seguro Social (IMSS), obtenidos entre 2018 y 2024.
+
+Todos los procedimientos realizados en este estudio que involucraron a participantes humanos se llevaron a cabo de acuerdo con los estándares éticos del comité de investigación institucional y nacional, y con la Declaración de Helsinki de 1964 y sus enmiendas posteriores. El protocolo del estudio fue revisado y aprobado por el Comité Local de Investigación en Salud 1102 del Hospital General Regional No. 1, con los siguientes números de registro:
+
+  - Registro COFEPRIS: 17 CI 12 001 066
+
+  - Registro CONBIOÉTICA: CONBIOÉTICA 12 CEI 002 2018082
+
+  - Número de Registro Institucional: R-2023-1102-029
+
+### Variables Clínicas Recopiladas
+
+La información recopilada incluyó mediciones clave para el seguimiento de la infección por VIH:
+
+  - Recuentos de linfocitos T CD4: Estas medidas reflejan la salud del sistema inmunitario de los pacientes. Recuentos bajos de CD4 se asocian con una mayor vulnerabilidad a infecciones oportunistas.
+
+  - Carga viral: Niveles plasmáticos de ARN del VIH, indicativos de la cantidad de virus en el cuerpo y un marcador principal de la eficacia de ART.
+
+  - Diagnóstico de Tuberculosis (TB): Información sobre la coinfección con TB, una de las principales complicaciones en personas que viven con VIH.
+  
+  - Indicador de genoresistencia (GR): Presencia de resistencia al tratamietno (1 = resistente, 0 = no resistente).
+  
+### Limipieza y Preparación de Datos
+
+Inicialmente, la cohorte comprendía 213 registros. Sin embargo, para permitir el cálculo de diferencias ponderadas que representan la competencia de linfocitos y carga viral a lo largo del tiempo, y como estrategia para manejar valores faltantes e irregularidades en la periodicidad de las mediciones, se realizó un proceso de limpieza de datos. Este proceso incluyó la exclusión de registros con un solo valor longitudinal, ya que no permitían la derivación de tasas de cambio o dinámicas temporales necesarias para el modelo. Tras esta depuración, la base de datos se redujo a 176 registros, los cuales fueron utilizados para el análisis.  
+
+Se realizó un análisis estadístico para comparar las características clínicas entre los registros incluidos en el análisis ($n=176$) y los registros originales ($n=216$), con el fin de verificar la existencia de sesgos de selección. No se encontraron diferencias significativas en el recuento basal de CD4 ni el los valores de la carga viral, lo que sugiere que la exclusión no introdujo un sesgo sistemático en la muestra.
+
+Para verificar la ausencia de sesgo de seleccion sistematico, se compararon las caracteristicas
+clinicas basales de ambos grupos. Se define el valor basal de cada paciente como su primera
+observacion disponible de recuento de CD4 y carga viral a lo largo del seguimiento.
+
+```{r sesgo-seleccion, eval=TRUE, echo=FALSE, message=FALSE, warning=FALSE}
+library(dplyr)
+library(tidyr)
+library(knitr)
+library(kableExtra)
+library(qvirus)
+library(readr)
+cd_3_f3 <- read_csv("cd_3_f3.csv")
+vl_3_f2 <- read_csv("vl_3_f2.csv")
+
+## ── 1. Identificar grupos ───────────────────────────────────────────────────
+ids_incluidos <- cd_3$ID
+ids_full      <- cd_3_f3$ID
+ids_excluidos <- setdiff(ids_full, ids_incluidos)
+
+cd_3_f3_labeled <- cd_3_f3 %>%
+  mutate(grupo = ifelse(ID %in% ids_incluidos, "Incluido", "Excluido"))
+
+vl_3_f2_labeled <- vl_3_f2 %>%
+  mutate(grupo = ifelse(ID %in% ids_incluidos, "Incluido", "Excluido"))
+
+## ── 2. Valor basal CD4: primera observacion no-NA por paciente ───────────────
+cd_basal <- cd_3_f3_labeled %>%
+  pivot_longer(cols = starts_with("cd_"),
+               names_to  = "periodo",
+               values_to = "cd4") %>%
+  filter(!is.na(cd4)) %>%
+  arrange(ID, periodo) %>%          # orden cronologico (nombres ordenables)
+  group_by(ID, grupo) %>%
+  slice(1) %>%
+  summarise(cd4_basal = cd4, .groups = "drop")
+
+## ── 3. Valor basal VL: primera observacion no-NA por paciente ────────────────
+vl_basal <- vl_3_f2_labeled %>%
+  pivot_longer(cols = starts_with("vl_"),
+               names_to  = "periodo",
+               values_to = "vl") %>%
+  filter(!is.na(vl)) %>%
+  arrange(ID, periodo) %>%
+  group_by(ID, grupo) %>%
+  slice(1) %>%
+  summarise(vl_basal = vl, .groups = "drop")
+
+## ── 4. Numero de observaciones longitudinales por paciente ──────────────────
+n_obs <- cd_3_f3_labeled %>%
+  pivot_longer(cols = starts_with("cd_"),
+               names_to  = "periodo",
+               values_to = "cd4") %>%
+  filter(!is.na(cd4)) %>%
+  group_by(ID, grupo) %>%
+  summarise(n_obs = n(), .groups = "drop")
+
+n_obs2 <- vl_3_f2_labeled %>%
+  pivot_longer(cols = starts_with("vl_"),
+               names_to  = "periodo",
+               values_to = "vl4") %>%
+  filter(!is.na(vl4)) %>%
+  group_by(ID, grupo) %>%
+  summarise(n_obs2 = n(), .groups = "drop")
+
+## ── 5. Unir todo ─────────────────────────────────────────────────────────────
+comparacion <- cd_basal %>%
+  left_join(vl_basal %>% select(ID, vl_basal), by = "ID") %>%
+  left_join(n_obs    %>% select(ID, n_obs),    by = "ID")
+
+## ── 6. Estadisticos descriptivos por grupo ───────────────────────────────────
+resumen <- comparacion %>%
+  group_by(grupo) %>%
+  summarise(
+    N             = n(),
+    CD4_mediana   = round(median(cd4_basal, na.rm = TRUE), 1),
+    CD4_IQR_low   = round(quantile(cd4_basal, 0.25, na.rm = TRUE), 1),
+    CD4_IQR_high  = round(quantile(cd4_basal, 0.75, na.rm = TRUE), 1),
+    VL_mediana    = round(median(vl_basal, na.rm = TRUE), 1),
+    VL_IQR_low    = round(quantile(vl_basal, 0.25, na.rm = TRUE), 1),
+    VL_IQR_high   = round(quantile(vl_basal, 0.75, na.rm = TRUE), 1),
+    Obs_mediana   = round(median(n_obs), 1),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    CD4_str = sprintf("%.0f [%.0f–%.0f]", CD4_mediana, CD4_IQR_low, CD4_IQR_high),
+    VL_str  = sprintf("%.0f [%.0f–%.0f]", VL_mediana,  VL_IQR_low,  VL_IQR_high),
+    Obs_str = as.character(Obs_mediana)
+  )
+
+## ── 7. Pruebas estadisticas ──────────────────────────────────────────────────
+inc <- comparacion %>% filter(grupo == "Incluido")
+exc <- comparacion %>% filter(grupo == "Excluido")
+
+# Mann-Whitney (bilateral)
+mw_cd4 <- wilcox.test(inc$cd4_basal, exc$cd4_basal, exact = FALSE)
+mw_vl  <- wilcox.test(inc$vl_basal,  exc$vl_basal,  exact = FALSE)
+mw_obs <- wilcox.test(inc$n_obs,      exc$n_obs,      exact = FALSE)
+
+# KS bilateral
+ks_cd4 <- ks.test(inc$cd4_basal, exc$cd4_basal)
+ks_vl  <- ks.test(inc$vl_basal,  exc$vl_basal)
+
+fmt_p <- function(p) ifelse(p < 0.001, "$<0.001$", sprintf("%.3f", p))
+
+## ── 8. Tabla final ───────────────────────────────────────────────────────────
+tabla_comp <- data.frame(
+  Variable = c(
+    "N",
+    "CD4 basal, cel/µL — mediana [IQR]",
+    "Carga viral basal, cop/mL — mediana [IQR]",
+    "Observaciones longitudinales — mediana",
+    "p CD4 (Mann-Whitney)",
+    "p VL  (Mann-Whitney)",
+    "p CD4 (KS)",
+    "p VL  (KS)"
+  ),
+  Incluido = c(
+    resumen %>% filter(grupo == "Incluido") %>% pull(N),
+    resumen %>% filter(grupo == "Incluido") %>% pull(CD4_str),
+    resumen %>% filter(grupo == "Incluido") %>% pull(VL_str),
+    resumen %>% filter(grupo == "Incluido") %>% pull(Obs_str),
+    "—", "—", "—", "—"
+  ),
+  Excluido = c(
+    resumen %>% filter(grupo == "Excluido") %>% pull(N),
+    resumen %>% filter(grupo == "Excluido") %>% pull(CD4_str),
+    resumen %>% filter(grupo == "Excluido") %>% pull(VL_str),
+    resumen %>% filter(grupo == "Excluido") %>% pull(Obs_str),
+    fmt_p(mw_cd4$p.value),
+    fmt_p(mw_vl$p.value),
+    fmt_p(ks_cd4$p.value),
+    fmt_p(ks_vl$p.value)
+  )
+)
+
+# knitr::kable(
+#   tabla_comp,
+#   format    = "latex",
+#   booktabs  = TRUE,
+#   escape    = FALSE,
+#   col.names = c("Variable", "Incluido (n=176)", "Excluido (n=37)"),
+#   caption   = paste0("Comparacion de caracteristicas basales entre pacientes incluidos",
+#                      " y excluidos del analisis longitudinal. ",
+#                      "IQR: rango intercuartilico.",
+#                      " \\label{tab:sesgoselecc}")
+# ) |>
+#   kable_styling(
+#     latex_options = c("hold_position", "scale_down")
+#   ) |>
+#   pack_rows("Pruebas estadisticas", 5, 8)
+```
+
+Se llevó a cabo un análisis de sensibilidad para evaluar el impacto de la exclusión de los $37$ registros en las variables dependientes principales: recuento de células CD4 y carga viral. Se compararon las distribuciones de los valores completos y depurados mediante las pruebas de Kolmogorov-Smirnov y U de Mann-Whitney. Las características comparativas se detallan en la Tabla \ref{tab:tablarev}.
+
+```{r tablarev, echo=FALSE, tab.cap="Análisis de sensibilidad y comparación de distribuciones entre la cohorte completa y la depurada. \\label{tab:tablarev}"}
+library(knitr)
+library(kableExtra)
+
+data.frame(
+  Variable = c("CD4", "CD4", "VL", "VL"),
+  Prueba = c("Kolmogorov-Smirnov", "U Mann-Whitney", "Kolmogorov-Smirnov", "U Mann-Whitney"),
+  Estadistico = c("$D = 0.0085$", "$W = 229633$", "$D = 0.0142$", "$W = 211317$"),
+  p_valor = c("1.000", "0.882", "1.000", "0.562"),
+  Interpretacion = c(
+    "No hay diferencia significativa en la distribución.",
+    "No hay diferencia significativa en la mediana/ubicación.",
+    "No hay diferencia significativa en la distribución.",
+    "No hay diferencia significativa en la mediana/ubicación."
+  )
+) |>
+  knitr::kable(
+    format = "latex",
+    booktabs = TRUE,
+    col.names = c("Variable", "Prueba", "Estadístico", "p-valor", "Interpretación"),
+    escape = FALSE
+  ) |>
+  kable_styling(latex_options = c("striped", "hold_position", "scale_down"))
+```
+
+
+<!-- En Qvirus se han docuemntado estas bases de datos. Dispone de dos conjuntos de datos principales: `cd_3` y `vl_3`. Estos conjuntos contienen recuentos longitudinales de linfocitos CD4 y cargas virales para los 176 pacientes con VIH incluidos en el estudio, abarcando el periodo de 2018 a 2024. Estos datos proporcionan información crítica para monitorear la respuesta de cada paciente a ART y la salud del sistema inmunitario a lo largo del tiempo. -->
+
+<!-- El conjunto de datos `vl_3`, que representa los niveles longitudinales de carga viral, sirve como un marcador clave del ARN del VIH en la sangre y es un indicador principal de la efectividad de ART. El conjunto de datos `cd_3` con recuentos de CD4 es crucial para evaluar la salud inmunológica del paciente, ya que la disminución de los niveles de CD4 puede indicar una mayor vulnerabilidad a las infecciones. -->
+
+<!-- Cada nombre de variable en estos conjuntos de datos sigue un formato que indica el año y la secuencia de la medición, por ejemplo, `vl_2018_1` para la primera medición de carga viral en 2018. -->
+
+La Tabla \ref{tab:tablarev} presenta la comparacion entre los 176 pacientes incluidos
+en el analisis y la base de datos original de 213 con 37 registros excluidos por insuficiencia de datos longitudinales. Los grupos
+*Incluido* y *Excluido* no mostraron diferencias estadisticamente significativas ($p > 0.05$)
+en los recuentos basales de CD4 ni en la carga viral basal, segun las pruebas de
+Mann-Whitney y Kolmogorov-Smirnov, lo que es consistente con los resultados reportados en
+la Tabla  para las variables de desenlace principal.
+
+La unica diferencia estructural esperada entre grupos es el numero de observaciones longitudinales disponibles: las observaciones excluido contienen pacientes con una sola medicion registrada, lo que impide el cálculo de las diferencias temporales requeridas por el modelo de competencia fenotipica. Esta exclusion refleja una limitacion del diseño de seguimiento —no necesariamente del estado clinico del paciente— y es la unica fuente de sesgo potencial reconocida en .
+
+```{r n-obs-distribucion, eval=TRUE, echo=FALSE, fig.height=3, fig.width=6, message=FALSE, warning=FALSE, fig.cap="Distribución de la frecuencia de registros longitudinales de linfocitos T CD4 por grupo de estudio. El histograma muestra la disparidad en la cantidad de mediciones disponibles entre los pacientes incluidos en el análisis (que permiten el cálculo de dinámicas temporales) y los excluidos por presentar un registro único."}
+library(ggplot2)
+
+n_obs %>%
+  ggplot(aes(x = n_obs, fill = grupo)) +
+  geom_histogram(bins = 15, alpha = 0.75, position = "dodge") +
+  scale_fill_manual(values = c("Incluido" = "#2166AC", "Excluido" = "#D6604D"),
+                    name = "Grupo") +
+  labs(x = "Numero de observaciones longitudinales de CD4",
+       y = "Frecuencia") +
+  theme_minimal(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+```{r n-obs2-distribucion, eval=TRUE, echo=FALSE, fig.height=3, fig.width=6, message=FALSE, warning=FALSE, fig.cap="Distribución de la frecuencia de registros longitudinales de carga viral por grupo de estudio. Se ilustra la estructura de la muestra según la disponibilidad de datos longitudinales, diferenciando entre los pacientes con capacidad de seguimiento clínico para el modelo de competencia fenotípica (Incluido) y aquellos con mediciones insuficientes para dicho cálculo (Excluido)."}
+n_obs2 %>%
+  ggplot(aes(x = n_obs2, fill = grupo)) +
+  geom_histogram(bins = 15, alpha = 0.75, position = "dodge") +
+  scale_fill_manual(values = c("Incluido" = "#2166AC", "Excluido" = "#D6604D"),
+                    name = "Grupo") +
+  labs(x = "Numero de observaciones longitudinales de carga viral",
+       y = "Frecuencia") +
+  theme_minimal(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+
+## Cálculo de Interacciones de Competencia
+
+Para el desarrollo del modelo de juegos cuánticos, se requiere la cuantificación de las interacciones entre los fenotipos del VIH y las células T CD4. Esta cuantificación se realiza mediante el cálculo de las diferencias en los recuentos de células T CD4 y la carga viral a lo largo del tiempo, a partir de los datos longitudinales de la cohorte de estudio. La obtención de valores estandarizados y cargas virales transformadas mediante logaritmo en base 10 permite un análisis detallado de estas interacciones para la posterior modelización en el marco de la teoría de juegos cuánticos.
+
+### Diferencias Medias de Recuentos de Linfocitos T CD4
+
+Sea $X_{i,t}$ la medición (recuento de CD4 o carga viral) para la persona $i$ en el punto de tiempo $t$. Se asume que los datos longitudinales para cada persona $i$ están disponibles en una secuencia de M puntos de tiempo: $t_1, t_2, \dots, t_M$. Para los recuentos de células T CD4 de la persona $i$ en el tiempo $t$, denotados como $C_{i,t}$, se calculan las diferencias consecutivas:
+
+$$\Delta C_{ij} = C_{i,t_{j+1}} - C_{i,t_j} \,\ \text{para} \,\ j=1,\dots,M-1.$$
+La interacción para la persona $i$, $\mathcal{I}_{i}^{\text{CD4}}$, se define como la media de estas diferencias:
+
+$$\mathcal{I}_{i}^{\text{CD4}} = \frac{1}{M-1} \sum_{j=1}^{M-1} \Delta C_{i,j}.$$
+Para cada persona $i$, los recuentos de CD4 se estandarizan utilizando su propia media y desviación estándar a lo largo del tiempo. Sea $\bar{C}_i = \frac{1}{M} \sum_{k=1}^{M} C_{i,t_k}$ la media de los recuentos de CD4 de la persona $i$, y $\sigma_{C_i} = \sqrt{\frac{1}{M-1} \sum_{k=1}^{M} (C_{i,t_k} - \bar{C}_i)^2}$ su desviación estándar. El valor estandarizado del recuento de CD4 para la persona $i$ en el tiempo $t$ es:
+
+$$C'_{i,t} = \frac{C_{i,t}-\bar{C}_i}{\sigma_{C_i}}.$$
+
+Luego, se calculan las diferencias entre los recuentos de CD4 estandarizados consecutivos:
+
+$$\Delta C'_{i,j} = C'_{i,t_{j+1}}-C'_{i,t_j} \,\ \text{para} \,\ j=1,\dots,M-1.$$
+
+La interacción estandarizada para la persona $i$, $\mathcal{I}_{i}^{\text{CD4-STD}}$, se define como la media de estas diferencias estandarizadas:
+
+$$\mathcal{I}_{i}^{\text{CD4-STD}} = \frac{1}{M-1} \sum_{j-1}^{M-1} \Delta C'_{i,j}.$$
+
+### Diferencias Medias de Cargas Virales
+
+Para la carga viral de la persona $i$ en el tiempo $t$, denotada como $V_{i,t}$, se calculan las diferencias consecutivas:
+
+$$\Delta V_{i,j} = V_{i,t_{j+1}} - V_{i,t_j} \,\ \text{para} \,\ j=1,\dots,M-1.$$
+La interacción, $\mathcal{I}_{i}^{\text{CV}}$, se define como la media de estas diferencias:
+
+$$\mathcal{I}_{i}^{\text{CV}} = \frac{1}{M-1} \sum_{j-1}^{M-1} \Delta V_{i,j}.$$ 
+Después, la carga viral se transforma utilizando el logaritmo en base $10$. Se aplica una condición para manejar los valores de carga viral iguales a cero:
+
+$$
+L_{i,t} = \begin{cases} 
+\log_{10}(V_{i,t}), & \text{si } V_{i,t} > 0 \\ 
+0, & \text{si } V_{i,t} = 0.
+\end{cases}
+$$
+Luego, se calculan las diferencias entre los valores de carga viral logarítmica consecutivos:
+
+$$\Delta L_{i,j} = L_{i,t_{j+1}} - L_{i,t_j} \,\ \text{para} \,\ j=1,\dots,M-1$$
+
+La interacción en base logarítmica se define como la media de estas diferencias:
+
+$$\mathcal{I}_{i}^{\text{CV-LOG}} = \frac{1}{M-1} \sum_{j=1}^{M-1} \Delta L_{i,j}$$ 
+Estos valores logarítmicos se estandarizan para cada registro a lo largo del tiempo. Sea $\bar{L}_i = \frac{1}{M} \sum_{k=1}^{M} L_{i,t_k}$ la media de sus cargas virales logarítmicas, y $\sigma_{L_i} = \sqrt{\frac{1}{M-1} \sum_{k=1}^{M} (L_{i,t_k} - \bar{L}_i)^2}$ su desviación estándar.
+El valor estandarizado de la carga viral logarítmica para la persona $i$ en el tiempo $t$ es:
+
+$$L'_{i,t} = \frac{L_{i,t}-\bar{L}_i}{\sigma_{L_i}}.$$
+Finalmente, se calculan las diferencias entre los valores de carga viral logarítmica estandarizados consecutivos:
+
+$$\Delta L'_{i,j} = L'_{i,t_{j+1}} - L'_{i,t_j} \,\ \text{para} \,\ j=1,\dots,M-1.$$
+La interacción, en base logarítmica y estandarizada, se vuelve:
+
+$$\mathcal{I}_{i}^{\text{CV-LOG-STD}} = \frac{1}{M-1} \sum_{j-1}^{M-1} \Delta L'_{i,j}.$$ 
+
+### Modelo de Juegos Cuánticos de Fenotipos del VIH
+
+Un juego cuántico $Q$ se define como $Q = Q(\mathbb{H}, \Lambda, \{s_i\}_j,\{ \pi_i\}_j)$ donde $\mathbb{H}$ es un espacio de Hilbert, $\Lambda$ es el estado inicial del juego, $\{s_i\}_j$ es el conjunto de movimientos del jugador $j$, $\{\pi_i\}_j$ es el conjunto de beneficios para el jugador $j$ y el objetivo del juego es determinar las estrategias que maximizan los beneficios para el jugador $j$.
+
+Los operadores unitarios se utilizan para transformar estados en la teoría de juegos cuánticos. Para un sistema de dos estados, resulta útil realizar esto con las matrices de Pauli $I$, $X$, $Y$, $Z$ (denotadas también como $\sigma_0$, $\sigma_x$ o el operador $NOT$, $\sigma_y$, $\sigma_z$) y la matriz de Hadamard ($H$).
+
+La teoría juegos cuánticos requiere un estado inicial para que el juego comience a buscar las estrategias óptimas. Para este juego, el estado inicial se define como la competencia entre los fenotipos $v$ (baja replicación viral) y $V$ (alta replicación viral). Los qubits de las estrategias se asignan como $|0\rangle$ para $v$ y $|1\rangle$ para $V$. Entonces, el estado inicial del juego donde ambos fenotipos son de baja replicación, se convierte en:
+
+\begin{equation} \label{qgame1}
+    \Lambda = U|vv\rangle = U |00\rangle, 
+\end{equation}
+
+donde $U$ es un operador unitario. $U_v$ es el conjunto de movimientos ($s_v$) del fenotipo $v$, y $U_V$ es el conjunto de movimientos ($s_V$) del fenotipo $V$. Siguiendo el estado inicial $U|00\rangle$ y después de que los fenotipos $(v, V)$ hayan realizado sus movimientos, el estado del juego se convierte en:
+
+\begin{equation} \label{qgame2}
+    (U_v \otimes U_V)U|00\rangle.
+\end{equation}
+
+Luego, los fenotipos envían sus qubits para la medición final. Se aplica $U^\dagger$ (la inversa o adjunta hermítica del operador unitario $U$) para llevar el juego al estado:
+
+\begin{equation} \label{qgame3}
+    |\psi_f\rangle = U^\dagger(U_v \otimes U_V)U|00\rangle. 
+\end{equation}
+
+Los beneficios esperados de los jugadores ($\pi_v$, $\pi_V$) se pueden obtener utilizando los resultados del juego de la Tabla \ref{tab:qgame} de la siguiente manera:
+
+\begin{equation} \label{qgame4}
+    \pi_v = \alpha|\langle \psi_f |00\rangle|^2 + \beta|\langle \psi_f |01\rangle|^2 + \gamma|\langle \psi_f |10\rangle|^2 + \theta|\langle \psi_f |11\rangle|^2 
+\end{equation}
+
+y 
+
+\begin{equation} \label{qgame5}
+    \pi_V
+    = \alpha|\langle \psi_f |00\rangle|^2 + \gamma|\langle \psi_f |01\rangle|^2 + \beta|\langle \psi_f |10\rangle|^2 + \theta|\langle \psi_f |11\rangle|^2. 
+\end{equation}
+
+Para este juego, la matriz unitaria $U$ se define como:
+
+\begin{equation} \label{qgame6}
+    U = \frac{1}{\sqrt{2}}(I^{\otimes 2} + i \sigma_x^{\otimes 2}). 
+\end{equation}
+
+y la inversa del operador unitario, $U^\dagger$ es:
+
+\begin{equation} \label{qgame7}
+    U = \frac{1}{\sqrt{2}}(I^{\otimes 2} - i \sigma_x^{\otimes 2}), 
+\end{equation}
+
+para dar igual probabilidad a cada movimiento cuántico, donde $\otimes 2$ denota el producto tensorial dos veces. Después de la implementación de $U$ en el estado inicial $\Lambda$, el estado del sistema se transforma en:
+
+\begin{equation} \label{qgame8}
+    U|00\rangle = \frac{1}{\sqrt{2}}(|00\rangle + i |11\rangle). 
+\end{equation}
+
+### Clasisificación de Interacciones Fenotípicas
+
+Para clasificar las interacciones fenotípicas, se aplicó el método de conglomerados $k-$medias, el cual utiliza las diferencias estandarizadas en la carga viral logarítmica y los recuentos de CD4. Este análisis busca agrupar las interacciones, facilitando la identificación de patrones de comportamiento entre los fenotipos virales según sus diferencias observadas.
+
+El algoritmo $k-$medias es un método de agrupamiento basado en prototipos que busca particionar un conjunto de $N$ puntos de datos en $k$ conglomerados, donde cada punto pertenece al conglomerado cuyo centroide (media) es el más cercano. Formalmente, dado un conjunto de puntos de datos $\{x_1, x_2, \dots, x_N\}$, donde cada punto $x_i \in \mathbb{R}^d$ representa una interacción caracterizada por las diferencias estandarizadas de CD4 y carga viral logarítmica, el objetivo del algoritmo $k-$medias es minimizar la Suma de los Cuadrados Dentro de los Conglomerados (WSS), definida como:
+
+$$WSS = \sum_{j=1}^k \sum_{x \in C_j} ||x - \mu_j||^2.$$
+Donde:
+
+  - $k$ es el número de conglomerados deseado.
+
+  - $C_j$ representa el conjunto de puntos de datos asignados al conglomerado $j$.
+
+  - $x$ es un punto de datos que pertenece al conglomerado $C_j$.
+  
+  - $\mu_j$ es el centroide (media) del conglomerado $C_j$, con $|C_j|$ como el número de puntos en el conglomerado $j$, y calculado como:
+  
+  $$\mu_j = \frac{1}{|C_j|}\sum_{x \in C_j} x,$$
+  
+  - $||\cdot||$ denota la distancia euclidiana entre un punto $x = (x_{\text{CD4}}, x_{\text{CV}})$ y un centroide $\mu = (\mu_{\text{CD4}}, \mu_{\text{CV}})$ en el espacio 2-dimensional de las interacciones, calculada como:
+  
+  $$||x-\mu|| = \sqrt{(x_{CD4} - \mu_{CD4})^2 + (x_{CV} - \mu_{CV})^2}$$
+
+### Algoritmo del Beneficio más Cercano
+
+Sea $L_{obs}$ un valor de la diferencia de carga viral logarítmica estandarizada observada para una observación individual. Este valor es el dato de entrada que se busca caracterizar y predecir.
+
+El modelo de juegos cuánticos, a través de la generación exhaustiva de escenarios, produce un conjunto de beneficios esperados cuánticos simulados. Se denota este conjunto como $\Pi$. Cada elemento en $\Pi$ es una pareja ordenado $p_j, N_j$, donde:
+
+  - $p_j \in \mathbb{R}$ es un beneficio esperado derivado de una simulación de juego cuántico específica. Estos $p_j$ son los valores de $\pi_v$ o $\pi_V$ resultantes de una combinación particular de puertas cuánticas $(G_1, G_2)$ aplicadas por los fenotipos en el juego.
+
+  - $N_j$ es la etiqueta o nombre descriptivo de la combinación de puertas cuánticas que generó ese beneficio $p_j$.
+
+El conjunto $\Pi$ se puede expresar formalmente como:
+
+$$\Pi = \{ (p_j, N_j) | j = 1, \dots, K \}$$
+El algoritmo opera de la siguiente manera:
+
+1. **Cálculo de Distancias**: Para la $L_{obs}$ de una observación dada, el algoritmo calcula la distancia euclidiana (en este caso, la diferencia absoluta) entre $L_{obs}$ y cada beneficio simulado $p_j \in \Pi$. Sea $d_j$ esta distancia:
+
+$$d_j = |L_{obs} - p_j| \text{para} \,\ \text{cada} \,\ j = 1, \dots, K$$
+
+2. **Minimización de la Distancia**: El algoritmo identifica el índice $j^*$ que corresponde al valor de $p_j$ que minimiza esta distancia:
+
+  $$j^* = \operatorname*{min}_{j \in 1, \dots, K} |L_{obs} - p_j|$$
+
+3. **Salida del Algoritmo**: El resultado del algoritmo es la pareja $(p_{j^*}, N_{j^*})$, que representa:
+
+  - Predicción Numérica $p_{j^*}$: El beneficio esperado cuántico que mejor se ajusta a la observación real del paciente. Esta es la predicción del modelo cuántico para la carga viral diferencial.
+
+  - Caracterización Fenotípica $N_{j^*}$: El nombre de la combinación de puertas cuánticas asociada a este beneficio. Esta etiqueta proporciona una interpretación cualitativa del tipo de interacción fenotípica que subyace a la dinámica viral observada.
+
+Cada $p_j \in \Pi$ es el resultado de la interacción de amplitudes de probabilidad en un espacio de Hilbert, que logra capturar relaciones no lineales inherentes al comportamiento viral. En lugar de forzar una observación clínica a una predicción basada en una función lineal o una media simple (como un modelo clásico o ad-hoc), este algoritmo mapea la observación al punto más cercano en este espacio de soluciones cuántico.
+
+La predicción $p_{j^*}$ es una instancia de una dinámica compleja pre-simulada por el modelo cuántico, que por su construcción es más adecuada para la complejidad de la dinámica del VIH. Dado que los beneficios $p_j$ ya han sido derivados de un formalismo que inherentemente maneja distribuciones no-gaussianas y efectos cuánticos, el algoritmo del beneficio más cercano puede encontrar un ajuste más preciso para las observaciones reales que exhiben estas características. Esto se traduce directamente en un Error Absoluto Medio (MAE) más bajo, ya que la predicción está buscando en un conjunto de resultados que ya están sintonizados con la naturaleza compleja y probabilística de los datos.
+
+### Ingeniería de características: Base de datos `qphen`
+
+Las predicciones numéricas generadas por el algoritmo del beneficio más cercano, si bien son precisas en su cuantificación de las interacciones fenotípicas, pueden presentar una dificultad de interpretación directa en un contexto clínico para la clasificación de estados de enfermedad específicos como la coinfección o resistencia al tratamiento. La variable de respuesta principal bajo esta modelación representa una diferencia continua de la carga viral logarítmica estandarizada, que si bien es un indicador fundamental, no se traduce directamente en una etiqueta binaria de diagnóstico (presencia o ausencia de cierto estado clínico).
+
+Para superar esta limitación y proporcionar un marco más estandarizado y clínicamente interpretable, se ha empleado el modelo de juegos cuánticos como una herramienta de  ingeniería de características exhaustiva sobre la base de datos original de recuentos de linfocitos T CD4 y carga viral del IMSS Guerrero. El objetivo es transformar esta información en un formato que permita una mejor aproximación a la clasificación binaria de los estados clínicos que serán las variables de respuesta para algoritmos variacionales y la formulación de Hamiltonianos clínicos.
+
+La base de datos `qphen`, resultante de este proceso, integra las variables características derivadas directamente de la modelación de juegos cuánticos. Esta integración proporciona un conjunto de datos robusto y multifacético para la clasificación. Las principales transformaciones y adiciones a la base de datos incluyen:
+
+  - Interacciones de Competencia de Variables de Carga Viral y CD4 Diferencial (`vl_diff`, `cd_diff`): Se mantienen las diferencias de carga viral y CD4, tanto en su escala original como en su versión logarítmica estandarizada. Estas variables capturan la dinámica a lo largo del tiempo y son la entrada principal para la inferencia de las interacciones fenotípicas.
+
+  - Variables de Clasificación de Interacciones (`vlogs_diff_mean`, `cds_diff_mean`, $n$, `classification_2`, `classification_3`, `classification_4`): Se incluyen los valores del centroide del conglomerado asignado a cada interacción, la cantidad de observaciones dentro de cada conglomerado y las asignaciones a cada uno de los conglomerados obtenidos mediante $k-$medias aplicados a las interacciones de competencia de CD4 y carga viral. Estos conglomerados agrupan pacientes con dinámicas fenotípicas similares, proporcionando una categorización basada en el comportamiento observado.
+
+  - Beneficios Cuánticos (`payoffs`, `payoffs_b`, `nearest_payoff`): Los beneficios calculados por el modelo de juegos cuánticos (estimados empleando observaciones completas o por lote) y el valor obtenido por el algoritmo del beneficio más cercano, incorporándose como variables numéricas. Estos valores representan la magnitud de las interacciones fenotípicas bajo diversas estrategias cuánticas.
+
+  - Codificación de Estrategias de Puertas Cuánticas (`phen_1`, `str1_2` a `str2_7`): Esta es la adición más crítica para la interpretación clínica y la preparación para algoritmos variacionales. El algoritmo del beneficio más cercano no solo devuelve un valor numérico, sino también el nombre de la combinación de puertas cuánticas ($N_{j^*}$) que generó ese beneficio ($p_{j^*}$). Estas combinaciones de fenotipos de alta o baja replicación (`phen_1`) y sus estrategias empleadas, ahora se codifican como variables binarias ($0$ o $1$) dentro de la base de datos para cada observación. Cada columna `strX_Y` (e.g., `str1_2`, `str2_3`) representa una estrategia específica de una puerta cuántica. Una entrada de $1$ en `strX_Y` indica que esa puerta particular fue parte de la combinación óptima de estrategias que el algoritmo del beneficio más cercano identificó como la más cercana a la observación clínica del paciente. Una entrada de $0$ indica que no fue parte de esa combinación. Esto transforma una predicción numérica con mayor dificultad a interpretación clínica en un conjunto de características discretas y explicables (las puertas cuánticas) que representan las dinámicas subyacentes del virus y la respuesta inmunológica. Por ejemplo, la presencia de una puerta Pauli$-X$ (`strX_2`) podría indicar una mutación o inversión de comportamiento en la dinámica viral o inmunológica asociada a esa observación.
+
+  - Indicadores de TB y GR (`TB_1`, `GR_1`): Estas son las variables de respuesta binarias clave (1 = presente, 0 = ausente). Al unificar la base de datos con las características de las puertas cuánticas identificadas como estrategias, se crea un marco estandarizado para correlacionar directamente estas dinámicas cuánticas con la presencia de coinfección o resistencia.
+
+## VQE Inverso para Clasificación de Biomarcadores Clínicos
+
+La integración de las estrategias de puertas cuánticas como variables explícitas en la base de datos `qphen` es fundamental para la ingeniería inversa de patrones de enfermedad. Al definir las coinfecciones o condiciones clínicas (como `TB_1` o `GR_1`) como variables de respuesta binarias, el problema de predicción se transforma en una tarea de clasificación supervisada mediante el VQE.
+
+ <!-- Algoritmo Computacional Variacional de Autovalores Cuánticos  -->
+
+El VQE opera iterativamente según el principio variacional de Rayleigh-Ritz, el cual establece que el valor esperado de un operador Hamiltoniano $\mathcal{\hat{H}}$ proporciona un límite superior para la energía real de su estado fundamental $E_0$:
+
+\begin{equation} \label{pvqe}
+\langle\mathcal{\hat{H}}\rangle = \frac{\langle\psi(\vec{\theta})|\mathcal{\hat{H}}|\psi(\vec{\theta})\rangle}{\langle\psi(\vec{\theta})|\psi(\vec{\theta})\rangle} \geq E_0.
+\end{equation}
+
+Para un estado de prueba normalizado ($\langle\psi|\psi\rangle = 1$) generado por un ansatz parametrizado $U(\vec{\theta})$ sobre un sistema de $n$-qubits, el estado se define como:
+
+\begin{equation} \label{svqe}
+|\psi(\vec{\theta})\rangle = U(\vec{\theta})|0\rangle^{\otimes n}.
+\end{equation}
+
+El Hamiltoniano del sistema, $\mathcal{\hat{H}}$, se expresa como una combinación lineal de productos tensoriales de matrices de Pauli ($P_i \in \{I, X, Y, Z\}^{\otimes n}$):
+
+\begin{equation} \label{sham}
+\mathcal{\hat{H}} = \sum_i c_i P_i, \quad c_i \in \mathbb{R}.
+\end{equation}
+
+Así, el valor esperado total $E(\vec{\theta})$ se descompone en la suma ponderada de las mediciones proyectivas individuales:
+
+\begin{equation} \label{eham}
+E(\vec{\theta}) = \langle\mathcal{\hat{H}}\rangle = \sum_i c_i \langle \psi(\vec{\theta}) | P_i | \psi(\vec{\theta}) \rangle.
+\end{equation}
+
+Este proceso híbrido delega la preparación del estado y la medición de los observables a la unidad de procesamiento cuántico (QPU), mientras que un optimizador clásico actualiza los parámetros variacionales $\vec{\theta}$ hasta alcanzar la convergencia (definida por una tolerancia $\varepsilon$ o un número máximo de iteraciones $N_{\max}$), tal como se formaliza en el Algoritmo \ref{alg:vqe}.
+
+\begin{algorithm}
+\caption{Eigensolver Variacional Cuántico (VQE)}
+\label{alg:vqe}
+\begin{algorithmic}[1]
+\State \textbf{Entrada:} Inicializar parámetros clásicos $\vec{\theta}_0$, tolerancia $\varepsilon$, límite $N_{\max}$
+\For{$k = 0, 1, 2, \dots, N_{\max}-1$}
+  \State Calcular el valor esperado exacto o muestreado en la QPU:
+  \[
+    E(\vec{\theta}_k) = \langle \psi(\vec{\theta}_k)|\hat{\mathcal{H}}|\psi(\vec{\theta}_k)\rangle
+  \]
+  \State Actualizar parámetros mediante el optimizador clásico:
+  \[
+    \vec{\theta}_{k+1} = \text{Optim}(\vec{\theta}_k, E(\vec{\theta}_k))
+  \]
+  \If{$|E(\vec{\theta}_{k+1}) - E(\vec{\theta}_k)| < \varepsilon$}
+    \State \textbf{Terminar bucle} (Convergencia alcanzada)
+  \EndIf
+\EndFor
+\State \textbf{Salida:} $E(\vec{\theta}_{k+1})$ como la aproximación al estado fundamental
+\end{algorithmic}
+\end{algorithm}
+
+### Estimación de Valores Esperados de Pauli
+
+Para obtener los valores esperados $\langle P_i \rangle$, los estados cuánticos se proyectan sobre la base computacional. Los operadores $X$ y $Y$ requieren rotaciones unitarias previas de cambio de base ($U_{\text{basis}}$) tales que $P_i = U_{\text{basis}}^\dagger Z U_{\text{basis}}$. Para el operador $X$, se utiliza la puerta de Hadamard ($H$), mientras que para el operador $Y$ se aplica la secuencia $H S^\dagger$.
+
+En simulaciones exactas (enfoque analítico), el valor esperado se calcula directamente mediante el formalismo de la matriz de densidad $\rho = |\psi\rangle\langle\psi|$ y el operador traza:
+
+\begin{equation} \label{ptrpvqe}
+\langle P_i \rangle = \text{Tr}(\rho P_i).
+\end{equation}
+
+Por el contrario, en entornos de ejecución real o simulaciones basadas en muestreo (*sampling*), el valor esperado se estima estadísticamente a partir de $N_{\text{shots}}$ ejecuciones independientes:
+
+\begin{equation}\label{eq:sampling_formula}
+\hat{E}_i = \frac{1}{N_{\text{shots}}} \sum_{j=1}^{N_{\text{shots}}} e_j, \quad e_j \in \{\pm 1\},
+\end{equation}
+
+donde $e_j = 1$ si el resultado de la medición en la base computacional es $|0\rangle$ y $e_j = -1$ si es $|1\rangle$. El Algoritmo \ref{alg:evep} unifica ambas estrategias de evaluación para un qubit objetivo.
+
+\begin{algorithm}
+\caption{Estimación del Valor Esperado de Pauli}
+\label{alg:evep}
+\begin{algorithmic}[1]
+\State \textbf{Entrada:} Estado cuántico $|\psi\rangle$, operador de Pauli $P \in \{X, Y, Z\}$, modalidad $M \in \{\text{Analítico}, \text{Muestreo}\}$, disparos $N_{\text{shots}}$
+\If{$M = \text{Analítico}$}
+  \State Calcular $\rho = |\psi\rangle\langle\psi|$
+  \State \textbf{Retornar} $E = \text{Tr}(\rho P)$
+\Else
+  \State Aplicar cambio de base $U_{\text{basis}}$ al qubit:
+  \If{$P = X$} \State Aplicar puerta $H$
+  \ElsIf{$P = Y$} \State Aplicar puerta $H S^\dagger$
+  \ElsIf{$P = Z$} \State Sin rotación
+  \EndIf
+  \State Medir el qubit en la base computacional $|0\rangle, |1\rangle$
+  \State Extraer $N_{\text{shots}}$ muestras probabilísticas
+  \State Mapear resultados a los autovalores $e_j \in \{+1, -1\}$
+  \State \textbf{Retornar} $\langle P \rangle = \frac{1}{N_{\text{shots}}} \sum_{j=1}^{N_{\text{shots}}} e_j$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+### Codificación Cuántica de Estados Clínicos y Ansatz
+
+A diferencia de la estandarización convencional (que puede generar rangos infinitos no aptos para operadores de rotación unitaria), este marco emplea una normalización mín-máx para mapear las características clínicas directamente al espacio acotado de los ángulos de rotación $[0, 2\pi]$, preservando las distancias relativas interpaciente dentro del espacio de Hilbert.
+
+Para la tarea de clasificación de la cohorte VIH, se seleccionan cuatro características clave de `qphen`: la diferencia media de carga viral (`vl_diff`), la diferencia media de CD4 (`cd_diff`), el beneficio de la interacción de carga viral (`nearest_payoff`), y la variable objetivo de clasificación (`TB_1` o `GR_1`). El mapeo matemático se rige por:
+
+\begin{equation}\label{eq:normalizacion}
+x^{\ast} = \frac{x - \min(x)}{\max(x) - \min(x)} \cdot 2\pi, \quad x \in \{\texttt{vl\_diff}, \texttt{cd\_diff}, \texttt{nearest\_payoff}, \texttt{TB\_1}/\texttt{GR\_1}\}.
+\end{equation}
+
+Los ángulos resultantes configuran de forma fija y determinista los parámetros de un ansatz de 2-qubits de circuito superficial:
+
+$$\theta_1 \leftarrow (\texttt{vl\_diff})^*, \quad \phi_1 \leftarrow (\texttt{cd\_diff})^*, \quad \theta_2 \leftarrow (\texttt{nearest\_payoff})^*, \quad \phi_2 \leftarrow (\texttt{TB\_1}/\texttt{GR\_1})^*.$$
+
+El circuito inicializa el sistema en el estado de vacío $|00\rangle$, inyecta las características mediante rotaciones secuenciales $R_x$ y $R_y$, y genera correlaciones cuánticas directas mediante una única puerta de entrelazamiento condicional ($CNOT$):
+
+$$\Qcircuit @C=1em @R=1.5em { 
+\lstick{\ket{0}} & \gate{R_x(\theta_1)} & \gate{R_y(\phi_1)} & \ctrl{1} & \qw & \qw \\ 
+\lstick{\ket{0}} & \gate{R_x(\theta_2)} & \gate{R_y(\phi_2)} & \targ    & \qw & \qw 
+}$$
+
+Partiendo del estado fundamental inicial $|00\rangle$, el operador unitario total del *ansatz, $U(\vec{\theta}, \vec{\phi})$, se define formalmente como el producto secuencial de las rotaciones locales y la puerta de entrelazamiento:
+
+\begin{equation} \label{eq:ansatz_operator}
+U(\vec{\theta}, \vec{\phi}) = \text{CNOT}_{(1\rightarrow 2)} \left[ \left( R_y(\phi_1)R_x(\theta_1) \right) \otimes \left( R_y(\phi_2)R_x(\theta_2) \right) \right].
+\end{equation}.
+
+Al aplicar este operador unitario sobre el estado inicial, el estado cuántico parametrizado resultante del paciente, $|\psi(\vec{\theta}, \vec{\phi})\rangle$, queda determinado por la ecuación:
+
+\begin{equation} \label{eq:ansatz_state}
+|\psi(\vec{\theta}, \vec{\phi})\rangle = \text{CNOT}_{(1\rightarrow 2)} \Big( R_x(\theta_1)|0\rangle \otimes R_y(\phi_1)|0\rangle \Big) \otimes \Big( R_x(\theta_2)|0\rangle \otimes R_y(\phi_2)|0\rangle \Big).
+\end{equation}
+
+Donde los operadores de rotación de un solo qubit corresponden a las matrices exponenciales de Pauli:
+
+\begin{equation}
+R_x(\theta) = \exp\left(-i\frac{\theta}{2}X\right) = \begin{pmatrix} \cos\frac{\theta}{2} & -i\sin\frac{\theta}{2} \\ -i\sin\frac{\theta}{2} & \cos\frac{\theta}{2} \end{pmatrix}, \quad R_y(\phi) = \exp\left(-i\frac{\phi}{2}Y\right) = \begin{pmatrix} \cos\frac{\phi}{2} & -\sin\frac{\phi}{2} \\ \sin\frac{\phi}{2} & \cos\frac{\phi}{2} \end{pmatrix}.
+\end{equation}
+
+
+### Inversión, Condicionamiento por Datos y Clasificación Global
+
+El paradigma del VQE Inverso altera la ejecución ordinaria: **el estado cuántico del paciente $|\psi_{\text{patient}}\rangle$ permanece estático** (fijado por sus biomarcadores mapeados), mientras que el algoritmo ejecuta una búsqueda clásica para aprender el operador Hamiltoniano óptimo ($\hat{\mathcal{H}}_{\text{best}}$) cuyo estado fundamental se alinee con el paciente, minimizando la métrica de discrepancia Delta ($\Delta$):
+
+\begin{equation}\label{eq:met_del}
+\Delta(\hat{\mathcal{H}}_{\text{trial}} | \psi_{\text{patient}}\rangle) = |\langle\psi_{\text{patient}}|\hat{\mathcal{H}}_{\text{trial}}|\psi_{\text{patient}}\rangle - E_{\min}(\hat{\mathcal{H}}_{\text{trial}})|.
+\end{equation}
+
+Los coeficientes $c_i$ de los términos de prueba se infieren directamente a partir de las matrices de correlación estadística calculadas sobre el conjunto de datos clínicos $D$, identificando de este modo las interacciones de un solo qubit y de múltiples qubits (como $Z \otimes Z$ o $X \otimes I$) que aporten la mayor parsimonia e interpretabilidad biológica. El Algoritmo \ref{alg:clinical_search} formaliza esta rutina de descubrimiento.
+
+\begin{algorithm}
+\caption{Búsqueda Óptima de Hamiltonianos Clínicos por VQE Inverso}
+\label{alg:clinical_search}
+\begin{algorithmic}[1]
+\State \textbf{Entrada:} Registro indexado de paciente $x$, conjunto de datos clínicos $D$, tolerancia $\varepsilon$, límite $N_{\max}$
+\State Inicializar $\Delta_{\min} \leftarrow \infty$, $\hat{\mathcal{H}}_{\text{best}} \leftarrow \text{Null}$, $F_{\text{best}} \leftarrow \text{Null}$
+\State Codificar el registro clínico en ángulos $(\theta_1, \phi_1, \theta_2, \phi_2)$ vía Ec. \ref{eq:normalizacion}
+\State Construir y fijar el estado cuántico del paciente $|\psi_{\text{patient}}\rangle$ mediante el ansatz de 2-qubits
+\For{$j = 1, 2, \dots, N_{\max}$}
+  \State Construir Hamiltoniano de prueba $\hat{\mathcal{H}}_{\text{trial}} = \sum_i c_i P_i$ con $c_i = \text{cor}(f_i, f'_i)$ con $(f_i, f'_i) \in D$
+  \State Calcular el valor esperado cuántico: $E_{\text{est}} = \langle \psi_{\text{patient}} | \hat{\mathcal{H}}_{\text{trial}} | \psi_{\text{patient}} \rangle$
+  \State Calcular clásicamente el autovalor mínimo exacto del operador: $E_{\min}(\hat{\mathcal{H}}_{\text{trial}})$
+  \State $\Delta = |E_{\text{est}} - E_{\min}|$
+  \If{$\Delta < \Delta_{\min}$}
+    \State $\Delta_{\min} \leftarrow \Delta$, $\hat{\mathcal{H}}_{\text{best}} \leftarrow \hat{\mathcal{H}}_{\text{trial}}$, $F_{\text{best}} \leftarrow \{f_i, f'_i\}$
+  \EndIf
+  \If{$\Delta_{\min} \leq \varepsilon$} \State \textbf{Terminar bucle} \EndIf
+\EndFor
+\State \textbf{Salida:} $\hat{\mathcal{H}}_{\text{best}}$, conjunto de características $F_{\text{best}}$, métrica de riesgo mínimo $\Delta_{\min}$
+\end{algorithmic}
+\end{algorithm}
+
+Para extender este marco hacia una clasificación predictiva global sobre toda la cohorte de pacientes, el valor esperado del Hamiltoniano óptimo descubierto se utiliza directamente como una puntuación de riesgo cuántico calibrada ($E_{\text{score}}$):
+
+\begin{equation}\label{eq:e_score}
+E_{\text{score}}(x) = \langle\psi(x)|\hat{\mathcal{H}}^*|\psi(x)\rangle.
+\end{equation}
+
+La asignación de la clase binaria predicha $\hat{y}$ se resuelve introduciendo un umbral clásico de decisión $\tau$:
+
+\begin{equation}\label{eq:clasif_threshold}
+\hat{y} =
+\begin{cases}
+1, & \text{si } E_{\text{score}}(x) \geq \tau, \\
+0, & \text{si } E_{\text{score}}(x) < \tau.
+\end{cases}
+\end{equation}
+
+El par óptimo $(\hat{\mathcal{H}}^*, \tau^*)$ se extrae minimizando una función de pérdida diagnóstica seleccionada en el espacio de optimización, adaptada según las necesidades clínicas:
+
+1. **Error Simple ($\mathcal{L}_{\text{Simple}}$):** Maximiza la exactitud global del sistema.
+$$\mathcal{L}_{\text{Simple}} = \frac{1}{N_{\text{total}}} \sum_{j=1}^{N_{\text{total}}} \mathbb{I}(\hat{y}_j \neq y_j).$$
+
+2. **Error Balanceado ($\mathcal{L}_{\text{Balanced}}$):** Protege el modelo ante desbalances de clases severos en la cohorte.
+$$\mathcal{L}_{\text{Balanced}} = 1 - \frac{1}{2} \left( \frac{TP}{TP + FN} + \frac{TN}{TN + FP} \right).$$
+
+3. **Error Penalizado ($\mathcal{L}_{\text{Penalized}}$):** Minimiza los falsos negativos (FN), priorizando la seguridad diagnóstica clínica.
+$$\mathcal{L}_{\text{Penalized}} = \frac{2 \cdot FN + FP}{N_{\text{total}}}.$$
+
+El Algoritmo \ref{alg:global_classifier} implementa la optimización estocástica global sobre la cohorte. La búsqueda del umbral óptico se ejecuta mediante un barrido clásico encasillado en los límites analíticos del Hamiltoniano, definidos por el rango teórico $[-\sum_i |c_i|, \sum_i |c_i|]$.
+
+\begin{algorithm}
+\caption{Búsqueda Global del Clasificador Cuántico Multi-Qubit}
+\label{alg:global_classifier}
+\begin{algorithmic}[1]
+\State \textbf{Entrada:} Conjunto de datos clínicos de cohorte $D$, etiquetas verdaderas $y$, función de pérdida objetivo $\mathcal{L} \in \{\mathcal{L}_{\text{Simple}}, \mathcal{L}_{\text{Balanced}}, \mathcal{L}_{\text{Penalized}}\}$, iteraciones límite $N_{\max}$, número de términos de Pauli $K$
+\State Inicializar $\mathcal{L}^*_{\min} \leftarrow \infty$, $\hat{\mathcal{H}}^* \leftarrow \text{Null}$, $\tau^* \leftarrow \text{Null}$
+\State Definir el espacio de búsqueda del umbral en malla continua: $T \in [-\sum_i |c_i|, \sum_i |c_i|]$
+\For{$k = 1,...,N_{\max}$}
+\State Generar de forma estocástica un Hamiltoniano de prueba $\hat{\mathcal{H}}_k = \sum_{i=1}^K c_i P_i$
+\For{cada paciente $j$ en el conjunto de datos $D$}
+    \State Calcular $E_{\text{score}}(x_j)$ mediante el estado cuántico de 2-qubits vía Ec. \ref{eq:e_score}
+  \EndFor
+\State Optimizar el umbral clásico sobre la malla mediante búsqueda en cuadrícula: $\tau_k = \arg\min_{\tau \in T} \mathcal{L}(\text{Clasificación}(E_{\text{score}}, \tau), y)$
+\State Evaluar pérdida de la iteración: $\mathcal{L}_k = \mathcal{L}(\text{Clasificación}(E_{\text{score}}, \tau_k), y)$
+\If{$\mathcal{L}_k < \mathcal{L}^*_{\min}$}
+    \State $\mathcal{L}^*_{\min} \leftarrow \mathcal{L}_k$, $\hat{\mathcal{H}}^* \leftarrow \hat{\mathcal{H}}_k$, $\tau^* \leftarrow \tau_k$
+  \EndIf
+\EndFor  
+\State \textbf{Salida:} Clasificador predictivo óptimo conformado por el par $(\hat{\mathcal{H}}^*, \tau^*)$ y métrica de pérdida mínima $\mathcal{L}^*_{\min}$
+\end{algorithmic}
+\end{algorithm}
+
+<!-- ## VQE Inverso para Clasificación de Biomarcadores Clínicos -->
+
+<!-- La integración de las estrategias de puertas cuánticas como variables explícitas en la base de datos `qphen` es fundamental para la aplicación de algoritmos como el VQE en futuros análisis. -->
+
+<!-- Al tener `TB_1` y `GR_1` como variables de respuesta binarias, el problema de predicción se convierte en un problema de clasificación supervisada, que es ideal para VQE aplicado a la clasificación cuántica. El VQE busca los parámetros de un circuito cuántico inicial (ansatz) que minimicen la energía de un Hamiltoniano, donde esta energía puede estar correlacionada con la probabilidad de cada estado clínico. -->
+
+<!-- La base de datos `qphen` permite una transición más fluida del modelo de juegos cuánticos a la clasificación y la ingeniería inversa de los patrones de enfermedad a través de Hamiltonianos y sienta las bases necesarias para el diseño y la aplicación de algoritmos de optimización cuántica variacionales abriendo nuevas vías para la comprensión profunda de la dinámica del VIH. -->
+
+<!-- Como algoritmo híbrido cuántico-clásico, el VQE proporciona un marco práctico para ordenadores cuánticos a corto plazo, al preparar estados cuánticos con circuitos superficiales y delegando la tarea de optimización que requiere un alto volumen computacional, a un procesador clásico. En esencia, el VQE aprovecha la simulación cuántica y la ecuación de Schrödinger para definir un operador Hamiltoniano, cuyos valores propios corresponden a los niveles de energía del sistema.  -->
+
+<!-- El VQE opera iterativamente según el principio variacional de Rayleigh-Ritz, que establece que el valor esperado del Hamiltoniano de un sistema proporciona un límite superior para la energía real de su estado fundamental. Un ansatz $U(\vec{\theta})$, prepara un estado cuántico de prueba, para un sistema de $n-$qubits: -->
+
+<!-- \begin{equation} \label{svqe} -->
+<!--   |\psi(\vec{\theta})\rangle = U(\vec{\theta})|0\rangle^{\otimes n}. -->
+<!-- \end{equation} -->
+
+<!-- El ansatz consiste en una secuencia de puertas cuánticas con parámetros ajustables $\vec{\theta}$, que se optimizan iterativamente. El Hamiltoniano del sistema, $\mathcal{\hat{H}}$, se expresa típicamente como una combinación lineal de matrices de Pauli ($I,X,Y,Z$): -->
+
+<!-- \begin{equation} \label{sham} -->
+<!--   \mathcal{\hat{H}} = \sum_ic_iP_i. -->
+<!-- \end{equation} -->
+
+<!-- donde $c_i \in \mathbb{R}$ son coeficientes reales y $P_i$ representa productos tensoriales de matrices de Pauli ($I,X,Y,Z$). Así, para un estado parametrizado $|\psi(\vec{\theta})\rangle$, el valor esperado del Hamiltoniano se calcula como: -->
+
+<!-- \begin{equation} \label{eham} -->
+<!-- \langle\mathcal{\hat{H}}\rangle = \langle\psi(\vec{\theta})|\mathcal{\hat{H}}|\psi(\vec{\theta})\rangle = \sum_i c_i -->
+<!-- \langle \psi(\vec{\theta}) | P_i | \psi(\vec{\theta}) \rangle=E(\vec{\theta}), -->
+<!-- \end{equation} -->
+
+<!-- donde cada $\langle P_i\rangle$ se mide independientemente mediante mediciones proyectivas en el dispositivo cuántico. Este proceso es probabilístico y requiere repetidas ejecuciones del circuito para estimar el valor esperado con fiabilidad estadística. La energía resultante $E(\vec{\theta})$ se utiliza posteriormente en un optimizador clásico para actualizar los parámetros variacionales $\vec{\theta}$ y aproximar la energía del estado fundamental del sistema. -->
+
+<!-- El principio variacional garantiza que, para cualquier estado de prueba normalizado $|\psi\rangle$, el valor esperado del Hamiltoniano siempre sea mayor o igual que la energía real del estado fundamental -->
+<!-- $E_0$: -->
+
+<!-- \begin{equation} \label{pvqe} -->
+<!-- \langle\mathcal{\hat{H}}\rangle = \frac{\langle\psi|\mathcal{\hat{H}}|\psi\rangle}{\langle\psi|\psi\rangle}\geq E_0. -->
+<!-- \end{equation} -->
+
+<!-- Para un estado normalizado donde $\langle\psi|\psi\rangle = 1$, esto se simplifica a $\langle\mathcal{\hat{H}}\rangle\geq E_0$. Aquí $E_0$ corresponde al menor autovalor del Hamiltoniano $\hat{\mathcal{H}}$, es decir, la energía del estado fundamental. Entonces, el valor esperado más bajo en los estados de prueba proporciona la mejor aproximación de la energía del estado fundamental. -->
+
+<!-- El Algoritmo \ref{alg:vqe} introduce el VQE, con la terminación del bucle iterativo (Línea 2) regida por el criterio de convergencia del optimizador clásico. Este criterio suele ser una condición dual que combina una  tolerancia y un número máximo de iteraciones. El algoritmo se detiene cuando el cambio en el valor esperado $E(\vec{\theta})$ entre iteraciones sucesivas cae por debajo de una tolerancia predefinida $\varepsilon$ (la tasa de error), o cuando se alcanza un límite práctico en el número de pasos ($N_{max}$) para evitar una ejecución indefinida. -->
+
+<!-- \begin{algorithm} -->
+<!-- \caption{Eigensolver Variacional Cuántico (VQE)} -->
+<!-- \label{alg:vqe} -->
+<!-- \begin{algorithmic}[1] -->
+<!-- \State \textbf{Entrada} Inicializar parámetros $\vec{\theta}_0$ -->
+<!-- \For{$i = 0, 1, 2, \dots$ hasta convergencia} -->
+<!--   \State Calcula valor esperado en dispositivo cuántico: -->
+<!--   \[ -->
+<!--     E(\vec{\theta}_i) = \langle \psi(\vec{\theta}_i)|\hat{\mathcal{H}}|\psi(\vec{\theta}_i)\rangle -->
+<!--   \] -->
+<!--   \State Actualizar parámetros usando optimizador clásico: -->
+<!--   \[ -->
+<!--     \vec{\theta}_{i+1} = \text{Optim}(\vec{\theta}_i,E(\vec{\theta}_i)) -->
+<!--   \] -->
+<!-- \EndFor -->
+<!-- \State \textbf{Salida} $E(\vec{\theta}_{i+1})$ como la aproximación al estado fundamental -->
+<!-- \end{algorithmic} -->
+<!-- \end{algorithm} -->
+
+<!-- Los valores esperados de los operadores de Pauli se obtienen proyectando estados cuánticos sobre la base de medición. Los operadores $X$ y $Y$ requieren rotaciones de base previas (por ejemplo, puertas de Hadamard o de fase) para mapear la medición con la base $Z$. Esto se logra mediante la identidad $\langle\psi|P|\psi\rangle = \langle\psi|R^{\dagger}ZR|\psi\rangle$, donde $R$ es la puerta de rotación que transforma la base de medición de $P$ en la base computacional ($Z$), de modo que $P = R^{\dagger}Z R$. Para el operador Pauli$-X$, la puerta de Hadamard sirve como el cambio de base requerido: -->
+
+<!-- \begin{equation*} \label{expx_vqe} -->
+<!-- \langle X\rangle = \langle\psi| X|\psi\rangle = \langle\psi|HZH|\psi\rangle = \langle H\psi|Z|H\psi\rangle. -->
+<!-- \end{equation*} -->
+
+<!-- Por lo tanto, para medir $\langle X\rangle$, el estado $|\psi\rangle$ se transforma primero mediante la puerta de Hadamard ($H|\psi\rangle$), y el estado resultante se mide en la base $Z$ estándar. -->
+<!-- Para el operador Pauli$-Y$, la rotación $R$ es una combinación de las puertas $S^{\dagger}$ y $H$, tal que $Y = (HS^{\dagger})^{\dagger}Z(HS^{\dagger})$. Por lo tanto, para medir $\langle Y\rangle$, la secuencia de rotaciones $HS^{\dagger}$ se aplica al estado $|\psi\rangle$ antes de medir en la base $Z$. Esto confirma que no se requiere rotación para $P = Z$, pero sí rotaciones específicas para $P = X$ y $P = Y$. Para $N$ mediciones, con resultados $n_0$ en $|0\rangle$ y $n_1$ en $|1\rangle$, el valor esperado de un operador $O$ es: -->
+
+<!-- \begin{equation*} \label{exp_vqe} -->
+<!-- \langle O\rangle = \frac{n_0-n_1}{N} \,\ , \,\ N=n_0+n_1. -->
+<!-- \end{equation*} -->
+
+<!-- El Algoritmo \ref{alg:evep} resume este proceso. Por lo tanto, las rotaciones de base son esenciales para obtener eficientemente los valores esperados para todos los operadores de Pauli. Los valores esperados pueden obtenerse mediante mediciones proyectivas repetidas (hardware) o exactamente a partir de las amplitudes (simulación). La suma de las contribuciones ponderadas $c_i\langle P_i\rangle$ en todos los términos de Pauli proporciona la energía total del Hamiltoniano, que constituye la base de la evaluación VQE. -->
+
+<!-- El VQE puede adaptarse para modelar datos clínicos mediante la definición de un Hamiltoniano clínico que codifica las características del paciente en un estado cuántico parametrizado. El objetivo es identificar parámetros que minimicen la discrepancia, o delta, entre el valor esperado del Hamiltoniano y el resultado clínico objetivo. Conceptualmente, la energía mínima del Hamiltoniano clínico corresponde a la configuración óptima de las características del paciente. -->
+
+<!-- En sistemas multi-qubit, los Hamiltonianos se descomponen en operadores de un solo qubit (que actúan sobre un solo qubit) y términos de interacción (que actúan sobre múltiples qubits). En un sistema de dos qubits, los términos de un solo qubit incluyen $Z\otimes I$ o $X\otimes I$, mientras que los términos de interacción incluyen $Z\otimes Z$ o $X\otimes X$, lo que induce correlaciones entre qubits. El operador de identidad $I$ actúa como un marcador de posición para los qubits que no están directamente involucrados en un término. -->
+
+<!-- \begin{algorithm} -->
+<!-- \caption{Estimación del Valor Esperado de Pauli} -->
+<!-- \label{alg:evep} -->
+<!-- \begin{algorithmic}[1] -->
+<!-- \State \textbf{Entrada} Estado cuántico $\psi$, qubit objetivo $i$, operador Pauli $P \in \{X, Y, Z\}$ -->
+<!-- \State Aplicar la correspondiente base de rotación al qubit $i$: -->
+<!--   \If{$P = Z$} -->
+<!--     \State Sin rotación -->
+<!--   \ElsIf{$P = X$} -->
+<!--     \State Aplicar Hadamard -->
+<!--   \ElsIf{$P = Y$} -->
+<!--     \State Aplicar rotación Fase seguida de Hadamard -->
+<!--   \EndIf -->
+<!-- \State Medir qubit $i$ en la base computacional -->
+<!-- \State Calcular probabilidades $p_0, p_1$ de resultados $|0\rangle, |1\rangle$ -->
+<!-- \State \textbf{Salida} $\langle P \rangle = p_0 - p_1$ -->
+<!-- \end{algorithmic} -->
+<!-- \end{algorithm} -->
+
+<!-- Los valores esperados se miden mediante enfoques analíticos o basados en muestreo. El método analítico implica una simulación donde el estado cuántico $|\psi\rangle$ puede representarse como una matriz de densidad $\rho = |\psi\rangle\langle\psi|$, y el valor esperado exacto de un operador de Pauli $P$ es: -->
+
+<!-- \begin{equation*} \label{ptrpvqe} -->
+<!-- \langle P\rangle = \text{Tr}(\rho P). -->
+<!-- \end{equation*} -->
+
+<!-- \begin{algorithm}[H] -->
+<!-- \caption{Estimación Analítica del Valor Esperado de Pauli} -->
+<!-- \label{alg:analytical} -->
+<!-- \begin{algorithmic}[1] -->
+<!-- \State \textbf{Entrada} Estado Cuántico $|\psi\rangle$, Operador Pauli $P$ -->
+<!-- \State Calcular $\rho = |\psi\rangle\langle\psi|$ -->
+<!-- \State Representar $P$ como matriz -->
+<!-- \State Calcular $E = \text{Tr}(\rho P)$ -->
+<!-- \State \textbf{Salida} $E$ -->
+<!-- \end{algorithmic} -->
+<!-- \end{algorithm} -->
+
+<!-- Como alternativa, el método basado en muestreo se utiliza en hardware cuántico real, donde los valores esperados se estiman de manera probabilística a partir de $N_\text{shots}$ mediciones repetidas: -->
+
+<!-- \begin{equation}\label{eq:9} -->
+<!-- \hat{E}_i = \frac{1}{N_{shots}} \sum_{j=1}^{N_{shots}} e_j, \quad e_j \in \{\pm 1\}, -->
+<!-- \end{equation} -->
+
+<!-- donde $e_j$ es el valor propio de $P_i$ para el $j-$ésimo disparo tras las rotaciones de base adecuadas. Específicamente, para medir los términos de Pauli multi-qubit, el estado debe primero transformarse con un operador unitario de cambio de base ($U_{basis}$) para mapear el observable a la base computacional estándar ($Z$): -->
+
+<!-- \begin{equation}\label{eq:10} -->
+<!-- \langle P_i \rangle = \langle \psi | U_{basis}^\dagger P_i U_{basis} | \psi \rangle_{medición-Z}. -->
+<!-- \end{equation} -->
+
+<!-- \begin{algorithm}[H] -->
+<!-- \caption{Estimación del Valor Esperado de Pauli Basada en Muestreo} -->
+<!-- \label{alg:sampling} -->
+<!-- \begin{algorithmic}[1] -->
+<!-- \State \textbf{Entrada} Estado cuántico $|\psi\rangle$, Operador Pauli $P$, shots $N_{shots}$ -->
+<!-- \State Aplicar rotaciones de base para mediciones en la base$-Z$ -->
+<!-- \State Calcular distribución de probabilidad a partir del vector de estado -->
+<!-- \State Obtener $N$ muestras para simular resultados de medición -->
+<!-- \State Mapear muestras con eigenvalores $\pm 1$ -->
+<!-- \State Promediar eigenvalores para estimar $\langle P \rangle$ -->
+<!-- \State \textbf{Salida} Valor esperado estimado -->
+<!-- \end{algorithmic} -->
+<!-- \end{algorithm} -->
+
+<!-- El método analítico proporciona puntos de referencia exactos para la validación del algoritmo, mientras que el método basado en muestreo simula la ejecución realista del hardware, teniendo en cuenta las fluctuaciones estadísticas. -->
+
+<!-- Para realizar el cálculo del valor esperado del Hamiltoniano $E(\vec{\theta})$ en el VQE, es fundamental contar con funciones que simulen las mediciones proyectivas en las bases de Pauli. Así, los pasos puntuales que el proceso requiere son: -->
+
+<!--   1. Rotación de Base: Aplicar una rotación unitaria ($R$) al estado cuántico $|\psi\rangle$ para mapear la base del operador de Pauli ($P=X$ o $P=Y$) a la base computacional ($P=Z$), ya que $\langle P\rangle=\langle\psi|P|\psi\rangle=\langle R\psi|Z|R\psi\rangle$. -->
+
+<!--   2. Medición en Base $Z$: Medir en la base computacional para obtener las probabilidades $p_0$ y $p_1$. -->
+
+<!--   3. Cálculo del Valor Esperado: Usar la fórmula $\langle P\rangle=p_0-p_1$. -->
+
+<!-- En ete trabajo, el sistema multi-qubit asigna las características clínicas clave a los ángulos de rotación ($\vec{\theta}$) del circuito ansatz. Esta técnica, conocida como incrustación de características, utiliza la normalización mín-máx para escalar cada valor clínico $x$ en el rango de rotación $[0, 2\pi]$, garantizando así que todo el espacio de características esté representado por el espacio cuántico de Hilbert. -->
+
+<!-- ### Codificación Cuántica de Estados Clínicos -->
+
+<!-- Utilizamos la normalización mín-máx en lugar de la estandarización porque los ángulos de rotación del circuito cuántico deben estar en el intervalo finito $[0,2\pi]$ para representar rotaciones válidas de qubits. La estandarización (media cero; varianza unitaria) podría producir valores fuera de este rango, que no pueden asignarse directamente a los ángulos de rotación sin recorte o reescalado adicional. La normalización mín-máx garantiza que todas las características clínicas se escalen proporcionalmente al rango completo de rotación, preservando las diferencias relativas entre pacientes y aprovechando al máximo el espacio de Hilbert de los qubits. -->
+
+<!-- Las cuatro características codificadas son: diferencia media de la carga viral (`vl_diff`), diferencia media de CD4 (`cd_diff`), el valor del beneficio más cercano a la interacción de la carga viral (`nearest_payoff`) y las variables de coinfección con tuberculosis (`TB_1`) o resistencia genotípica a fármacos (`GR_1`), dependiendo de la tarea de clasificación que se quiera resolver. Cada característica se normaliza utilizando el rango completo del conjunto de datos: -->
+
+<!-- \begin{equation}\label{eq:11} -->
+<!-- x^{\ast} = \frac{x - \min(x)}{\max(x) - \min(x)} \cdot 2\pi, \quad x \in \{\texttt{vl\_diff}, \texttt{cd\_diff}, \texttt{nearest\_payoff},\texttt{TB\_1}/\texttt{GR\_1}\}. -->
+<!-- \end{equation} -->
+
+<!-- donde $x^{*}$ define uno de los cuatro ángulos de rotación. Las características normalizadas resultantes definen los parámetros de rotación del ansatz como: -->
+
+<!-- $$\theta_1 \leftarrow (\texttt{vl\_diff})^*, \phi\_1 \leftarrow (\texttt{cd\_diff})^*, \theta_2 \leftarrow (\texttt{nearest\_payoff})^*, \phi_2 \leftarrow (\texttt{TB\_1}/\texttt{GR\_1})^*.$$ -->
+
+<!-- ### Ansatz -->
+
+<!-- Para el problema de clasificación de TB o GR, se adopta un ansatz de dos qubits completamente especificado y reproducible, adaptado al esquema de codificación de datos clínicos utilizado en el método VQE inverso. El ansatz consta de tres componentes: -->
+
+<!--   1. Capa de preparación de estados: cada qubit recibe una rotación alrededor del eje $x$ y otra alrededor del eje $y$, parametrizadas por características clínicas. -->
+
+<!--   - Qubit 1: $R_x(\theta_1) R_y(\phi_1)$ -->
+
+<!--   - Qubit 2: $R_x(\theta_1) R_y(\phi_2)$ -->
+
+<!--   2. Capa de entrelazamiento: una única puerta $CNOT$ acopla los qubits. -->
+
+<!--   3. Sin capas variacionales adicionales: a diferencia del ansatz VQE profundo, este modelo mantiene el circuito intencionalmente superficial para preservar la interpretabilidad y reducir el riesgo de meseta estéril al operar en un régimen condicionado por datos. -->
+
+<!-- Por lo tanto, el ansatz está completamente determinado e idéntico en todos los pacientes, excepto por los parámetros de rotación, que provienen de sus características clínicas normalizadas. -->
+
+<!-- El circuito inicializa ambos qubits en el estado fundamental $|0\rangle|0\rangle$ y aplica dos rotaciones secuenciales de un solo qubit ($R_x$ y $R_y$) en cada qubit, seguidas de la puerta $CNOT$ para el entrelazamiento. El diagrama del circuito es el siguiente: -->
+
+<!-- $$\Qcircuit @C=1em @R=1.5em {   \lstick{\ket{0}} & \gate{R_x(\theta_1)} & \gate{R_y(\phi_1)} & \ctrl{1} & \qw &  \\   \lstick{\ket{0}} & \gate{R_x(\theta_2)} & \gate{R_y(\phi_2)} & \targ & \qw  }$$ -->
+
+<!-- ### Inversión y Condicionamiento por Datos -->
+
+<!-- A diferencia del VQE estándar, donde los parámetros ansatz se optimizan para un Hamiltoniano fijo, aquí el paradigma se invierte: el estado cuántico específico del paciente es fijo y el algoritmo busca un Hamiltoniano cuyo estado fundamental se ajuste mejor a este estado. La función objetivo es la métrica delta: -->
+
+<!-- \begin{equation}\label{eq:met_del} -->
+<!--   \Delta(\hat{\mathcal{H}}_{trial}|\psi_{patient}\rangle) = |\langle\psi_{patient}|\hat{\mathcal{H}}_{trial}|\psi_{patient}\rangle - E_{\min}(\hat{\mathcal{H}}_{trial})|, -->
+<!--   \end{equation} -->
+
+<!-- con $E_{\min}$ representando el eigenvalor mínimo del Hamiltoniano de prueba. El problema de optimización es: -->
+
+<!-- \begin{equation}\label{eq:opt_del} -->
+<!--   \hat{\mathcal{H}}_{best}=\text{argmin}_{\hat{\mathcal{H}}_{trial}}\Delta(\hat{\mathcal{H}}_{trial}|\psi_{patient}\rangle), -->
+<!--   \end{equation} -->
+
+<!-- que identifica el Hamiltoniano que representa con mayor precisión el estado codificado del paciente y reslta las características más informativas. -->
+
+<!-- En el VQE estándar, el Hamiltoniano ($\hat{\mathcal{H}}$) se determina por el problema físico (p. ej., una estructura molecular), y el algoritmo optimiza los parámetros de un estado de prueba cuántico ($\psi(\vec{\theta})$) para encontrar el estado que minimiza el valor esperado $\langle\psi(\vec{\theta})|\hat{\mathcal{H}}|\psi(\vec{\theta})\rangle$. -->
+
+<!-- En este método VQE inverso, el estado cuántico específico del paciente $|\psi_{patient}\rangle$, que codifica las características clínicas del paciente, es fijo. El objetivo es encontrar $\hat{\mathcal{H}}$ donde $\Delta(\hat{\mathcal{H}_{trial}}|\psi_{patient})$ cuantifica la alineación. El Hamiltoniano específico se construye como una combinación lineal de términos de Pauli, que corresponden a la interacción específica de un solo qubit o de múltiples qubits de la Ecuación (\ref{sham}). -->
+
+<!-- El proceso se detalla en el Algoritmo \ref{alg:clinical_search}. Los coeficientes $c_j$ se infieren explícitamente a partir de las asociaciones clínicas dentro del conjunto de datos mediante el cálculo de las correlaciones estadísticas entre las características codificadas en $P_i$. A continuación, el algoritmo realiza una búsqueda clásica para encontrar $\hat{\mathcal{H}}_{best}$ cuyo autovalor mínimo ($E_{\min}$) se alinea mejor con el valor esperado del estado fijo del paciente. Los $\hat{\mathcal{H}}_{best}$ obtenidos por la búsqueda en esta aplicación para el VIH fueron a menudo operadores de un solo término. La sección de Resultados proporciona ejemplos concretos que vinculan el coeficiente final con una correlación clínica. -->
+
+<!-- Este marco integra la medición de términos de Pauli multi-qubit con una optimización estocástica del Hamiltoniano que resalta las correlaciones de las características específicas del paciente. La delta mínima es análoga a la energía del estado fundamental en el VQE convecional, mientras que los coeficientes seleccionados indican las características clínicas más informativas. -->
+
+<!-- Utilizando la correlación entre características como el coeficiente del término de Pauli correspondiente, el Algoritmo \ref{alg:clinical_search} garantiza que la combinación de biomarcadores descubierta $\hat{\mathcal{H}}_{best}$ sea la más sencilla e interpretable que define el estado del paciente. Este es un punto crucial que refleja la esencia de la novedad y la necesidad del método propuesto. El Hamiltoniano, aunque a veces resulta en un único término de Pauli (cuya medición es trivial desde el punto de vista clásico), se descubre mediante un proceso no trivial que aprovecha la fortaleza fundamental del VQE para el descubrimiento de biomarcadores clínicos, algo que los métodos clásicos no pueden replicar fácilmente. -->
+
+<!-- \begin{algorithm}%[H] -->
+<!-- \caption{Búsqueda Óptima de Hamiltonianos Clínicos para Sistemas Multi-Qubit} -->
+<!-- \label{alg:clinical_search} -->
+<!-- \begin{algorithmic}[1] -->
+<!-- \State \textbf{Entrada} Registro de paciente $x$, conjunto de datos clínicos $D$, umbral $\varepsilon$, número máximo de iteraciones $N_{\max}$ -->
+<!-- \State Inicializar $\Delta_{\min} \leftarrow \infty$, mejor Hamiltoniano $\hat{\mathcal{H}}_{best}$, conjunto de características $F_{best}$, $j \leftarrow 0$ -->
+<!-- \State Codificar las características del paciente en $(\theta_1,\phi_1,\theta_2,\phi_2)$ (Eq.~\ref{eq:11}) -->
+<!-- \State Preparar ansatz $|\psi(\theta_1,\phi_1,\theta_2,\phi_2)\rangle$ -->
+<!-- \While{$\Delta_{\min} > \varepsilon$ and $j < N_{\max}$} -->
+<!--     \State $j \leftarrow j+1$ -->
+<!--     \State Generar Hamiltoniano de prueba $\hat{\mathcal{H}}_{trial} = \sum_i c_i P_i$ usando correlaciones entre características $c_i = \text{cor}(f_{i},f'_{i}), (f_{i},f'_{i})\in D$ -->
+<!--     \State Evaluar $E_{est} = \sum_i c_i \langle P_i \rangle$ via mediciones -->
+<!--     \State Calcular $E_{\min}(\hat{\mathcal{H}}_{trial})$ clásicamente -->
+<!--     \State $\Delta = |E_{est} - E_{\min}|$ -->
+<!--     \If{$\Delta < \Delta_{\min}$} -->
+<!--         \State $\Delta_{\min} \leftarrow \Delta$ -->
+<!--         \State $\hat{\mathcal{H}}_{best} \leftarrow \hat{\mathcal{H}}_{trial}$ -->
+<!--         \State $F_{best} \leftarrow \{f_i, f'_i\}$ -->
+<!--     \EndIf -->
+<!-- \EndWhile -->
+<!-- \State \textbf{Salida} $\hat{\mathcal{H}}_{best}, F_{best}, \Delta_{\min}, j$ -->
+<!-- \end{algorithmic} -->
+<!-- \end{algorithm} -->
+
+<!-- El método propuesto es un VQE inverso, cuyo objetivo es el aprendizaje Hamiltoniano, no solo la preparación de estados. El espacio de búsqueda completo para un Hamiltoniano clínico relativo incluye todos los posibles $K$ términos $P_i$ en los $n$ qubits utilizados para codificar las características del paciente. Incluso para un número pequeño de características ($n = 4$ o $n = 8$), este espacio es amplio. Aunque el $\hat{\mathcal{H}}_{best}$ final puede ser simple (v.gr., $Z_1Z_2$), el proceso de búsqueda que identifica este término como el biomarcador clínico más relevante no es trivial. -->
+
+<!-- El marco del VQE proporciona una puntuación energética físicamente interpretable para el riesgo clínico. El resultado final del método es el valor esperado $\langle\psi_{patient}|\hat{\mathcal{H}}_{best}|\psi_{patient}\rangle$. En el contexto del VQE inverso, este valor se interpreta como una puntuación energética calibrada para el riesgo pronóstico de un paciente. Se trata de una métrica compacta de un solo número derivada directamente de la mecánica cuántica. -->
+
+<!-- Cuando el Hamiltoniano óptimo se simplifica a un solo término de Pauli, significa que el biomarcador más relevante para la tarea clínica es la interacción (correlación) entre las dos características codificadas por los qubits 1 y 2, cuantificadas por el coeficiente $c_j$. El VQE permite la selección de esta combinación más parsimoniosa y biológicamente significativa del complejo espacio de características. -->
+
+<!-- Aunque el VQE inverso puede generar Hamiltonianos que se simplifican a términos simples, la formulación VQE es necesaria para la escalabilidad y la generalización futura. El método está diseñado para generalizarse a sistemas donde el riesgo clínico óptimo está representado por un Hamiltoniano entrelazado complejo que involucra interacciones de muchos cuerpos. Estos Hamiltonianos complejos no son fáciles de manejar clásicamente, y sus valores esperados se obtienen de forma más natural mediante mediciones de grupos conmutativos en el VQE. -->
+
+<!-- ### Clasificación Binaira -->
+
+<!-- La búsqueda del Hamiltoniano óptimo descrita en el Algoritmo \ref{alg:clinical_search} se extiende a una rutina de clasificación binaria global para predecir el estado clínico (v.gr., coinfección por TB o resistencia a fármacos) en una cohorte de pacientes (Algoritmo \ref{alg:global_classifier}). En este contexto de clasificación, el valor esperado del Hamiltoniano para un paciente $x$ sirve como la puntuación de clasificación directa $E_{score}(x)$ de la Ecuación \ref{eq:e_score}. -->
+
+<!-- \begin{equation}\label{eq:e_score} -->
+<!-- E_{score}(x) = \langle\psi(x)|\hat{\mathcal{H}}_{best}|\psi(x)\rangle = \sum_i c_i\langle\psi|\hat{P}_i|\psi\rangle. -->
+<!--   \end{equation} -->
+
+<!-- La predicción $\hat{y}$ es entonces una decisión binaria derivada de esta puntuación cuántica mediante la aplicación de un umbral $\tau$ optimizado clásicamente: -->
+
+<!-- \begin{equation}\label{eq:17} -->
+<!-- \hat{y} = -->
+<!-- \begin{cases} -->
+<!-- 1, & \text{if} \,\ E_{score}(x)\geq\tau,\\%\Delta(x)<\varepsilon_{\hat{H}}, \\ -->
+<!-- 0, & \text{if} \,\ E_{score}(x)<\tau. -->
+<!-- \end{cases} -->
+<!-- \end{equation} -->
+
+<!-- El objetivo cambia de encontrar un Hamiltoniano que minimice la métrica $\Delta$ (Ecuación \ref{eq:met_del}) para la selección de características, a encontrar el par óptimo ($\hat{\mathcal{H}}^* , \tau^*$) que minimice una función de pérdida de clasificación seleccionada, $\mathcal{L}(\hat{y},y)$, en todo el conjunto de datos. -->
+
+<!-- La optimización global de $\hat{\mathcal{H}}$ y $\tau$ se impulsa minimizando una de las tres métricas de pérdida estándar en el espacio de iteración: -->
+
+<!-- 1. Error simple ($\mathcal{L}_{Simple}$): minimiza el número total de instancias mal clasificadas, equivalente a $1-Precisión$, donde la precisión es la tasa de clasificación correcta. -->
+
+<!-- $$\mathcal{L}_{Simple} = \frac{1}{N_{total}} \sum_j \mathbb{I}(\hat{y}_j\neq y_j).$$ -->
+
+<!-- \begin{itemize} -->
+<!--     \item $\hat{y}_j$: La clase predicha (0 o 1) para la instancia $j$-ésima -->
+<!--     \item $y_j$: La clase verdadera (0 or 1) para la instancia $j$-ésima -->
+<!--     \item $N_{Total}$: El número total de instancias (pacientes) en el conjunto de datos -->
+<!--     \item $\mathbb{I}$: La función indicadora, que es igual a 1 si la condición es verdadera ($\hat{y}_j\neq y_j$, es decir, clasificación errónea) y 0 en caso contrario -->
+<!--   \end{itemize} -->
+
+<!-- 2. Error balanceado ($\mathcal{L}_{Balanced}$): Minimiza el error basándose en el promedio de la sensibilidad (verdaderos positivos, TP, tasa) y la especificidad (verdaderos negativos, TN, tasa), lo que lo hace robusto frente al desequilibrio de clases. -->
+
+<!-- $$\mathcal{L}_{Balanced} = 1 - \frac{1}{2} (\text{Sensitivity}+\text{Specificity}).$$ -->
+
+<!--   \begin{itemize} -->
+<!--     \item $\mathbf{Sensibilidad}: \frac{TP}{TP+FN}$ -->
+<!--     \item $\mathbf{Especificidad}: \frac{TN}{TN+FP}$ -->
+<!--   \end{itemize} -->
+
+<!-- 3. Error penalizado ($\mathcal{L}_{Penalized}$): Impone un mayor costo a los falsos negativos (FN) en comparación con los falsos positivos (FP), lo que suele ser crucial en el diagnóstico médico para evitar pasar por alto una condición. -->
+
+<!-- $$\mathcal{L}_{Penalized} = \frac{2\cdot FN + FP}{N_{total}}.$$ -->
+
+<!-- \begin{itemize} -->
+<!--     \item $\mathbf{FN}$: El recuento total de FN (instancias que son realmente positivas, $y=1$, pero se predijo que serían negativas, $\hat{y}=0$) -->
+<!--     \item $\mathbf{FP}$: El recuento total de FP (instancias que son realmente negativas, $y=0$, pero se predijo que serían positivas, $\hat{y}=1$) -->
+<!--   \end{itemize} -->
+
+<!-- La rutina principal implica una búsqueda global estocástica donde, en cada iteración, se genera un Hamiltoniano aleatorio, se calculan todas las puntuaciones de los pacientes y se realiza una búsqueda clásica en cuadrícula sobre el rango teóricamente acotado de los valores esperados del Hamiltoniano (dado por $[-\sum_i |c_i|, \sum_i |c_i|]$, donde $c_i$ son los coeficientes de los términos de Pauli) para encontrar el umbral $\tau$ que minimiza la función de pérdida elegida. -->
+
+<!-- \begin{algorithm}[H] -->
+<!-- \caption{Búsqueda Global del Clasificador Multi-Qubit} -->
+<!-- \label{alg:global_classifier} -->
+<!-- \begin{algorithmic}[1] -->
+<!-- \State \textbf{Entrada} Conjunto de datos clínicos $D$, variable objetivo $y$, función de pérdida $\mathcal{L}$, máximo de iteraciones $N_{max}$, número de términos de Pauli $K$ -->
+<!-- \State Inicializar $\mathcal{L}^*_{\min}\leftarrow\infty, \hat{\mathcal{H}}^*\leftarrow Null, \tau^*\leftarrow Null$ -->
+<!-- \State Calcular previamente los límites de normalización para la codificación de características -->
+<!-- \State Definir la cuadrícula de umbrales $T \in \{-\sum_i |c_i|, \sum_i |c_i|\}$ -->
+<!-- \For{$i=1 \,\ to \,\ N_{max}$} -->
+<!--     \State Generar el Hamiltoniano de prueba $\hat{\mathcal{H}}_{trial}$: -->
+<!--     \State  i. Seleccionar aleatoriamente $K$ operadores de Pauli $\{P_i\}_{i=1}^K$ -->
+<!--     \State  ii. Asignar coeficientes $c_i$ a partir de correlaciones aleatorias de características clínicas -->
+<!--     \State Calcular puntuaciones $E_i$ -->
+<!--     \For{$\text{all} \,\ \text{patients} \,\ x_{N_{Total}}\in D$} -->
+<!--     \State  Calcular $E_{score}(x_j)$ mediante el ansatz cuántico y Ec. \ref{svqe}) -->
+<!--     \State Optimizar umbral $\tau$ (Búsqueda en cuadrícula): -->
+<!--     \State  Encontrar $\tau_j=\text{argmin}_{\tau\in T} \mathcal{L}_j(\text{Clasificación}(E_j,\tau,y)$ -->
+<!--     \State Calcular $\mathcal{L}_j\leftarrow \mathcal{L}_j(\text{Clasificación}(E_j,\tau_j,y)$ -->
+<!--     \If{$\mathcal{L}_j<L_{\min}^*$} -->
+<!--         \State $L_{\min}^*\leftarrow L_j$ -->
+<!--         \State $\hat{\mathcal{H}}^*\leftarrow \hat{\mathcal{H}}_j$ -->
+<!--         \State $\tau^*\leftarrow \tau_j$ -->
+<!--     \EndIf -->
+<!--     \EndFor -->
+<!--     \EndFor -->
+<!--     \State \textbf{Salida} Clasificador Óptimo  $(\hat{\mathcal{H}}^*,\tau^*L_{\min}^*$) -->
+<!-- \end{algorithmic} -->
+<!-- \end{algorithm} -->
+
+<!-- El resultado de la rutina es el valor clínico óptimo Hamiltoniano $\hat{\mathcal{H}}^*$ y el umbral óptimo $\tau^*$ que, en conjunto, minimizan la función de pérdida de clasificación predefinida. Este último par constituye el clasificador cuántico predictivo para el estado clínico objetivo. -->
+
+### Comparación con Modelación Clásica
+
+Para evaluar rigurosamente el rendimiento y la estabilidad del enfoque VQE multi-qubit, sus resultados se compararon con un conjunto de sólidos modelos clásicos de aprendizaje automático. Este análisis comparativo se realizó bajo un esquema de validación unificado y robusto, diseñado para abordar el desequilibrio de clases, garantizar la reproducibilidad en condiciones aleatorias y evaluar la robustez de las características. Se seleccionaron los siguientes modelos como puntos de referencia clásicos para la clasificación binaria de $\texttt{TB\_1}$ y $\texttt{GR\_1}$:
+
+1. Regresión logística regularizada (LogReg): Un punto de referencia lineal sólido, implementado mediante el paquete \texttt{brulee} (equivalente al motor \texttt{glmnet}), que incorpora regularización L2 (penalización) para evitar el sobreajuste y optimizar la función de pérdida.
+
+2. Perceptrón multicapa (MLP): Una red neuronal de una sola capa oculta, entrenada utilizando el paquete \texttt{brulee}, que sirve como una línea base de aprendizaje profundo clásica que incorpora explícitamente pesos de clase para manejar el desequilibrio de datos durante la optimización.
+
+Todo el proceso de modelado, incluyendo el procesamiento de características, el ajuste de hiperparámetros y la evaluación final, se anidó dentro de un riguroso bucle de validación de múltiples semillas para garantizar la estabilidad de los resultados. El análisis se replicó en $N=10$ semillas aleatorias distintas. Para cada semilla, se realizó una nueva división 70/30 de entrenamiento/prueba y se ejecutaron los subsiguientes valores cruzados (CV) repetidos y la evaluación final. Las métricas finales reportadas son la media y la desviación estándar en estas $N$ réplicas. El ajuste de hiperparámetros para todas las líneas base clásicas (LogReg, MLP) se realizó utilizando un CV de 10 veces repetido 3 veces en el conjunto de entrenamiento. La selección de modelos durante el CV se basó en la maximización del Área Bajo la Curva de Precisión-Recuperación (AUCPR), que es la métrica más confiable para datos desbalanceados. El proceso de modelado utilizó el marco \texttt{tidymodels} en R. Todos los predictores numéricos se estandarizaron ($\mu=0, \sigma=1$) y las características de varianza cero se eliminaron utilizando la función \texttt{step\_zv}.
+
+Fundamentalmente, para abordar el grave desequilibrio de clases en $\texttt{TB\_1}$, se aplicó la Técnica de Sobremuestreo Sintético de Minorías (SMOTE) dentro de los pliegues de CV del conjunto de entrenamiento para equilibrar los datos de entrenamiento de los modelos LogReg. El modelo MLP se entrenó utilizando ponderaciones de clase inversas explícitas (inversamente proporcionales a la frecuencia de clase) en lugar de SMOTE, una técnica común para modelos basados en gradientes, para influir directamente en la función de pérdida hacia la clase minoritaria.
+
+Para evaluar la redundancia de características y la contribución de las características derivadas cuánticamente, se realizó un estudio de ablación. El proceso de validación completo (CV multisemilla y evaluación de prueba final) se repitió para tres conjuntos de características distintos:
+
+\begin{itemize}
+\item \textbf{Conjunto completo de características} (utilizando todas las características clínicas y cuánticas disponibles).
+\item \textbf{Conjunto sin características cuánticas} (excluyendo las características relacionadas con los resultados de VQE, el resultado más cercano y la estructura cuántica).
+\item \textbf{Conjunto sin características clásicas} (excluyendo las diferencias clínicas brutas, las proporciones y los recuentos).
+\end{itemize}
+
+La comparación de las métricas de rendimiento entre estos conjuntos eliminados proporciona evidencia directa de la estabilidad de las características y el valor incremental de las características propuestas.
+
+## Entorno de Trabajo y Reproducibilidad
+
+Esta tesis ha sido redactada íntegramente mediante herramientas de software libre, priorizando la transparencia, reproducibilidad y automatización del flujo de trabajo científico.
+
+El entorno principal de desarrollo es el lenguaje de programación R [@R-base2], en combinación con el entorno integrado RStudio [@RStudio], lo que permite realizar análisis estadísticos, procesamiento de datos y generación dinámica de documentos desde una misma plataforma.
+
+La generación del manuscrito se lleva a cabo usando los paquetes knitr [@R-knitr] y rmarkdown [@R-rmarkdown], que integran código fuente, resultados y texto narrativo en un único documento reproducible. Estas herramientas permiten adoptar un enfoque técnico que alinea el desarrollo científico con las buenas prácticas de la ciencia abierta.
+
+El formato, estilo y estructura de esta memoria siguen las directrices establecidas por la plantilla MemoriaTFE, diseñada y mantenida por Pedro L. Luque Calvo [@Luque2019]. Este repositorio, difundido desde su página web personal y desde la Facultad de Matemáticas de la Universidad de Sevilla [@webPedroLuque; @webfacmatematicasus1], ha sido clave para adaptar el contenido al estándar académico hispanohablante, ofreciendo un marco coherente para la presentación del trabajo final de estudios.
+
+
+<!-- ## R -->
+
+<!-- R es un lenguaje de programación y un entorno de software integrado, ampliamente utilizado en la comunidad estadística y científica para el análisis de datos, la computación estadística, la generación de gráficos y el desarrollo de software estadístico. Su popularidad radica en su flexibilidad, su vasta colección de paquetes especializados y su naturaleza de código abierto y gratuito. -->
+
+<!-- R tiene sus raíces en el lenguaje S, desarrollado en los Laboratorios Bell (inicialmente AT&T, luego Lucent Technologies) durante las décadas de 1970 y 1980 por Rick Becker, John Chambers y sus colegas. Los creadores de S lo concibieron como un lenguaje y un ambiente de programación interactivo diseñado específicamente para el análisis de datos y la visualización gráfica [@Becker1988; @Chambers1992]. Una de las filosofías centrales de S era fomentar una interacción dinámica con los datos, permitiendo a los usuarios calcular, explorar visualmente y programar de manera iterativa, obteniendo retroalimentación rápida para facilitar la comprensión y el aprendizaje. Esta aproximación interactiva contrastaba con los métodos de análisis por lotes predominantes en la época, marcando una revolución en la forma en que se realizaba el análisis estadístico. -->
+
+<!-- John Chambers [@Chambers1998] describió a S como un lenguaje de programación y un entorno para cualquier tipo de cálculo que involucre datos, con el objetivo primordial de traducir ideas en software de manera rápida y confiable. El diseño del entorno S se centró en facilitar y promover un buen análisis estadístico, con las siguientes características distintivas [@Becker1988]: -->
+
+<!--   - Orientado a los datos: S proporciona herramientas generales y fáciles de usar para la organización, el almacenamiento y la recuperación de diversos tipos de datos. -->
+
+<!--   - Enfocado en el análisis: S incorpora los cálculos necesarios para la comprensión de los datos, ofreciendo métodos numéricos y otras técnicas computacionales. -->
+
+<!--   - Capacidades de programación: Los usuarios pueden programar funciones en el mismo lenguaje S, aprovechando su potencia y simplicidad. Además, el lenguaje ofrece interfaces sencillas para la comunicación con el sistema operativo y con rutinas escritas en C y Fortran, en caso de ser necesario. -->
+
+<!--   - Énfasis en la graficación: S destaca por sus capacidades para visualizar datos de maneras interactivas, informativas y flexibles. Sus funcionalidades están diseñadas para estimular la creación de nuevas herramientas y la exploración de nuevas ideas. -->
+
+<!-- El impacto de S en el campo del análisis de datos fue tal que, en 1998, la Association for Computing Machinery (ACM) reconoció a John Chambers por "el sistema S, que ha alterado para siempre la manera en que la gente analiza, visualiza y manipula datos". Este mismo reconocimiento había sido otorgado años antes a los creadores del lenguaje C, lo que subraya la trascendencia de S en la informática y la estadística. -->
+
+<!-- ### Tidyverse -->
+
+<!-- El Tidyverse es un conjunto de paquetes de R diseñado para la ciencia de datos. Su objetivo principal es facilitar la comunicación entre un humano y una computadora sobre los datos. De manera menos abstracta, el Tidyverse es una colección de paquetes de R que comparten una filosofía de diseño de alto nivel y una gramática y estructuras de datos de bajo nivel, de modo que aprender un paquete facilita el aprendizaje del siguiente. -->
+
+<!-- El Tidyverse abarca las tareas repetidas en el corazón de cada proyecto de ciencia de datos: importación, ordenamiento, manipulación, visualización y programación de datos. Se espera que casi todos los proyectos utilicen múltiples paquetes específicos de dominio fuera del Tidyverse: su objetivo es proporcionar herramientas para los desafíos más comunes; no para resolver todos los problemas posibles. En particular, el Tidyverse no incluye herramientas para la modelación o la comunicación estadística. Estos conjuntos de herramientas son críticos para la ciencia de datos, pero son tan grandes que merecen un tratamiento separado. El paquete Tidyverse permite a los usuarios instalar todos los paquetes de Tidyverse con un solo comando [@tidyverse]. -->
+
+<!-- Para instalar todos los paquetes del Tidyverse, se puede ejecutar el comando `install.packages("tidyverse")` en la consola de R.  Para cargar el Tidyverse core y tenerlo disponible en la sesión actual de R, se utiliza `library(tidyverse)`. Más información sobre el Tidyverse está disponible en su sitio web oficial: https://www.tidyverse.org. -->
+
+<!-- El Tidyverse core incluye los paquetes que son más utilizados en los análisis de datos más comunes. Desde la versión 1.3.0, los siguientes paquetes están incluidos en el Tidyverse core: -->
+
+<!--   - ggplot2: Es un sistema para crear gráficos de manera declarativa, basado en la Gramática de los Gráficos. El usuario proporciona los datos, indica a ggplot2 cómo mapear las variables a las estéticas y qué primitivas gráficas utilizar, y ggplot2 se encarga de los detalles. -->
+
+<!--   - dplyr: Proporciona una gramática de manipulación de datos, ofreciendo un conjunto consistente de "verbos" que resuelven los desafíos más comunes de la manipulación de datos. -->
+
+<!--   - tidyr: Ofrece un conjunto de funciones que ayudan a obtener "tidy data" [@Wickham2014-sv]. "Tidy data" es un formato consistente donde cada variable va en una columna y cada columna es una variable. -->
+
+<!--   - readr: Proporciona una forma rápida y amigable de leer datos rectangulares (como csv, tsv y fwf). Está diseñado para analizar de forma flexible muchos tipos de datos, pero también para fallar limpiamente cuando los datos cambian inesperadamente.    -->
+
+<!--   - purrr: Mejora el conjunto de herramientas de programación funcional (FP) de R, proporcionando un conjunto completo y consistente de herramientas para trabajar con funciones y vectores. Una vez que se dominan los conceptos básicos, purrr permite reemplazar muchos bucles "for" con código más fácil de escribir y más expresivo. -->
+
+<!--   - tibble: Es una reimaginación moderna del data frame, conservando lo que el tiempo ha demostrado que es efectivo y descartando lo que no. Los tibbles son data.frames que son "lazy" y "surly": hacen menos y se quejan más, forzando al usuario a enfrentar los problemas antes, lo que generalmente conduce a un código más limpio y expresivo. -->
+
+<!--   - stringr: Proporciona un conjunto cohesivo de funciones diseñadas para hacer que trabajar con cadenas de texto sea lo más fácil posible. Está construido sobre stringi, que utiliza la biblioteca ICU C para proporcionar implementaciones rápidas y correctas de las manipulaciones comunes de cadenas. -->
+
+<!--   - forcats: Ofrece un conjunto de herramientas útiles que resuelven problemas comunes con los factores. R utiliza factores para manejar variables categóricas, variables que tienen un conjunto fijo y conocido de valores posibles.   -->
+
+<!--   - lubridate: Proporciona un conjunto de funciones para trabajar con fechas y horas, extendiendo y mejorando el soporte existente de R para ellos. -->
+
+<!-- Además del core, el Tidyverse incluye muchos otros paquetes con usos más especializados. No se cargan automáticamente con `library(tidyverse)`, por lo que es necesario cargar cada uno con su propia llamada a `library()`. Para leer archivos planos, el Tidyverse instala otros paquetes además de readr para leer datos. Aademás de tidyr, dplyr y los tres paquetes especializados ya en el Tidyverse core (stringr, forcats y lubridate), hay otros paquetes diseñados para trabajar con tipos específicos de datos. Además de purrr, que proporciona métodos muy consistentes y naturales para iterar sobre objetos de R, magrittr proporciona el "pipe" (`%>%`) utilizado en todo el Tidyverse (hoy el pipe `|>` nativo en R). También proporciona operadores de "piping" más especializados, como `%$%` y `%<>%`, que pueden ser útiles en rutinas especializdas. -->
+
+<!-- ### Tidymodels -->
+
+<!-- El ecosistema de paquetes Tidymodels [@tidymodels_website] representa una colección de herramientas integradas en R, diseñadas específicamente para el modelado predictivo y el aprendizaje automático, manteniendo la filosofía y la sintaxis coherente del Tidyverse. Su objetivo principal es proporcionar una interfaz unificada y fácil de usar para una amplia variedad de técnicas de modelación, simplificando el flujo de trabajo desde el preprocesamiento de datos hasta la evaluación del modelo. -->
+
+<!-- Para comenzar a utilizar la mayoría de los paquetes que componen este ecosistema, se puede ejecutar el comando `install.packages("tidymodels")`. Posteriormente, cargar el paquete central con `library(tidymodels)` pondrá a disposición las funcionalidades esenciales en la sesión de R actual. -->
+
+<!-- El núcleo de Tidymodels se compone de varios paquetes que trabajan de manera conjunta para facilitar diversas aproximaciones de modelación: -->
+
+<!--   - rsample: Proporciona infraestructura para la división eficiente de datos y técnicas de remuestreo. -->
+
+<!--   - parsnip: Ofrece una interfaz ordenada y unificada para modelos, permitiendo probar una variedad de ellos sin verse abrumado por los detalles sintácticos de los paquetes subyacentes. -->
+
+<!--   - recipes: Presenta una interfaz ordenada para herramientas de preprocesamiento de datos, enfocándose en la ingeniería de características. -->
+
+<!--   - workflows: Permite agrupar los pasos de preprocesamiento, modelado y postprocesamiento de manera coherente. -->
+
+<!--   - tune: Ayuda en la optimización de los hiperparámetros del modelo y los pasos de preprocesamiento. -->
+
+<!--   - yardstick: Mide la efectividad de los modelos utilizando métricas de rendimiento. -->
+
+<!--   - broom: Convierte la información de objetos estadísticos comunes de R en formatos predecibles y fáciles de usar. -->
+
+<!--   - dials: Crea y gestiona parámetros de ajuste y rejillas de parámetros. -->
+
+<!-- Además de estos paquetes centrales, Tidymodels incluye otros paquetes especializados para tareas específicas de análisis y modelación, que deben cargarse individualmente con `library()`. Estos incluyen herramientas para inferencia estadística (infer, corrr), modelación espacial (spatialsample), definiciones de modelos adicionales (discrim, poissonreg, plsmod, rules, baguette, multilevelmod), pasos avanzados de preprocesamiento (embed, textrecipes, themis), conversión de ecuaciones de predicción (tidypredict, modeldb), comparación y ajuste de múltiples modelos (workflowsets, stacks, finetune, usemodels, probably, tidyposterior), reducción del tamaño de objetos (butcher), detección de extrapolación (applicable), interfaces Shiny para explorar resultados (shinymodels) y desarrollo de herramientas de modelación personalizadas (hardhat). -->
+
+<!-- Un aspecto particularmente relevante dentro de Tidymodels es el uso del aprendizaje por conjuntos mediante el paquete stacks [@stacks_2025]. El aprendizaje por conjuntos es una técnica que entrena un metamodelo para combinar las salidas de múltiples modelos constituyentes ("miembros"). El paquete stacks facilita la construcción de estos modelos por conjuntos de manera consistente con los principios de datos ordenados del Tidyverse. Permite combinar cualquier tipo de modelo miembro, esquema de validación cruzada y métrica de error implementada dentro del ecosistema Tidymodels. El flujo de trabajo típico implica definir los modelos candidatos, especificar un objeto de remuestreo, agregar los candidatos a una pila de datos (`data_stack`), ajustar un metamodelo (generalmente una regresión elastic net con `blend_predictions()`) para determinar los pesos óptimos de los modelos miembros, y finalmente ajustar los modelos miembros seleccionados en el conjunto de datos de entrenamiento completo con `fit_members()`. -->
+
+<!-- ### S3 -->
+
+<!-- La evolución de los lenguajes que originaron los conceptos de clases, propiedades, herencia y métodos surgió de diversas motivaciones, siendo Simula uno de los primeros, enfocado en la simulación de sistemas. A diferencia del enfoque funcional de S, donde los cálculos se realizan mediante llamadas a funciones, los lenguajes orientados a objetos (OOP) se basan en la invocación de métodos sobre objetos. -->
+
+<!-- En el paradigma OOP, a diferencia de S, los cálculos consisten en invocar un método sobre un objeto. Tras Simula en la década de 1960, varios lenguajes adoptaron este paradigma. C++ añadió clases y métodos a C, mientras que Smalltalk implementó de forma pura y simplificada las ideas de Simula, revolucionando las interfaces gráficas de usuario. -->
+
+<!-- En el contexto de S, la versión S3 marcó una transición hacia la modelación basada en objetos, aunque no completamente orientada a objetos. Si bien se introdujo la noción de objetos con atributos y componentes, aún no existían clases ni métodos. La filosofía de S3 se basaba en que "todo es un objeto" y "las llamadas a funciones realizan todos los cálculos". -->
+
+<!-- La influencia de la programación orientada a objetos en S se manifestó en la capacidad de extender la funcionalidad de los paquetes del Tidyverse para trabajar con nuevas clases de objetos R mediante el registro de los métodos S3 correspondientes [@Chambers2014-md]. Por ejemplo, `dplyr::mutate()` puede adaptarse para trabajar con cualquier objeto de clase `foo` creando el método S3 `mutate.foo()`. -->
+
+<!-- En esencia, la estructura general para crear una función en R que construye un objeto con una clase S3 específica, es la de una función que toma argumentos, los organiza en una lista, asigna un nombre de clase (y opcionalmente clases madre para herencia), y luego devuelve el objeto. -->
+
+<!-- ```{r oop, echo =TRUE, eval=FALSE} -->
+<!-- ClaseNombre <- function(argumento1, argumento2, ...) { -->
+<!--   # 1. Validar los argumentos de entrada (opcional pero recomendado) -->
+<!--   # 2. Crear una lista para guardar los datos de tu objeto -->
+<!--   objeto <- list( -->
+<!--     atributo1 = argumento1, -->
+<!--     atributo2 = argumento2, -->
+<!--     ... -->
+<!--   ) -->
+<!--   # 3. Añadir el atributo de clase al objeto -->
+<!--   class(objeto) <- c("NombreDeClase", "ClaseMadreOpcional1", ...) -->
+<!--   # 4. Devolver el objeto -->
+<!--   return(objeto) -->
+<!-- } -->
+<!-- ``` -->
+
+<!-- ## Viralsuite -->
+
+<!-- En el contexto del análisis de datos biomédicos y la modelización de enfermedades virales, surge la necesidad de herramientas computacionales especializadas que permitan comprender la dinámica de la enfermedad y predecir resultados clínicos relevantes. En esta tesis doctoral, se introduce el concepto de _Viralsuite_ como un conjunto de paquetes de R diseñados para abordar desafíos específicos en el estudio del VIH. Inspirado en la filosofía del Tidyverse y aprovechando las capacidades de modelación de Tidymodels, la Viralsuite se compone de varios paquetes interconectados que facilitan el análisis dinámico de los linfocitos T CD4 y la carga viral, así como la aplicación de técnicas avanzadas de aprendizaje automático y, potencialmente, computación cuántica en este dominio. -->
+
+<!-- La justificación para el desarrollo y la utilización de Viralsuite radica en la creciente necesidad de herramientas predictivas y de monitoreo para mejorar la eficacia del tratamiento y la calidad de vida de las personas que viven con VIH, particularmente en el contexto mexicano, donde se reportaron 14,099 casos de VIH en 2024 [@Salud2024]. La aplicación de modelos de regresión y aprendizaje automático ha demostrado ser valiosa en la gestión de la salud relacionada con el VIH a nivel global [@Saha2024-qd; @Xu2019-wh; @Romero-Rodriguez2020-re; @Seboka2023-rd; @Dominguez-Rodriguez2022-zy; @Suomi2022-mw], y Viralsuite busca extender estas capacidades al entorno de R de una manera coherente y accesible. -->
+
+<!-- La estructura de Viralsuite se compone de los siguientes paquetes: -->
+
+<!-- ### Viralmodels -->
+
+<!-- Este paquete, basado en la infraestructura de Tidymodels, proporciona modelos de regresión o clasificación especializados para predecir la dinámica de la carga viral y los linfocitos T CD4 en pacientes con VIH [@viralmodels2025]. Su integración con el Tidyverse facilita el preprocesamiento de datos y la evaluación de modelos de manera consistente. -->
+
+<!-- ```{r viralnn, eval=FALSE, echo=TRUE, fig.cap="Mejores resultados para configuración KNN + normalización. Se incluye el valor de cada uno de sus hiperparámetros."} -->
+<!-- library(viralmodels) -->
+<!-- library(dplyr) -->
+<!-- library(magrittr) -->
+<!-- library(baguette) -->
+<!-- library(kernlab) -->
+<!-- library(kknn) -->
+<!-- library(ranger) -->
+<!-- library(rules) -->
+<!-- library(glmnet) -->
+<!-- # Define the function to impute values in the undetectable range -->
+<!-- impute_undetectable <- function(column) { -->
+<!-- set.seed(123) -->
+<!-- ifelse(column <= 40, -->
+<!--       rexp(sum(column <= 40), rate = 1/13) + 1, -->
+<!--             column) -->
+<!--             } -->
+<!-- library(viraldomain) -->
+<!-- data("viral", package = "viraldomain") -->
+<!-- viral_imputed <- viral |> -->
+<!-- mutate(across(starts_with("vl"), ~impute_undetectable(.x))) -->
+<!-- traindata <- viral_imputed -->
+<!-- semilla <- 1501 -->
+<!-- target <- "cd_2022" -->
+<!-- viralvars <- c("vl_2019", "vl_2021", "vl_2022") -->
+<!-- logbase <- 10 -->
+<!-- pliegues <- 2 -->
+<!-- repeticiones <- 1 -->
+<!-- rejilla <- 1 -->
+<!-- viraltab(traindata, semilla, target, viralvars, logbase, pliegues,  -->
+<!-- repeticiones, rejilla, rank_output = FALSE) |> -->
+<!--   viralvis() -->
+<!-- ``` -->
+
+<!-- ```{r fig-viralmodels, eval=TRUE, echo=FALSE, fig.cap="Mejores resultados para configuración KNN + normalización. Se incluye el valor de cada uno de sus hiperparámetros."} -->
+<!-- knitr::include_graphics("viralmodels.png") -->
+<!-- ``` -->
+
+<!-- ### Viralx -->
+
+<!-- Enfocado en la interpretabilidad de los modelos de aprendizaje aplicados a la investigación del VIH, este paquete ofrece herramientas para comprender las relaciones entre las variables predictoras y las respuestas clínicas [@viralx2024]. -->
+
+<!-- ```{r xknnvis2, eval=FALSE, echo=TRUE, fig.cap="Explicador global para el modelo KNN. Las medidas de CD4 previas a la variable destacada y las medidas de carga viral y CD4 durante 2019 muestran una contribución positiva con respecto al valor inicial. Las otras mediciones de carga viral muestran una contribución negativa respecto a la basal."} -->
+<!-- library(viralx) -->
+<!-- data("train2", package = "viralx") -->
+<!-- set.seed(123) -->
+<!-- hiv_data <- train2 -->
+<!-- knn_hyperparameters <- list(neighbors = 9, weight_func = "cos",  -->
+<!--                             dist_power = 0.7170349) -->
+<!-- vip_featured <- c("cd_2022") -->
+<!-- vip_features <- c("cd_2019", "vl_2019", "cd_2021", "vl_2021", "vl_2022") -->
+<!-- vip_train <- train2 |> -->
+<!--   dplyr::select(all_of(vip_features)) -->
+<!-- v_train <- train2 |> -->
+<!--   dplyr::select(all_of(vip_featured)) -->
+<!-- glob_knn_vis(vip_featured, hiv_data, knn_hyperparameters,  -->
+<!--              vip_train, v_train) -->
+<!-- ``` -->
+
+<!-- ```{r fig-viralX, eval=TRUE, echo=FALSE, fig.cap="Explicador global para el modelo KNN. Las medidas de CD4 previas a la variable destacada y las medidas de carga viral y CD4 durante 2019 muestran una contribución positiva con respecto al valor inicial. Las otras mediciones de carga viral muestran una contribución negativa respecto a la basal."} -->
+<!-- knitr::include_graphics("viralx.png") -->
+<!-- ``` -->
+
+
+<!-- ### Viraldomain -->
+
+<!-- Este paquete implementa métodos para evaluar el dominio de aplicabilidad de los modelos desarrollados, asegurando que las predicciones se realicen dentro de un espacio de datos confiable para el modelo [@viraldomain2024]. El resultado del dominio de aplicabilidad se muestra en la Tabla \ref{tab:tab-viraldomain}. -->
+
+<!-- ```{r knndomR, eval=FALSE, echo=TRUE} -->
+<!-- library(viraldomain) -->
+<!-- library(knitr) -->
+<!-- set.seed(123) -->
+<!-- featured <- "cd_2022" -->
+<!-- # Añadir jitter -->
+<!-- train_data = viral |> -->
+<!-- transmute(cd_2022 = jitter(cd_2022), vl_2022 = jitter(vl_2022)) -->
+<!-- test_data = sero |> -->
+<!-- transmute(cd_2022 = jitter(cd_2022), vl_2022 = jitter(vl_2022)) -->
+<!-- knn_hyperparameters <- list(neighbors = 9, weight_func = "cos",  -->
+<!--                             dist_power = 0.3304783) -->
+<!-- threshold_value <- 0.99 -->
+<!-- # Llamada a la función -->
+<!-- knn_domain_score(featured, train_data, knn_hyperparameters, test_data,  -->
+<!--                  threshold_value)  -->
+<!-- ``` -->
+
+<!-- ```{r knndom, eval=FALSE, echo=FALSE, tab.cap="Dominio de aplicabilidad para modelo de k vecinos más cercanos."} -->
+<!-- library(viraldomain) -->
+<!-- library(knitr) -->
+<!-- set.seed(123) -->
+<!-- featured <- "cd_2022" -->
+<!-- # Añadir jitter -->
+<!-- train_data = viral |> -->
+<!-- transmute(cd_2022 = jitter(cd_2022), vl_2022 = jitter(vl_2022)) -->
+<!-- test_data = sero |> -->
+<!-- transmute(cd_2022 = jitter(cd_2022), vl_2022 = jitter(vl_2022)) -->
+<!-- knn_hyperparameters <- list(neighbors = 9, weight_func = "cos",  -->
+<!--                             dist_power = 0.3304783) -->
+<!-- threshold_value <- 0.99 -->
+<!-- # Llamada a la función -->
+<!-- knn_domain_score(featured, train_data, knn_hyperparameters, test_data,  -->
+<!--                  threshold_value) |>  -->
+<!--   head(6) |>  -->
+<!--   kable() -->
+<!-- ``` -->
+
+<!-- ```{r tab-viraldomain, echo=FALSE, eval=TRUE, tab.cap="Dominio de aplicabilidad para modelo de k vecinos más cercanos.", tab.pos="H"} -->
+<!-- library(knitr) -->
+
+<!-- # Supongamos que tu data.frame es algo como: -->
+<!-- df <- data.frame( -->
+<!--   .pred = c(473.6476, 392.3440, 423.5783, 507.7440, 520.6405, 407.7436), -->
+<!--   distance = c(0.4248095, 1.3162772, 1.0080550, 0.3553449, 1.3334657, 0.4527820), -->
+<!--   distance_pctl = c(9.199949, 69.891577, 60.691923, 4.357802, 70.234569, 18.869154) -->
+<!-- ) -->
+
+<!-- # Crear tabla directamente en el documento -->
+<!-- kable(df, format = "latex", booktabs = TRUE, digits = 3) -->
+<!-- ``` -->
+
+
+<!-- ### Viruslearner -->
+
+<!-- Este paquete se centra en el aprendizaje por conjuntos para métricas relacionadas con el VIH, permitiendo combinar múltiples modelos para mejorar la precisión predictiva [@viruslearner2024]. El resultado del mejor modelo seleccionado se muestra en la Tabla \ref{tab:cd7} -->
+
+<!-- ```{r cd2, echo=TRUE, message=FALSE, warning=FALSE, eval=FALSE} -->
+<!-- library(viruslearner) -->
+<!-- data("cd_train", package = "viruslearner") -->
+<!-- outcome <- "cd_2023"  -->
+<!-- traindata <- cd_train  -->
+<!-- viralvars <- c("vl_2019", "vl_2021", "vl_2022", "vl_2023")  -->
+<!-- logbase <- 10  -->
+<!-- seed <- 1501  -->
+<!-- repetitions <- 11  -->
+<!-- gridsize <- 10 -->
+<!-- obj_mod <- -->
+<!--   cd_ens(outcome, traindata, viralvars, logbase, seed, -->
+<!--          repetitions, gridsize) -->
+<!-- testdata <- cd_test -->
+<!-- predicted <- ".pred" -->
+<!-- obj_mod |>  -->
+<!--   cd_fit(outcome, testdata, predicted, TRUE) -->
+<!-- ``` -->
+
+<!-- ```{r cd7, echo=FALSE, message=FALSE, warning=FALSE, eval=TRUE, tab.cap="Mejora en el ajuste empleando aprendizaje por conjuntos.", tab.pos="H"} -->
+<!-- # data("cd_obj1", package = "viruslearner") -->
+<!-- # data("cd_test", package = "viruslearner") -->
+<!-- # testdata <- cd_test -->
+<!-- # outcome <- "cd_2023" -->
+<!-- # predicted <- ".pred" -->
+<!-- # cd_obj1 |> cd_fit(outcome, testdata, predicted, TRUE) -->
+<!-- library(viruslearner) -->
+<!-- data("fens_fit1", package = "viruslearner") -->
+<!-- fens_fit1 |>  -->
+<!--   kable() -->
+<!-- ``` -->
+
+<!-- ```{r cdstack, echo=TRUE, message=FALSE, warning=FALSE, eval=FALSE} -->
+<!-- obj_mod |>  -->
+<!--   cd_stack() -->
+<!-- ``` -->
+
+<!-- ```{r cd8, echo=FALSE, message=FALSE, warning=FALSE, eval=TRUE, fig.cap="Pesos del apilamiento de modelos para predecir recuentos de CD4."} -->
+<!-- data("fens_obj2", package = "viruslearner") -->
+<!-- fens_obj2 |> cd_stack() -->
+<!-- ``` -->
+
+<!-- ### Qvirus -->
+
+<!-- Explorando el potencial de la computación cuántica en el análisis de datos del VIH, este paquete proporciona un sistema orientado a objetos en S3 con las herramientas para aplicar algoritmos cuánticos al estudio de los linfocitos T CD4 y la terapia antirretroviral [@qvirus]. Si bien esta área se encuentra en una etapa temprana de desarrollo dentro de Viralsuite, representa una dirección futura prometedora para el análisis avanzado. -->
+
+<!-- La utilización de Qvirus en esta tesis doctoral busca contribuir al desarrollo de herramientas que puedan ser utilizadas por médicos tratantes para una mejor toma de decisiones en el manejo de pacientes con VIH, potencialmente generando un ahorro al sistema de salud y, lo más importante, mejorando la calidad de vida de los pacientes. Los hallazgos preliminares, como la identificación de patrones en el conteo de linfocitos T CD4 a lo largo del tiempo [@cluster], sugieren la existencia de información valiosa que puede ser explotada mediante las capacidades predictivas y de análisis de la Viralsuite. -->
+
+<!-- Dentro de Qvirus, la arquitectura del sistema se fundamenta en clases principales del sistema S3, diseñadas para representar operadores cuánticos como matrices que actúan sobre estados cuánticos y modelarlos, heredando funcionalidades y añadiendo información específica sobre el número de qubits representados. -->
+
+
+<!-- ## Álgebra Lineal Básica -->
+
+<!-- El álgebra lineal constituye el lenguaje fundamental de la computación cuántica y la base matemática esencial para la formulación y análisis de algoritmos cuánticos. En este contexto, los vectores y las matrices —especialmente las que actúan sobre espacios complejos— adquieren una importancia central. Esta sección proporciona una revisión breve pero rigurosa de los conceptos clave necesarios para comprender las transformaciones cuánticas y su implementación mediante compuertas unitarias. -->
+
+<!-- El objetivo de esta sección es sentar las bases para la manipulación eficiente de vectores y operadores en aplicaciones cuánticas, particularmente aquellas relacionadas con la construcción de operadores elementales. Estas herramientas serán esenciales en secciones posteriores para la implementación de algoritmos cuánticos y la estimación de parámetros en modelos bioinformáticos basados en juegos cuánticos. -->
+
+<!-- ### Números Complejos -->
+
+<!-- Los números complejos ($\mathbb{C}$) son una extensión del sistema de números reales ($\mathbb{R}$) que incluyen la unidad imaginaria, denotada como *i*, donde *i² = -1*. Un número complejo *z* se expresa generalmente en la forma: -->
+
+<!-- \begin{equation*} \label{cplx} -->
+<!--     z = a + bi,  -->
+<!-- \end{equation*} -->
+
+<!-- donde *a* es la parte real y *b* es la parte imaginaria, ambos pertenecientes al conjunto de los números reales (*a*, *b* $\in$ $\mathbb{R}$). -->
+
+<!-- Los números complejos son fundamentales para la mecánica cuántica, que es la base de la computación cuántica. Las amplitudes de probabilidad en los cúbits son números complejos, y las operaciones cuánticas se describen mediante matrices con elementos complejos. -->
+
+<!-- **Operaciones Básicas:** -->
+
+<!--    * **Suma:** (*a* + *bi*) + (*c* + *di*) = (*a* + *c*) + (*b* + *d*)*i* -->
+<!--    * **Multiplicación:** (*a* + *bi*) (*c* + *di*) = (*ac* - *bd*) + (*ad* + *bc*)*i* -->
+<!--    * **Conjugado:** El conjugado de *z* = *a* + *bi* es *z*\* = *a - bi*. -->
+<!--    * **Módulo:** El módulo (o norma) de *z* = *a* + *bi* es |*z*| = $\sqrt{(a^2 + b^2)}$. -->
+
+
+<!-- En R, los números complejos se pueden representar y manipular directamente: -->
+
+<!-- ```{r, echo =TRUE} -->
+<!-- z <- complex(real = 12, imaginary = 7) -->
+<!-- ```  -->
+
+<!-- Esto devuelve la solución como $12 + 7i$, donde `Re(z)` es la parte real del número complejo e `Im(z)` es la parte imaginaria del número complejo. -->
+
+<!-- Un número complejo $a + bi$ se puede representar en el plano complejo, donde el eje $x$ se denomina eje real y el eje $y$, eje imaginario. Usando el Teorema de Pitágoras y las propiedades de los números complejos y de su conjugado, para calcular la distancia desde el origen $(0, 0)$ hasta el punto $z = a + bi$, sea esta distancia $r = \sqrt{a^2 + b^2} = \sqrt{zz^*}$. -->
+
+<!-- Al dibujar $r$, se encuentra que forma un ángulo $\theta$ con el eje real positivo. Este ángulo se denomina argumento del número complejo y se obtiene como `Arg(z)`. -->
+
+<!-- Otros ejemplos básicos para tratar con software y números complejos los da @Esguerra-Prieto2018-dn. -->
+
+<!-- ### Notación de Dirac -->
+
+<!-- La notación de Dirac, también conocida como notación bra-ket, es un sistema de notación estándar para describir estados cuánticos, ampliamente utilizado en mecánica cuántica y computación cuántica. La notación de Dirac simplifica enormemente la representación y manipulación de estados y operadores cuánticos. Facilita la escritura de expresiones complejas y la comprensión de los conceptos subyacentes. En @Wawro2020-mr y @Xu2024-ui se muestran algunas aplicaciones de software para tratar con aspectos formales de la teoría de notación de Dirac. -->
+
+<!--   - Ket: Un ket, denotado como $|\psi\rangle$, representa un vector columna en un espacio de Hilbert complejo. En computación cuántica, $|\psi\rangle$ típicamente representa un estado cuántico. Si tenemos un ket en un espacio vectorial de dimensión $n$, se puede representar como: -->
+
+<!-- \begin{equation*} \label{ket} -->
+<!--     |\psi \rangle = \begin{bmatrix} a_1 \\ a_2 \\ \vdots \\ a_n \end{bmatrix} = [ a_1 \,\,\ a_2 \,\,\ \dots \,\,\ a_n ]^{\intercal},  -->
+<!-- \end{equation*} -->
+
+
+<!-- donde $a_1, a_2, ..., a_n$ son números complejos y $^{\intercal}$ denota la transpuesta de un vector. -->
+
+
+<!--   - Bra: Un bra, denotado como $\langle \psi|$, es un vector fila, que es la transpuesta conjugada (o adjunta) del ket $| \psi \rangle$. Esto significa que si: -->
+
+<!-- \begin{equation*} \label{bra} -->
+<!--     | \psi \rangle = [ a_1 \,\,\ a_2 \,\,\ \dots \,\,\ a_n ]^{\intercal},  -->
+<!-- \end{equation*} -->
+
+<!-- entonces: -->
+
+<!-- \begin{equation*} \label{bra2} -->
+<!--     \langle \psi | = [a_1^* \,\,\ a_2^* \,\,\ \dots \,\,\ a_n^*],  -->
+<!-- \end{equation*} -->
+
+
+<!-- donde $a_1^*, a_2^*, ..., a_n^*$ son los conjugados complejos de $a_1, a_2, ..., a_n$. -->
+
+
+
+
+<!--   - Bra-Ket (Producto Interno): La notación $\langle \psi | \phi \rangle$ representa el producto interno (escalar) entre los estados $| \phi \rangle$ y $\langle \psi |$. El resultado es un número complejo.  Si: -->
+
+<!-- \begin{equation*} \label{braket} -->
+<!--     | \psi \rangle = [ a_1 \,\,\ a_2 \,\,\ \dots \,\,\ a_n ]^{\intercal},  -->
+<!-- \end{equation*}   -->
+
+<!-- y -->
+
+<!-- \begin{equation*} \label{braket2} -->
+<!--     | \phi \rangle = [ b_1 \,\,\ b_2 \,\,\ \dots \,\,\ b_n ]^{\intercal},  -->
+<!-- \end{equation*} -->
+
+<!-- entonces: -->
+
+<!-- \begin{equation*} \label{braket3} -->
+<!--     \langle \psi | \phi \rangle = [ a_1^* b_1 \,\,\ a_2^* b_2 \,\,\ \dots \,\,\ a_n^* b_n ]^{\intercal}.  -->
+<!-- \end{equation*} -->
+
+
+
+<!--   - Ket-Bra (Producto Externo): La notación $|\psi\rangle \langle \phi |$ representa un operador lineal (una matriz) que mapea el estado $|\phi\rangle$ al estado $|\psi\rangle$. Por ejemplo, si -->
+
+<!-- \begin{equation*} \label{ketbra} -->
+<!--     |\psi\rangle = \begin{bmatrix} a \\ b \end{bmatrix} \,\,\ \langle\phi| = \begin{bmatrix} c^* & d^* \end{bmatrix},  -->
+<!-- \end{equation*} -->
+
+
+<!-- entonces: -->
+
+<!-- \begin{equation*} \label{ketbra2} -->
+<!--     |\psi\rangle\langle\phi| = \begin{bmatrix} a \\ b \end{bmatrix} \begin{bmatrix} c^* & d^* \end{bmatrix} = \begin{bmatrix} ac^* & ad^* \\ bc^* & bd^* \end{bmatrix}.  -->
+<!-- \end{equation*} -->
+
+<!-- ### Producto Tensorial -->
+
+<!-- Dados los kets $|\psi \rangle$ y $|\phi\rangle$, su producto tensorial es otro ket definido como: -->
+
+<!-- \begin{equation} \label{tens} -->
+<!--     |\psi \rangle \otimes |\phi\rangle.  -->
+<!-- \end{equation} -->
+
+<!-- Este nuevo vector representa el estado conjunto de dos sistemas cuánticos. Sean, por ejemplo: -->
+
+<!-- \begin{equation*} \label{tens2} -->
+<!--     |\psi\rangle = [a \,\,\ b]^{\intercal}, \,\,\ |\phi\rangle = [c \,\,\ d]^{\intercal},  -->
+<!-- \end{equation*} -->
+
+<!-- entonces: -->
+
+<!-- \begin{equation*} \label{tens3} -->
+<!--     |\psi \rangle \otimes |\phi\rangle = [a \,\,\ b]^{\intercal} \otimes [c \,\,\ d]^{\intercal} = [ac \,\,\ ad \,\,\ bc \,\,\ bd]^{\intercal}.  -->
+<!-- \end{equation*} -->
+
+<!-- Del producto tensorial de matrices y tensores, y su aplicación en el aprendizaje automático y el procesamiento de señales, se pueden extraer algunas ideas relevante para la noción básica del producto tensorial. En @Lu2018-ec se utiliza extensivamente el concepto de producto tensorial (o producto de Kronecker) para matrices, lo cual es una extensión de la idea del producto tensorial de vectores presentada.  -->
+
+<!-- En @NEURIPS2022_1ed4723f, aunque se enfoca en el "t-product" (tensor-tensor product) que es diferente al producto tensorial estándar, también maneja operaciones con tensores que generalizan las operaciones con matrices. Esto proporciona un contexto más amplio de cómo las ideas de álgebra lineal se extienden a objetos de orden superior (tensores). -->
+
+<!-- Esta definición generaliza la idea de "multiplicar" cada elemento de un vector por otro vector, llevándolo al caso de las matrices. Dadas dos matrices $A \in \mathbb{C}^{m\times n}$ y $B \in \mathbb{C}^{p\times q}$, su producto tensorial o producto de Kronecker, es la matriz: -->
+
+<!-- \begin{equation*} \label{tens4} -->
+<!--     A \otimes B = -->
+<!-- \begin{bmatrix} -->
+<!-- a_{11}B & a_{12}B & \dots & a_{1n}B \\ -->
+<!-- a_{21}B & a_{22}B & \dots & a_{2n}B \\ -->
+<!-- \vdots & \vdots & \ddots & \vdots \\ -->
+<!-- a_{m1}B & a_{m2}B & \dots & a_{mn}B -->
+<!-- \end{bmatrix} -->
+<!-- \in \mathbb{C}^{mp \times nq}.  -->
+<!-- \end{equation*} -->
+
+<!-- ### Matrices Unitarias y Hermíticas {#sec:uh} -->
+
+<!-- En álgebra lineal, una matriz unitaria $U \in \mathbb{C}^{n \times n}$ satisface la relación fundamental: -->
+
+<!-- \begin{equation*} \label{uh} -->
+<!--     U^{\dagger}U = UU^{\dagger} = I, -->
+<!-- \end{equation*} -->
+
+<!-- donde $U^{\dagger}$ denota el conjugado transpuesto de $U$. Esta propiedad implica que las matrices unitarias conservan la norma euclidiana, siendo analogía compleja de las matrices ortogonales reales. En cómputo cuántico, las matrices unitarias son cruciales porque representan operaciones cuánticas (puertas cuánticas) que preservan la probabilidad. -->
+
+<!-- Para, expresiones del conjugado de matrices y vectors, se tiene la conversión entre bras y kets: -->
+
+<!-- \begin{equation*} \label{uh2} -->
+<!--     |\psi\rangle^{\dagger} = \langle\psi|, -->
+<!-- \end{equation*} -->
+
+<!-- \begin{equation*} \label{uh3} -->
+<!--     \langle\psi|^{\dagger} = |\psi\rangle. -->
+<!-- \end{equation*} -->
+
+<!-- Un ejemplo simple es la puerta de Hadamard ($H$), que se usa para crear superposiciones: -->
+
+<!-- \begin{equation*} \label{uh4} -->
+<!--     H = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}. -->
+<!-- \end{equation*} -->
+
+
+<!-- Una matriz hermítica (o Hermitiana), por otro lado, cumple que $H = H^{\dagger}H = H^{\dagger}$, es decir, es igual a su conjugado transpuesto. Estas matrices son centrales en mecánica cuántica, ya que sus valores propios son reales y sus vectores propios forman una base ortonormal. Los observables en mecánica cuántica, como la energía o el espín, están representados por operadores hermitianos. Por ejemplo, la matriz de Pauli-Z ($Z$): -->
+
+<!-- \begin{equation*} \label{uh5} -->
+<!--     Z = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}, -->
+<!-- \end{equation*} -->
+
+
+<!-- es hermítica y representa la medición del espín a lo largo del eje z de un qubit. Sus valores propios (+1 y -1) corresponden a los posibles resultados de la medición. -->
+
+<!-- Una matriz puede ser simultáneamente unitaria y hermítica. En estos casos, cumple: -->
+
+<!-- \begin{equation*} \label{uh6} -->
+<!--     U^{\dagger} = U = U-1 \Rightarrow U^2 = I. -->
+<!-- \end{equation*} -->
+
+<!-- Este tipo de matrices aparecen frecuentemente en la implementación de reflecciones de Householder, una técnica usada para transformar un vector complejo arbitrario $x$ en un múltiplo escalar de $e_1$ (el primer vector de la base canónica). Como lo discute @Lehoucq1996-ff, estas matrices pueden escribirse como: -->
+
+<!-- \begin{equation*} \label{uh7} -->
+<!--     U = I-2ww^{\dagger}, -->
+<!-- \end{equation*} -->
+
+<!-- donde $w \in \mathbb{C}^n$ y $||w||=1$. Esta formulación asegura que $U$ es tanto unitaria como hermítica, lo que las convierte en operadores altamente estables para aplicaciones numéricas como la factorización QR y la reducción a forma de Hessenberg, necesarias en algoritmos de valores propios [@Golub2013-pu; @Mitchell1967-ma]. -->
+
+<!-- Estas matrices son fundamentales porque permiten la transformación de matrices sin necesidad de almacenar $U$ de forma explícita. Como se deduce de la expresión: -->
+
+<!-- \begin{equation*} \label{uh8} -->
+<!--     UA = A-2w(w^{\dagger}A), -->
+<!-- \end{equation*} -->
+
+<!-- solo se requiere el cálculo del producto matriz-vector $w^{\dagger}Aw^{\dagger}A$ y una actualización de rango uno, lo cual es eficiente tanto en tiempo como en espacio computacional. -->
+
+<!-- El subprograma CLARFG de LAPACK implementa una versión de esta transformación, optimizada para minimizar errores numéricos en operaciones de punto flotante. @Lehoucq1996-ff presenta cuatro variantes para construir estas matrices, incluyendo enfoques históricos como el de @Mitchell1967-ma y los métodos modernos de LINPACK y LAPACK. -->
+
+<!-- ### Matriz Adjunta -->
+
+<!-- El concepto de la adjunta, históricamente ligado a la simplificación de ecuaciones diferenciales (Lagrange, según @Luchini2024-ox), tiene una aplicación crucial en el álgebra lineal, especialmente en la manipulación de matrices y vectores.   -->
+
+<!-- Considérese un sistema lineal discreto definido por: -->
+
+<!-- \begin{equation} \label{adj} -->
+<!--     x = Hu, -->
+<!-- \end{equation} -->
+
+<!-- donde $x$ es un vector de dimensión $M$, $u$ es un vector de dimensión $N$, y $H$ es una matriz de $M \times N$. En computación cuántica, esta ecuación podría representar la aplicación de una secuencia de puertas cuánticas ( $H$ ) a un estado inicial ( $|u\rangle$ ) para obtener un estado final ( $|x\rangle$ ). -->
+
+<!-- Si el objetivo es calcular una función lineal escalar $J$ de $x$, expresada como: -->
+
+<!-- \begin{equation} \label{adj2} -->
+<!--     J = yx, -->
+<!-- \end{equation} -->
+
+<!-- donde $y$ es un vector de coeficientes de dimensión $M$, el cálculo directo implica la evaluación secuencial de (\ref{adj}) y (\ref{adj2}). Sin embargo, se puede optimizar este proceso utilizando la adjunta (@Luchini2024-ox).   -->
+
+<!-- Sustituyendo (\ref{adj}) en (\ref{adj2}), se obtiene: -->
+
+<!-- \begin{equation} \label{adj3} -->
+<!--    J = yHu = v^{\intercal}u, -->
+<!-- \end{equation} -->
+
+
+<!-- donde $v^{\intercal} = yH$, o equivalentemente: -->
+
+<!-- \begin{equation} \label{adj4} -->
+<!--    v = H^{\intercal}y. -->
+<!-- \end{equation} -->
+
+<!-- Aquí, $H^{\intercal}$ denota la transpuesta de la matriz $H$.   -->
+
+<!-- La Ecuación (\ref{adj4}) define el problema adjunto de (\ref{adj}).  Calcular $v$ a partir de $y$ tiene la misma complejidad computacional que aplicar (\ref{adj}), pero una vez calculado $v$, se puede obtener $J$ para diferentes valores de $u$ con un costo computacional menor. En un algoritmo cuántico, si $H$ representa una red de puertas cuánticas, $|u\rangle$ es el estado inicial, $|x\rangle$ es el estado final, e $y$ define una medición, entonces $v$ permite calcular el valor esperado de esa medición de manera eficiente. -->
+
+<!-- Además de la transpuesta, existe la adjunta hermitiana, que es particularmente relevante en espacios de Hilbert (@Fleming1974-uz). Para vectores de dimensión finita, un producto interno general se define como:   -->
+
+<!-- \begin{equation} \label{adj5} -->
+<!--    \langle x_1, x_2 \rangle = x_1^* Qx_2, -->
+<!-- \end{equation} -->
+
+<!-- donde $x^*$ denota la conjugada transpuesta de $x$, y $Q$ es una matriz hermitiana definida positiva. En el contexto de la computación cuántica, $Q$ a menudo es la matriz identidad $I$ cuando se usa la base computacional estándar, y el producto interno se simplifica al producto punto entre vectores. El producto interno $\langle \psi | \phi \rangle$ entre dos estados cuánticos $|\psi\rangle$ y $|\phi\rangle$ da la amplitud de probabilidad de que el sistema en el estado $|\phi\rangle$ se mida en el estado $|\psi\rangle$.   -->
+
+<!-- En este contexto, las Ecuaciones (\ref{adj2}) y (\ref{adj5}) pueden reescribirse como: -->
+
+<!-- \begin{equation} \label{adj6} -->
+<!--    J = \langle y, x \rangle = \langle v, u \rangle, -->
+<!-- \end{equation} -->
+
+<!-- donde, -->
+
+<!-- \begin{equation} \label{adj7} -->
+<!--    y = y^* Q,  \,\,\,\,\,\ v = v^* Q, -->
+<!-- \end{equation} -->
+
+<!-- y $v$ se denomina adjunto hermitiano.   -->
+
+<!-- El concepto de adjunta, especialmente la adjunta hermitiana, es fundamental en diversas aplicaciones y, por lo tanto, se implementa en varias herramientas de software. Algunos ejemplos incluyen: -->
+
+<!--   - Paquete pdSpecEst: Este paquete de R [@pdSpecEst] proporciona herramientas para el análisis de matrices definidas positivas hermitianas, como matrices de covarianza y matrices de densidad espectral. Permite realizar transformadas wavelet intrínsecas y análisis exploratorio de datos en el espacio de estas matrices. -->
+
+<!--   - Paquete QuantumOps: Este paquete de R implementa operaciones de álgebra lineal utilizadas en computación cuántica y algoritmos cuánticos. Incluye funciones para determinar si una matriz es hermitiana, lo cual es crucial en mecánica cuántica. La función `hermitian(m)` verifica si una matriz `m` es hermitiana comparándola con su adjunta [@QuantumOps].  -->
+
+<!-- ### Valores y Vectores Propios -->
+
+<!-- Los valores y vectores propios son conceptos fundamentales que describen las propiedades intrínsecas de una matriz. Dado una matriz $A \in \mathbb{C}^{n \times n}$, un vector propio ( $|\psi\rangle \neq 0$ ) es un vector que, cuando se multiplica por $A$, solo cambia por un factor escalar $\lambda$, llamado valor propio: -->
+
+<!-- \begin{equation*} \label{eig} -->
+<!--    A|\psi\rangle = \lambda |\psi\rangle. -->
+<!-- \end{equation*} -->
+
+<!-- Esto se puede reescribir como: -->
+
+<!-- \begin{equation*} \label{eig2} -->
+<!--    (A - \lambda I)|\psi\rangle = 0, -->
+<!-- \end{equation*} -->
+
+<!-- donde $I$ es la matriz identidad de $n \times n$. Los valores propios $\lambda$ son las soluciones de la ecuación característica: -->
+
+<!-- \begin{equation*} \label{eig3} -->
+<!--    \text{det}(A - \lambda I) = 0. -->
+<!-- \end{equation*} -->
+
+<!-- Los valores y vectores propios son esenciales porque los operadores que representan observables (como la energía o el espín) tienen valores propios que corresponden a los posibles resultados de una medición, y los vectores propios corresponden a los estados cuánticos que dan esos resultados. -->
+
+<!-- Considerando la matriz de Pauli-Z, para encontrar sus valores propios, se resuelve:  -->
+
+<!-- \begin{equation*} \label{eig4} -->
+<!--    \text{det}(Z - \lambda I) = \text{det} \begin{bmatrix} 1 - \lambda & 0 \\  0 & -1 - \lambda \end{bmatrix} = (1 - \lambda)(-1 - \lambda) = 0. -->
+<!-- \end{equation*} -->
+
+<!-- Esto da $\lambda_1 = 1$ y  $\lambda_2 = -1$. Los vectores propios correspondientes son $|0\rangle = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$ y $|1\rangle = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$, respectivamente. Estos estados representan los posibles resultados de medir el espín de un qubit a lo largo del eje $z$. -->
+
+<!-- Las bibliotecas de álgebra lineal como LAPACK [@Anderson1999-rn] y SciPy [@Virtanen2020-ba] proporcionan funciones eficientes para calcular valores y vectores propios. Las bibliotecas de cómputo cuántico como Qiskit [@Qiskit2019] y Cirq [@Cirq_Developers_2025] utilizan estas operaciones para simular y ejecutar algoritmos cuánticos. -->
+
+<!-- ### Traza de una Matriz -->
+
+<!-- La traza de una matriz cuadrada $A \in \mathbb{C}^{n \times n}$ se define como la suma de los elementos de su diagonal principal: -->
+
+<!-- \begin{equation} \label{tr} -->
+<!--   \text{tr}(A) = \sum_{i=1}^{n} a_{ii}. -->
+<!-- \end{equation} -->
+
+<!-- La traza tiene varias propiedades útiles, incluyendo la invariancia cíclica: -->
+
+<!-- \begin{equation*} \label{tr2} -->
+<!--   \text{tr}(ABC) = \text{tr}(BCA) = \text{tr}(CAB). -->
+<!-- \end{equation*} -->
+
+<!-- La traza se utiliza en varias operaciones, como calcular la fidelidad entre estados cuánticos o la pureza de un estado. Por ejemplo, la pureza de un estado cuántico $\rho$ (representado por una matriz de densidad) se calcula como $\text{tr}(\rho^2)$. Un estado puro tiene una pureza de 1, mientras que un estado mixto tiene una pureza menor que 1. -->
+
+<!-- Consideremos un estado mixto de un qubit: -->
+
+<!-- \begin{equation*} \label{tr3} -->
+<!--   \rho = \frac{1}{2} \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}. -->
+<!-- \end{equation*} -->
+
+<!-- La pureza de este estado es: -->
+
+<!-- \begin{equation*} \label{tr4} -->
+<!--   \text{tr}(\rho^2) = \text{tr} \left( \frac{1}{4} \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} \right) = \frac{1}{4} + \frac{1}{4} = \frac{1}{2}. -->
+<!-- \end{equation*} -->
+
+<!-- La traza es una operación básica en álgebra lineal y está implementada en bibliotecas como NumPy [@Harris2020-kg] y TensorFlow [@Abadi2016-vd]. En computación cuántica, las bibliotecas de simulación cuántica la utilizan para calcular propiedades de los estados cuánticos. En la teoría de la información cuántica, la traza se utiliza para definir medidas de entrelazamiento y correlaciones cuánticas. Como en @Horodecki2009-vx, donde se explora cómo calcular eficientemente la traza en sistemas cuánticos de gran escala para aplicaciones en la caracterización de dispositivos cuánticos y la verificación de circuitos cuánticos. -->
+
+<!-- ### Espacios de Hilbert -->
+
+<!-- En el contexto de la mecánica cuántica y, por extensión, de la computación cuántica, el concepto de Espacio de Hilbert es fundamental. Un espacio de Hilbert ($\mathbb{H}$) es un espacio vectorial complejo con un producto interno que es completo (es decir, cada sucesión de Cauchy en el espacio converge a un punto en el mismo espacio). Esta propiedad de completitud es crucial porque permite realizar operaciones de límite y convergencia, esenciales para el análisis de estados cuánticos y la evolución temporal. -->
+
+<!-- Formalmente, un espacio de Hilbert es un espacio vectorial sobre el campo de los números complejos (o los números reales) dotado de un producto interno $\langle \cdot, \cdot \rangle$ tal que la norma inducida por el producto interno, definida como $||v|| = \sqrt{\langle v, v \rangle}$, convierte a $\mathbb{H}$ en un espacio métrico completo [@Dieudonne1966-wp]. -->
+
+<!-- En computación cuántica, los estados de un sistema se representan como vectores en un espacio de Hilbert. Por ejemplo, un qubit individual, que puede estar en una superposición de los estados $|0\rangle$ y $|1\rangle$, se representa como un vector en un espacio de Hilbert bidimensional. Para un sistema de n qubits, el espacio de Hilbert es de $2^n$ dimensiones, y los estados se representan como vectores en este espacio. -->
+
+<!-- El producto interno en un espacio de Hilbert permite calcular la "proyección" de un estado sobre otro, lo que en mecánica cuántica se interpreta como la amplitud de probabilidad de medir un estado en particular. Por ejemplo, la probabilidad de que un sistema en el estado $|\psi\rangle$ se encuentre en el estado $|\phi\rangle$ después de una medición está dada por $|\langle \phi | \psi \rangle|^2$. -->
+
+<!-- Las operaciones cuánticas, como las puertas cuánticas, se representan como operadores unitarios que actúan sobre los vectores en el espacio de Hilbert, preservando su norma y, por lo tanto, la probabilidad total del sistema. Los observables, es decir, las cantidades físicas que se pueden medir (como la energía o el espín), se representan mediante operadores hermitianos (o autoadjuntos) en este espacio. -->
+
+<!-- La notación de Dirac (o notación "bra-ket") se emplea para representar los elementos de un espacio de Hilbert. Además, la comprensión de los espacios de Hilbert es esencial para definir formalmente un juego cuántico Q, donde $\mathbb{H}$ se establece como el espacio de Hilbert en el que se desarrollan las estrategias y los estados de los jugadores. -->
+
+<!-- ## Complejidad Computacional -->
+
+<!-- En el desarrollo de software, es crucial entender la eficiencia de los algoritmos para crear código optimizado. Para evaluar esta eficiencia, se usa la complejidad computacional, una métrica que predice cómo se escalan los requisitos de recursos de un programa (como el tiempo de ejecución y la memoria) a medida que aumenta el tamaño del problema, $n$. Esto es diferente del rendimiento, que mide el consumo real de recursos en una máquina específica y puede variar según el hardware y el compilador. La complejidad se centra en la tasa de crecimiento, no en los valores absolutos. -->
+
+<!-- La notación $\mathcal{O}$-grande, o de "orden grande", es una herramienta principal para clasificar algoritmos según su complejidad. Esta notación describe el peor escenario del tiempo de ejecución o espacio en memoria requerido, expresándolo como una función del tamaño de la entrada, $n$. Formalmente, una función $f$ es de orden $\mathcal{O}$-grande de otra función $g$ si existen constantes positivas $c$ y $k$ tales que $f(n) \leq cg(n)$ para toda $n\geq k$.  -->
+
+<!-- Al analizar la complejidad, no importa el número exacto de operaciones, sino la relación entre este número y el tamaño del problema. El tiempo de ejecución de un algoritmo es proporcional al número de operaciones básicas que realiza, como una suma, una asignación o una comparación. Para valores grandes de $n$, los términos de orden inferior y las constantes se vuelven insignificantes, por lo que se omiten en la notación $\mathcal{O}$-grande. Por ejemplo, una complejidad de $\mathcal{O}(n^2+n+10)$ se simplifica a $\mathcal{O}(n^2)$. -->
+
+<!-- Considérese la función $f(n)=n^2+3n+4$. Esta función no puede ser $\mathcal{O}(n)$, ya que, suponiendo que fuera $\mathcal{O}(n)$, como para $n\geq 1$ se puede dividir entre $n$ ambas partes de la desigualdad, se tiene que del lado izquierdo $n+3+\frac{4}{n} \rightarrow \infty$ conforme $n \rightarrow \infty$, mientras que el lado derecho se simplifica a $c$, por lo que $\infty \geq c$ para cualquier $c$ y cualquier $n\geq k$. Sin embargo $f$ es $\mathcal{O}(n^2)$, ya que $n^2+3n+4 < n^2+3n^2+4n^2=8n^2$. Así, para toda $n\geq k=2$, se tiene que $f(n)<8n^2$, con $c=8$. -->
+
+<!-- ### Reglas para el Análisis de Complejidad -->
+
+<!-- Para estimar la complejidad de un algoritmo, se pueden aplicar las siguientes reglas: -->
+
+<!--   1. Secuencia de sentencias. La complejidad total es la suma de las complejidades de cada sentencia. Si las sentencias son simples y solo involucran operaciones básicas, su complejidad es constante, $\mathcal{O}(1)$. -->
+
+<!--   2. Estructuras condicionales: Para una sentencia `if-else`, la complejidad en el peor caso es la del bloque de código más lento. Si un bloque es $\mathcal{O}(1)$ y el otro es $\mathcal{O}(n)$, la sentencia completa será $\mathcal{O}(n)$. -->
+
+<!--   3. Bucles simples: La complejidad es el número de iteraciones del bucle multiplicado por la complejidad de las operaciones dentro de él. Un bucle que se ejecuta $n$ veces con operaciones de $\mathcal{O}(1)$ tiene una complejidad de $\mathcal{O}(n)$.  -->
+
+<!--   4. Bucles anidados: La complejidad es el producto de las iteraciones de cada bucle. Dos bucles anidados que se ejecutan $n$ veces cada uno resultan en una complejidad de $\mathcal{O}(n^2)$. -->
+
+<!--   5. Llamadas a funciones: La complejidad de una sentencia que llama a una función debe incluir la complejidad de la función misma. Si un bucle llama a una función con complejidad $\mathcal{O}(k)$, la complejidad total será $n\times\mathcal{O}(k)$. -->
+
+<!-- ### Ejemplos de Complejidad Temporal -->
+
+<!-- A continuación se presentan ejemplos de distintas complejidades temporales, ilustrando cómo el diseño del algoritmo impacta directamente en su eficiencia. -->
+
+<!-- #### Complejidad Constante: $\mathcal{O}(1)$ -->
+
+<!-- La complejidad temporal $\mathcal{O}(1)$ se refiere a un tiempo constante que tarda un algoritmo en correr, independiente del tamaño del parámetro de entrada. Como ejemplos se puede considerar la impresión de una cadena o la impresión de la primera entrada de un vector. -->
+
+<!-- ```{r o1} -->
+<!-- o1_v <- function(n){ -->
+<!--   n[1] -->
+<!-- } -->
+<!-- ``` -->
+
+<!-- ```{r beo1, echo=TRUE} -->
+<!-- library(bench) -->
+<!-- bench::mark(o1_v(1:2), o1_v(1:2000)) -->
+<!-- ``` -->
+
+<!-- #### Complejidad Exponencial: $\mathcal{O}(2^n)$ -->
+
+<!-- La complejidad exponencial se encuentra en algoritmos cuyo tiempo de ejecución se duplica con cada incremento en el tamaño de la entrada. Un ejemplo clásico es la función recursiva de Fibonacci (`fibonacci_1`), que calcula valores repetidamente, resultando en un número de operaciones que crece exponencialmente con $n$. -->
+
+<!-- ```{r fib1} -->
+<!-- fibonacci_1 <- function(n) { -->
+<!--   fib <- function(k) { -->
+<!--     if (k == 1) return(0) -->
+<!--     if (k == 2) return(1) -->
+<!--     return(fib(k - 1) + fib(k - 2)) -->
+<!--   } -->
+<!--   sapply(1:n, fib) -->
+<!-- } -->
+<!-- ``` -->
+
+<!-- #### Complejidad Lineal: $\mathcal{O}(n)$ -->
+
+<!-- En contraste, un algoritmo con complejidad lineal crece de manera proporcional al tamaño de la entrada. La implementación de Fibonacci mediante un bucle (`fibonacci_2`) es un ejemplo de esto, ya que cada término se calcula una sola vez, resultando en $n$ operaciones por llamada a la función. -->
+
+<!-- ```{r fib2} -->
+<!-- fibonacci_2 <- function(n) { -->
+<!--   fib <- numeric(n)    -->
+<!--   fib[1] <- 0 -->
+<!--   if (n > 1) fib[2] <- 1 -->
+<!--   if (n > 2) { -->
+<!--     for (i in 3:n) { -->
+<!--       fib[i] <- fib[i-1] + fib[i-2] -->
+<!--     } -->
+<!--   } -->
+<!--   return(fib) -->
+<!-- } -->
+<!-- ``` -->
+
+<!-- Al comparar ambas implementaciones de la secuencia de Fibonacci, se puede observar cómo el diseño del algoritmo es crucial para su eficiencia, demostrando que una solución recursiva, aunque conceptualmente sencilla, puede ser significativamente menos eficiente que una solución iterativa. -->
+
+<!-- ```{r benc, echo=TRUE} -->
+<!-- bench::mark(fibonacci_1(1), fibonacci_2(1)) -->
+<!-- ``` -->
+
+<!-- Otro ejemplo de complejidad lineal es la búsqueda lineal, que recorre cada elemento de una colección hasta encontrar una coincidencia. El tiempo de ejecución en el peor caso es $\mathcal{O}(n)$, ya que el elemento puede estar al final de la lista. -->
+
+<!-- ```{r bl} -->
+<!-- busquedaLineal <- function(x, item) { -->
+<!--     for (i in seq_along(x)) { -->
+<!--         if (x[i] == item) { -->
+<!--             return(i) -->
+<!--         } -->
+<!--     } -->
+<!-- } -->
+<!-- ``` -->
+
+<!-- La operación básica aquí es la prueba `x[i] == item`. Se tarda exactamente una unidad de tiempo en recorrer cada elemento, y el peor escenario posible es si el objetivo se encuentra al final del arreglo. En otras palabras, el límite superior para el número de pruebas `x[i] == item` es $n$. En la búsqueda lineal, el caso más rápido se da si el elemento a buscar es el primero, y el más lento si es el último. Si se busca un elemento que s el último, lo que resulta en un tiempo de ejecución del programa más lento. -->
+
+<!-- #### Complejidad Logarítmica: $\mathcal{O}(\log(n))$ -->
+
+<!-- La complejidad $\mathcal{O}(\log(n))$ ocurre cuando el tiempo de ejecución de un algoritmo crece lentamente respecto al tamaño del parámetro de entrada. Como ejemplo se puede analizar la búsqueda binaria, ya que en el peor escenario el tiempo de ejecución la búsqueda toma la mitad del espacio de búsqueda (en paticular $log_2(n)$).  -->
+
+<!-- ```{r bs} -->
+<!-- busquedaBinaria = function(x,item) { -->
+<!--   low <- 1 -->
+<!--   high <- length(x) -->
+<!--   while (low <= high){ -->
+<!--     mid <- as.integer(round((low + high) / 2))  -->
+<!--     if (abs(x[mid] - item) ==0) { -->
+<!--       return(mid) # se ha encontrado el elemento -->
+<!--     } else if (x[mid] < item) { -->
+<!--       low <- mid + 1 # el elemento está en la mitad inferior del vector -->
+<!--     } else { -->
+<!--       high <- mid - 1 # el elemento está en la mitad superior del vector -->
+<!--     } -->
+<!--   } # repetir hasta encontrar el elemento -->
+<!--   return(0) -->
+<!-- } -->
+<!-- ``` -->
+
+<!-- ```{r, echo=FALSE} -->
+<!-- knitr::include_graphics("bb_vs_bl.png") -->
+<!-- ``` -->
+
+<!-- #### Complejidad Cuadrática: $\mathcal{O}(n^2)$ -->
+
+<!-- La complejidad cuadrática ocurre cuando el tiempo de ejecución es proporcional al cuadrado de la entrada. Un ejemplo típico es un bucle anidado, donde las operaciones del bucle interno se ejecutan $n$ veces por cada iteración del bucle externo. Si ambos bucles recorren $n$ elementos, la operación central se ejecuta $n\times n=n^2$ veces. -->
+
+<!-- ```{r ba} -->
+<!-- bucleAnidado <- function(n) { -->
+<!--     for (i in 1:n) { -->
+<!--         for (j in 1:n) { -->
+<!--             print(paste("i:", i, "j:", j)) -->
+<!--         } -->
+<!--     } -->
+<!-- } -->
+<!-- ``` -->
+
+<!-- La operación básica es `print(paste("i:", i, "j:", j))`, que se ejecutará $n^2$ veces. -->
+
+<!-- ```{r, echo=FALSE} -->
+<!-- knitr::include_graphics("ba_vs_bb_vs_bl.png") -->
+<!-- ``` -->
+
+<!-- ### Otras Notaciones de Complejidad -->
+
+<!-- Además de la notación $\mathcal{O}$-grande, existen otras para describir los límites del tiempo de ejecución de un algoritmo. -->
+
+<!--   - Notación $\Omega$-grande: Representa una cota inferior en la complejidad. Una función $f$ está en $\Omega(g(n))$ si existen constantes positivas $c$ y $k$ tales que $f(n)\geq cg(n)$ para toda $n>k$. Es decir, el algoritmo siempre se ejecutará en al menos $cg(n)$ pasos. -->
+
+<!--   - Notación $\Theta$-grande: Se conoce como la cota ajustada. Un algoritmo está en $\Theta(g(n))$ si su complejidad está acotada tanto por arriba como por abajo por la misma función $g$. Formalmente, $f$ es $\Theta(g(n))$ si existen constantes positivas $c_1,c_2,k$ tales que $c_1g(n)\leq f(n)\leq c_2g(n)$ para toda $n\geq k$. Esto significa que el crecimiento de $f$ es exactamente proporcional al de $g$. -->
+
+<!-- Un excelente ejemplo de la notación $\Theta$-grande es la búsqueda binaria, que tiene una complejidad de $\mathcal{O}(\log(n))$, $\Omega(\log(n))$ y, por lo tanto, $\Theta(\log(n))$. Este algoritmo encuentra un elemento en un vector ordenado dividiendo repetidamente el espacio de búsqueda a la mitad, lo que lo hace mucho más eficiente que una búsqueda lineal para conjuntos de datos grandes. El número de comparaciones es igual a $\lfloor\log_2(n)\rfloor+1$. Por arriba, $f(n)\leq\log_2(n)+1\leq2\log_2(n)$, por lo que es $\mathcal{O}(\log(n))$. Por abajo, $f(n)\geq\log_2(n)$, por lo que es $\Omega(\log(n))$. Al estar acotada por la misma función tanto por arriba como por abajo, la búsqueda binaria es $\Theta(\log(n))$. -->
+
+<!-- Para corroborar $\mathcal{O}(\log n)$ experimentalmente se generan vectores ordenados de tamaños crecientes $n$, se mide el tiempo de búsqueda de un elemento con búsuqeda binaria y se grafica el tiempo contra $\log_2(n)$. Si el algoritmo es $\mathcal{O}(\log n)$, el gráfico debería ser aproximadamente lineal con $\log_2(n)$. -->
+
+<!-- ```{r, echo=FALSE} -->
+<!-- knitr::include_graphics("bb_log2n.png") -->
+<!-- ``` -->
+
+<!-- Como otro ejemplo, para la función lineal $f(n)=3n+2$, por arriba $f(n)\leq5n$, por lo que $f$ es $\mathcal{O}(n)$. Por abajo, $f(n)\geq3n$, y así $f$ es $\Omega(n)$. Entonces $f$ es $\Theta(n)$. Intuitivamente $\mathcal{O}(n)$ dice que $f$ no crece más rápido que $n$, $\Omega(n)$ dice que $f$ crece más lento que $n$ y $\Theta(n)$ dice que $f$ crece exactamente como $n$, dentro de un rango constante. -->
+
+<!-- ### Teoría de la Complejidad Computacional y Clases de Problemas -->
+
+<!-- Más allá de la complejidad de algoritmos individuales, la teoría de la complejidad computacional clasifica los problemas en categorías basadas en los recursos que requieren para ser resueltos. Estas clases de complejidad nos permiten entender la dificultad inherente de un problema, sin importar el algoritmo específico que se utilice. Las notaciones $\mathcal{O}, \Omega$ y $\Theta$ describen el crecimiento de una función (el algoritmo), mientras que la teoría de la complejidad clasifica el crecimiento de la dificultad de los problemas mismos. -->
+
+<!-- Las categorías más conocidas son: -->
+
+<!--   - Clase $\mathbf{P}$ (Tiempo Polinomial): Esta clase agrupa los problemas de decisión que pueden ser resueltos por un algoritmo determinista en tiempo polinomial, es decir, con una complejidad de $\mathcal{O}(n^k)$ para alguna constante $k$. Los problemas en $\mathbf{P}$ son considerados computacionalmente "fáciles" o "tratables". La búsqueda lineal o la búsqueda binaria, que tienen complejidades de $\mathcal{O}(n)$ y $\mathcal{O}(\log(n))$ respectivamente, son ejemplos de algoritmos que resuelven problemas en la clase $\mathbf{P}$. -->
+
+<!--   - Clase $\mathbf{NP}$ (Tiempo Polinomial no Determinista): Contiene problemas de decisión para los cuales, si se da una solución, se puede verificar su validez en tiempo polinomial. Esto no significa que encontrar la solución sea fácil; de hecho, para la mayoría de los problemas $\mathbf{NP}$, no se conocen algoritmos de tiempo polinomial para resolverlos. La diferencia clave es que, una vez que se tiene una "respuesta", la confirmación es rápida. Un ejemplo clásico es el problema del subconjunto suma: dado un conjunto de números, ¿existe un subconjunto cuya suma sea cero? Si se da un subconjunto específico, es trivial verificar en tiempo lineal si su suma es cero. Sin embargo, encontrar ese subconjunto puede ser muy difícil. -->
+
+<!--   - Clase $\mathbf{NP}$-completa ($\mathbf{NP}-C$): Esta es una subcategoría crucial de la clase $\mathbf{NP}$. Los problemas $\mathbf{NP}-C$ son considerados los "rompecabezas maestros" de la informática, ya que son los más difíciles dentro de la clase $\mathbf{NP}$. Lo que los hace especiales es que están intrínsecamente conectados: si se encontrara un algoritmo eficiente (en tiempo polinomial) para resolver solo uno de ellos, ese mismo método podría usarse para resolver todos los demás problemas de la clase $\mathbf{NP}$. Esto es posible porque cualquier problema en $\mathbf{NP}$. puede ser transformado rápidamente en un problema $\mathbf{NP}-C$. -->
+
+<!--   - Clase $\mathbf{NP}$-difícil ($\mathbf{NP}$-hard): Incluye problemas que son al menos tan difíciles como los problemas $\mathbf{NP}-C$. La principal distinción es que no necesariamente tienen que ser problemas de decisión (con respuesta de "sí" o "no"). Un problema $\mathbf{NP}$-difícil podría ser un problema de optimización, donde se busca el valor óptimo. Un ejemplo famoso es el problema del viajante (encontrar la ruta más corta para visitar todas las ciudades). Este no es un problema de decisión, pero es tan complejo como un problema NP-C, lo que lo coloca en esta categoría. -->
+
+<!-- La complejidad computacional y las notaciones $\mathcal{O}, \Omega$ y $\Theta$ son herramientas fundamentales para entender y predecir el comportamiento de los algoritmos. A través de este análisis, se ha visto que el diseño del algoritmo es crucial, ya que incluso para el mismo problema, como la secuencia de Fibonacci, una solución recursiva puede tener una complejidad exponencial ($\mathcal{O}(2^n)$) mientras que una iterativa es lineal ($\mathcal{O}(n)$). Esto demuestra que el código optimizado no solo es más rápido en una máquina específica, sino que también escala de manera eficiente a medida que el tamaño del problema aumenta. -->
+
+<!-- Comprender la relación entre estas notaciones y las grandes clases de problemas, como $\mathbf{P}, \mathbf{NP}, \mathbf{NP}$-completo y $\mathbf{NP}$-difícil, brinda una visión más profunda de las limitaciones de la computación misma. Aunque la famosa pregunta de si $\mathbf{P}=\mathbf{NP}$ sigue sin respuesta, el estudio de estas clases permite clasificar los problemas según su dificultad inherente. Al final, el análisis de la complejidad no se trata solo de escribir código más rápido, sino de tomar decisiones informadas sobre la viabilidad de resolver un problema, eligiendo siempre la solución más eficiente para la tarea en cuestión. -->
+

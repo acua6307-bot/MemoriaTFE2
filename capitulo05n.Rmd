@@ -1,0 +1,1548 @@
+---
+output:
+  bookdown::pdf_document2:
+    keep_tex: yes
+    number_sections: yes
+    citation_package: natbib  # comentado usa: pandoc-citeproc
+    template: latex/templateMemoriaTFE.tex
+    pandoc_args: ["--metadata-file=cabecera_capitulos.yaml"]
+  html_document: default
+#bibliography: bib/library.bib # descomentar si: editor visual RStudio  
+---
+
+<!-- escribir 2 para capítulo 3 -->
+<!-- \setcounter{chapter}{2} -->
+<!-- \pagenumbering{arabic} -->
+
+`r xfun::file_string('cabecera_capitulos.tex')`
+
+```{r include=FALSE}
+source("cabecera_chunk_inicio.R")
+```
+
+# Simulación Rápida y Escalable {#sec:cxqc}
+
+La base de Qvirus, construida en R con tensores, estados y operadores representados como grandes matrices y vectores, es ideal para la experimentación con algoritmos cuánticos de pequeña escala. Sin embargo, para circuitos más grandes y complejos, esta infraestructura se vuelve ineficiente y propensa a errores.
+
+En este capítulo, se aborda la escalabilidad desarrollando una infraestructura mejorada en R que se adapte a problemas de mayor envergadura, con el fin de construir un simulador cuántico de alto rendimiento. Se exploran técnicas que permitan superar las limitaciones de las operaciones matriciales directas para sistemas con un gran número de qubits, buscando optimizaciones análogas a las que se lograrían implementando partes críticas en lenguajes como C++.
+
+Posteriomente se avanza de una representación densa inicial hacia métodos más sofisticados y eficientes. La clave para la escalabilidad radica en la implementación de la aplicación de operadores con complejidad lineal y, para casos específicos, en la utilización de representaciones de estados dispersos.
+
+## Niveles de Infraestructura para Qvirus {#sec:niq}
+
+Para lograr una simulación rápida y escalable, se implementan varios niveles de infraestructura, cada uno con sus propias complejidades computacionales y ventajas de rendimiento:
+
+1. Representación Densa:
+  
+  - Los estados son vectores complejos de tamaño $2^n$ y los operadores son matrices complejas de tamaño $2^n\times2^n$.
+
+  - La aplicación de un operador a un estado tiene una complejidad $\mathcal{O}(2^{2n})$ (multiplicación matriz-vector).
+
+  - El producto de dos operadores tiene una complejidad de $\mathcal{O}(2^{3n})$ (multiplicación matriz-matriz).
+
+  - La representación es intuitiva, pero de uso prohibitivo a un número moderado de qubits debido al crecimiento exponencial de la memoria y el tiempo de cálculo.
+
+2. Registros Cuánticos: 
+
+  - Agrupan y gestionan qubits con nombres, facilitando la aplicación selectiva de operadores a subconjuntos de qubits.
+  
+  - El modelo de circuitos define las operaciones como una secuencia de puertas cuánticas, lo que permite una descripción más elegante de los algoritmos y oculta la complejidad de la manipulación de grandes matrices.
+
+3. Aplicación de Operadores Optimizada: Para abordar la lentitud de la multiplicación de matrices, se aplica un operador con una complejidad que escale linealmente con la dimensión del espacio de estados, $\mathcal{O}(2^{n})$, en lugar de $\mathcal{O}(2^{2n})$. Esto se logra explotando la estructura tensorial de los operadores y los estados.
+
+4. Representación Dispersa: Para algoritmos específicos donde los estados cuánticos tienen pocos componentes no nulos, se implementa una representación de estados dispersos. Esto puede conducir a mejoras significativas en el rendimiento y la memoria para ciertos tipos de simulaciones, ya que solo se almacenan y manipulan los elementos no nulos.
+
+En las siguientes secciones, se detalla la implementación de cada uno de estos niveles en Qvirus, discutiendo sus ventajas y desventajas en términos de rendimiento y escalabilidad. Si bien no se espera alcanzar la velocidad bruta de un simulador optimizado en C++, la meta es construir una plataforma en R que pueda manejar problemas de tamaño considerable de manera eficiente y sea valiosa para la investigación en computación cuántica con aplicaciones al análisis de datos del VIH.
+
+## Complejidad y Estrategias de Simulación
+
+La simulación cuántica se puede implementar en R de diversas maneras, variando en complejidad computacional, rendimiento y el número máximo de qubits simulables, ya que el tamaño del vector de estado cuántico crece exponencialmente con el número de qubits (dos números complejos por qubit). 
+
+Debido a la naturaleza exponencial del problema, un aumento de rendimiento de $8\times$ solo permite manejar tres qubits adicionales, mientras que una aceleración de $100\times$ permite de seis a siete qubits más. 
+
+La velocidad de simulación se medirá por la cantidad de qubits que una metodología pueda manejar en un tiempo "tratable", generalmente menos de una hora. A continuación, se describen cinco enfoques de simulación:
+
+1. Peor Caso (Matriz-Matriz): La construcción de operadores mediante productos matriz-matriz resulta en una complejidad de $\mathcal{O}(n^{3})$. Este enfoque es el menos eficiente y se vuelve intratable con un número relativamente bajo de qubits, alrededor de $N=8$.
+
+2. Malo (Matriz-Vector): Aplicar puertas al vector de estado una a la vez como productos matriz-vector mejora la complejidad a $\mathcal{O}(n^{2})$, alcanzando alrededor de $N=12$ qubits antes de volverse intratable.
+
+3. Bueno (Recorrido Lineal): Aplicar puertas de uno y dos qubits con un recorrido lineal sobre el estado reduce la complejidad a $\mathcal{O}(n)$. Esta mejora masiva permite alcanzar aproximadamente $N=16$ qubits.
+
+4. Mejor (Optimización con C++): Al implementar las funciones de aplicación en C++ (usando Rcpp), se mantiene la complejidad en $\mathcal{O}(n)$, pero la ganancia de rendimiento puede ser de alrededor de $100\times$, permitiendo la simulación de hasta $N=25$ qubits.
+
+5. Óptimo (Representación Dispersa): Cambiar a una representación subyacente dispersa ahorra memoria y reduce iteraciones. Este enfoque, aunque también es $\mathcal{O}(n)$ en el peor caso, puede superar a otras implementaciones, ya que muchos circuitos tienen un bajo porcentaje de estados no nulos. Con esta técnica, es posible simular hasta $N=30$ qubits o incluso más, dependiendo del algoritmo.
+
+Es posible mejorar las simulaciones de estado completo de Schrödinger mediante técnicas de computación de alto rendimiento (HPC). La vectorización puede añadir uno o dos qubits, mientras que la paralelización con 64 núcleos logra sumar seis qubits adicionales. Utilizando clústeres de máquinas, como los que usan 128 o más nodos, se puede alcanzar una capacidad de simulación de alrededor de 45 qubits con 512 Terabytes de memoria. 
+
+Estos números demuestran la rapidez con la que la simulación alcanza sus límites. Una mejora de rendimiento de $1000\times$ solo permite ganar aproximadamente 10 qubits, mientras que añadir 20 qubits adicionales incrementa los requisitos de recursos en un factor de $1000000\times$.
+
+Además de la simulación de estado completo, existen otras técnicas importantes. Por ejemplo, la simulación de Schrödinger-Feynman, que se basa en el historial de trayectorias, intercambiando rendimiento por menores requisitos de memoria. Otros simuladores operan eficientemente con conjuntos de puertas restringidas, como las puertas de Clifford. 
+
+## Integración de C++
+
+Para alcanzar el nivel de rendimiento "Mejor" en la estrategia de simulación cuántica con Qvirus, se integra código C++ optimizado para las operaciones computacionalmente intensivas. R ofrece mecanismos para interactuar con código escrito en otros lenguajes a través de su Interfaz de Función Externa (FFI) y mediante el uso de paquetes, principalmente Rcpp.
+
+R permite cargar bibliotecas dinámicas compiladas a partir de código C++ y llamar a sus funciones directamente usando `.Call()` o `.External()`. El proceso implica escribir y compilar el código C++ en una biblioteca dinámica, crear una interfaz en R para invocar las funciones y luego cargar la biblioteca en la sesión de R, lo que ofrece una interfaz de bajo nivel para la interacción.
+
+El paquete Rcpp simplifica enormemente el proceso al proporcionar una interfaz de alto nivel y abstracciones para el intercambio de datos entre R y C++. Con Rcpp, se escriben las funciones de simulación en archivos `.cpp` con atributos especiales (como `// [[Rcpp::export]]`), y Rcpp se encarga de generar el código de interfaz necesario.
+
+En C++, es necesario definir estructuras de datos eficientes para representar los vectores y matrices complejos. La gestión cuidadosa de la memoria es fundamental debido al tamaño exponencial de los vectores de estado. 
+
+El código C++ debe ser optimizado para el rendimiento, utilizando técnicas como vectorización (SIMD), por lo que la interfaz debe ser eficiente para evitar cuellos de botella en la transferencia de datos. Rcpp está diseñado para minimizar esta sobrecarga.
+
+Al usar C++ para las partes críticas, se observa una mejora significativa en la velocidad de ejecución, lo que permite a Qvirus abordar problemas con un mayor número de qubits en tiempos razonables. 
+
+## Registros Cuánticos 
+
+Para mejorar la legibilidad y gestión de algoritmos en circuitos cuánticos complejos, Qvirus utiliza el concepto de registros cuánticos. Estos son grupos de qubits adyacentes a los que se les asigna un nombre. 
+
+Por ejemplo, en un circuito de ocho qubits, los primeros cuatro pueden llamarse datos, los siguientes tres ancilla y el último control. Esto permite referirse a los qubits no solo por su índice global (del 0 al 7), sino también por su índice dentro del registro nombrado (por ejemplo, el qubit global 5 corresponde al qubit 1 del registro ancilla), mienttras qu el estado del sistema sigue siendo el producto tensorial de todos los qubits globales.
+
+La funcionalidad de los registros cuánticos simplemente proporciona un método de acceso más intuitivo y de lo que Qvirus se encarga es de mapear los índices locales de los registros a sus correspondientes índices globales.
+
+```{r reg, echo=FALSE, eval=TRUE}
+int_to_bitstring <- function(num, size) {
+  if (num < 0 || size < 0) 
+    stop("Los números y el tamaño deben ser no negativos.")
+  if (num == 0) return(paste(rep(0, size), collapse = ""))
+  binary_chars <- character(size)
+  current_num <- num
+  for (i in seq_len(size)) {
+    bit <- current_num %% 2
+    binary_chars[size - i + 1] <- as.character(bit)
+    current_num <- floor(current_num / 2)
+    if (current_num == 0 && i < size) {
+      for (j in (size - i):1) binary_chars[j] <- "0"
+      break
+    }
+  }
+  paste(binary_chars, collapse = "")
+}
+
+Reg <- function(size, it = 0, global_reg = NULL) {
+  if (length(size) != 1 || !is.numeric(size) || size <= 0) 
+    stop("size debe ser un entero positivo.")
+  size <- as.integer(size)
+  if (is.null(global_reg) || !is.numeric(global_reg) || global_reg < 0) {
+    stop("global_reg debe ser un entero no negativo.")
+  }
+  global_reg <- as.integer(global_reg)
+  reg_obj <- list(
+    size = size,
+    global_idx = seq(global_reg, global_reg + size - 1),
+    val = rep(0, size)
+  )
+  if (!is.null(it) && !all(it == 0)) {
+    if (is.numeric(it) && length(it) == 1) {
+      bits <- as.numeric(strsplit(int_to_bitstring(it, size), "")[[1]])
+    } else if (is.character(it) && length(it) == 1) {
+      bits <- as.numeric(strsplit(it, "")[[1]])
+    } else if (is.list(it) || is.vector(it)) {
+      bits <- as.numeric(it)
+    } else {
+      stop("Tipo de 'it' inválido.")
+    }
+    if (length(bits) != size) 
+      stop(paste0("La longitud de 'it' (", length(bits), ") no coincide 
+      con el tamaño del registro (", size, ")."))
+    if (!all(bits %in% c(0, 1))) 
+      stop("Los bits en 'it' deben ser 0 o 1.")
+    
+    reg_obj$val <- bits
+  }
+  class(reg_obj) <- "Reg"
+  return(reg_obj)
+}
+
+print.Reg <- function(x, ...) {
+  s <- "|"
+  s <- paste0(s, paste(x$val, collapse = ""))
+  s <- paste0(s, ">\n")
+  cat(s)
+  invisible(x)
+}
+
+`[.Reg` <- function(x, i) {
+  if (length(i) != 1 || !is.numeric(i) || i < 0 || i >= x$size) {
+    stop("Index 'i' must be a single non-negative integer within register 
+         bounds.")
+  }
+  x$global_idx[i + 1]
+}
+
+`[<-.Reg` <- function(x, i, value) {
+  if (length(i) != 1 || !is.numeric(i) || i < 0 || i >= x$size) {
+    stop("Index 'i' must be a single non-negative integer within register 
+         bounds.")
+  }
+  if (
+    length(value) != 1 || !is.numeric(value) || !(value %in% c(0, 1))) {
+    stop("Value must be 0 or 1.")
+  }
+  x$val[i + 1] <- value
+  return(x)
+}
+
+nbits <- function(x) UseMethod("nbits")
+nbits.default <- function(x) .NotYetImplemented()
+nbits.Reg <- function(x) {
+  return(x$size)
+}
+
+psi <- function(x) UseMethod("psi")
+psi.default <- function(x) .NotYetImplemented()
+psi.Reg <- function(x) {
+  do.call(bitstring.numeric, as.list(x$val))
+}
+```
+
+El constructor de la clase S3 Reg inicializa un registro cuántico con un tamaño, un valor inicial opcional y el índice global donde comienza.
+
+Para una interacción fluida con la clase Reg, se definen varios métodos S3, que son el equivalente a las sobrecargas de operadores en otros lenguajes.
+
+  - `print.Reg`: Proporciona una representación de texto del registro en notación de estado ($|\dots\rangle$).
+
+  - `[.Reg`: Permite el acceso a los índices de qubits globales del registro. Este método traduce un índice de registro local (0-inidzado) a su índice global correspondiente.
+
+  - `[<-.Reg`: Permite establecer el valor (0 o 1) de un qubit individual dentro del registro.
+
+  - `nbits.Reg`: Una función genérica que devuelve el tamaño del registro.
+
+  - `psi.Reg`: Convierte el estado de los bits del registro en un objeto State de Qvirus. Es crucial recordar que esta función debe ser llamada solo una vez, ya que la modificación posterior del registro no afectará al estado cuántico ya creado.
+  
+Por ejemplo, para crear e inicializar un registro en $|1011\rangle$, se considera un tamaño de 4, una cadena inicializada con 1s y 0s en la tabla de búsqueda según los números binarios ingresados y el parámetro que especifica el índice del primer qubit global que pertenece a un registro cuántico, el cual se establece en 0, indicando que este registro será el primero en el sistema cuántico, por lo que sus qubits ocuparán los índices globales del 0 al 3.
+
+```{r reg0, echo=TRUE, eval=TRUE}
+data <- Reg(size = 4, it = c(1, 0, 1, 1), global_reg = 0)
+print(data) 
+cat("Data register nbits:", nbits(data), "\n")
+```
+
+Con la flexibilidad de la clase Reg, se crea otro registro, ancilla, con un tamaño de 3 qubits y se inicializa con el valor 7. Este valor decimal se convierte automáticamente a su representación binaria de 3 bits, $|111\rangle$. El parámetro `global_reg` se establece en 4, lo que indica que este registro comenzará en el índice global 4 y ocupará los qubits globales 4, 5 y 6.
+
+```{r reg1, echo=TRUE, eval=TRUE}
+ancilla <- Reg(size = 3, it = 7, global_reg = 4)
+print(ancilla) 
+cat("Ancilla register nbits:", nbits(ancilla), "\n")
+```
+
+Finalmente, la manipulación de los registros demuestra la utilidad del concepto. Para acceder a un qubit global a través de su registro, se puede usar el método de indexación. Por ejemplo, `ancilla[1]` retorna el índice global del segundo qubit del registro ancilla, que es 5. De manera similar, la asignación de un nuevo valor a un qubit de un registro, como en `data[1] <- 0`, modifica su estado local.
+
+Una vez que la configuración del registro está completa, se puede generar el estado cuántico completo con la función `psi()`. Esta función traduce la representación de bits del registro a un vector de estado cuántico denso, un proceso que consolida la configuración del registro en una estructura de datos State.
+
+```{r reg2, echo=TRUE, eval=TRUE}
+# Accesar a qubit global 5 
+global_qubit_5 <- ancilla[1] 
+cat("Global qubit 5 (ancilla[1]):", global_qubit_5, "\n") 
+
+# Inicializar qubit 1 de data como 0
+data[1] <- 0
+print(data)
+
+# Crear vector de estado a partir del registro
+data_state <- psi(data)
+print(data_state)
+```
+
+## Circuitos
+
+Hasta ahora se han utilizado vectores de estado y matrices de operadores completos para implementar algoritmos cuánticos. Aunque este enfoque es ideal para el aprendizaje y para un número reducido de qubits, su representación explícita y de bajo nivel presenta limitaciones importantes. Exponer directamente las estructuras de datos subyacentes hace que el código sea propenso a errores, difícil de mantener y de actualizar. Esto se debe a que un cambio en la implementación (por ejemplo, pasar de una representación densa a una dispersa) obligaría a modificar todo el código de los usuarios.
+
+Para resolver estos desafíos, se introduce la estructura de datos `qc` (circuito cuántico). Esta clase encapsula y organiza todas las funciones que se han desarrollado, proporcionando una capa de abstracción superior que oculta los detalles de la implementación subyacente. Esto permite dirigir la simulación a un nivel más alto, similar al que se encuentra en marcos como Qiskit o Cirq.
+
+El constructor `qc()` inicializa un nuevo objeto de circuito cuántico. Acepta un argumento opcional `name` para identificar el circuito, útil para la depuración y la impresión. El estado cuántico interno del circuito, llamado `psi`, se inicializa en un valor escalar que representa un estado sin qubits.
+
+El circuito oculta la complejidad del vector de estado subyacente, permitiendo que futuras optimizaciones (como el uso de Rcpp o representaciones dispersas) se implementen sin afectar el código del usuario.
+
+### Qubits
+
+La clase `qc`  centraliza la gestión de qubits y registros para construir estados cuánticos complejos de manera organizada, ya que permite añadir registros y qubits individuales a su estado interno. Cada función de creación se encarga de combinar inmediatamente el nuevo estado con el estado existente del circuito. Aquí es donde se mantiene el recuento global de registros, ocultando la interfaz preliminar de la clase `Reg` subyacente.
+
+El método `reg()` crea y añade un registro cuántico completo a un objeto `qc`. El parámetro `global_reg` se maneja automáticamente dentro de la clase `qc`, ocultando la necesidad de gestionar manualmente este offset. Esta función toma el tamaño del registro (`size`), su valor de inicialización (`it`) y un nombre opcional.
+
+```{r reg3, echo=FALSE, eval=TRUE}
+qc <- function(name = NULL) {
+  circuit <- list(
+    name = name,
+    psi = NULL,
+    nbits = 0,
+    .global_reg = 0
+  )
+  class(circuit) <- "qc"
+  return(circuit)
+}
+
+reg <- function(qc_obj, size, it, name) UseMethod("reg")
+reg.default <- function(qc_obj, size, it, name) .NotYetImplemented()
+reg.qc <- function(qc_obj, size, it = 0, name = NULL) {
+  new_reg <- Reg(size = size, it = it, global_reg = qc_obj$nbits)
+  if (is.null(qc_obj$psi)) {
+    qc_obj$psi <- psi(new_reg)
+  } else {
+    qc_obj$psi <- State(qc_obj$psi * psi(new_reg))
+  }
+  qc_obj$nbits <- qc_obj$nbits + nbits(new_reg)
+  return(qc_obj)
+}
+
+qubit <- function(object, ...) UseMethod("qubit")
+qubit.default <- function(object, ...) .NotYetImplemented()
+#qubit.complex <- qubit 
+qubit.qc <- function(qc_obj, alpha = NULL, beta = NULL) {
+  new_qubit_state <- qubit(alpha = alpha, beta = beta)
+  if (is.null(qc_obj$psi)) {
+    qc_obj$psi <- new_qubit_state
+  } else {
+    qc_obj$psi <- qc_obj$psi * new_qubit_state
+  }
+  qc_obj$nbits <- qc_obj$nbits + 1
+  return(qc_obj)
+}
+
+zeros <- function(object, ...) UseMethod("zeros")
+zeros.default <- function(object, ...) .NotYetImplemented()
+zeros.qc <- function(qc_obj, n) {
+  new_zero_state <- bitstring.numeric(rep(0, n))
+  if (is.null(qc_obj$psi)) {
+    qc_obj$psi <- new_zero_state
+  } else {
+    qc_obj$psi <- qc_obj$psi * new_zero_state
+  }
+  qc_obj$nbits <- qc_obj$nbits + n
+  return(qc_obj)
+}
+
+ones <- function(x, ...) UseMethod("ones")
+ones.default <- function(x, ...) .NotYetImplemented()
+ones.qc <- function(qc_obj, n) {
+  new_one_state <- bitstring.numeric(rep(1, n))
+  if (is.null(qc_obj$psi)) {
+    qc_obj$psi <- new_one_state
+  } else {
+    qc_obj$psi <- qc_obj$psi * new_one_state
+  }
+  qc_obj$nbits <- qc_obj$nbits + n
+  return(qc_obj)
+}
+
+bitstring <- function(x, ...) UseMethod("bitstring")
+bitstring.default <- function(x, ...) .NotYetImplemented()
+bitstring.qc <- function(qc_obj, ...) {
+  bits <- list(...)
+  if (length(bits) == 0) {
+    stop("bitstring_method.qc requires at least one bit.")
+  }
+  new_bitstring_state <- bitstring.numeric(unlist(bits))
+  if (is.null(qc_obj$psi)) {
+    qc_obj$psi <- new_bitstring_state
+  } else {
+    qc_obj$psi <- qc_obj$psi * new_bitstring_state
+  }
+  qc_obj$nbits <- qc_obj$nbits + length(bits)
+  return(qc_obj)
+}
+
+arange <- function(self, nbits) UseMethod("arange")
+arange.default <- function(self, nbits) .NotYetImplemented()
+arange.qc <- function(self, nbits) {
+  self$nbits <- nbits
+  initial_tensor_data <- as.complex(0:(2^nbits - 1))
+  initial_tensor <- Tensor(initial_tensor_data)
+  self$psi <- State(initial_tensor)
+  invisible(self)
+}
+
+rand <- function(x, ...) UseMethod("rand")
+rand.default <- function(x, ...) .NotYetImplemented()
+rand.qc <- function(qc_obj, n) {
+  new_random_state <- rand.numeric(n)
+  if (is.null(qc_obj$psi)) {
+    qc_obj$psi <- new_random_state
+  } else {
+    qc_obj$psi <- qc_obj$psi * new_random_state
+  }
+  qc_obj$nbits <- qc_obj$nbits + n
+  return(qc_obj)
+}
+
+nbits <- function(x) UseMethod("nbits")
+nbits.qc <- function(x) {
+  return(x$nbits)
+}
+```
+
+El método `qubit.qc()` añade un solo qubit al circuito. Se puede inicializar con sus amplitudes alpha y beta en una superposición de $|0\rangle$ y $|1\rangle$. Los métodos `zeros.qc()` y `ones.qc()` añaden $n$ qubits al circuito, todos inicializados en el estado $|0\rangle$ o $|1\rangle$, respectivamente. Con `bitstring.qc()` se añade una secuencia de qubits al circuito, inicializándolos según una cadena de bits (por ejemplo, `bitstring.qc(qc(), 1, 0, 1)` crearía un estado $|101\rangle$).
+
+Para añadir qubits individuales al circuito, se combinan las funciones constructoras con las funciones miembro correspondientes de `qc`. Cada una de estas funciones generadoras agrega inmediatamente los qubits recién generados con el estado interno.
+
+Además de las inicializaciones básicas, la clase `qc` ofrece métodos para generar estados más complejos. `arange()` crea un estado cuántico que no es un estado de base computacional, en su lugar, el estado se inicializa de tal forma que la amplitud de cada estado base $|i\rangle$ es igual al entero $i$; y `rand()` añade $n$ qubits al circuito, inicializándolos en un estado aleatorio. Además la propiedad `nbits` es esencial para rastrear el tamaño del circuito, que al ser invocada sobre un objeto `qc`, devuelve el número total de qubits que se han añadido al circuito hasta ese momento.
+
+En conjunto, estas funciones permiten a construir estados cuánticos de forma incremental y modular, sin tener que preocuparse por las complejidades de las operaciones tensoriales subyacentes.
+
+### Aplicación de Compuertas
+
+Para ejecutar algoritmo cuánticos, es necesario aplicar operadores o compuertas cuánticas al estado interno (`psi`) del circuito. Las funciones de aplicación de compuertas implementadas en Qvirus permiten aplicar compuertas de uno y dos qubits sin recurrir a la multiplicación de matrices grandes. En su lugar, utilizan un recorrido lineal eficiente sobre el vector de estado para actualizar las amplitudes, logrando la optimización a complejidad $\mathcal{O}(2^n)$ mencionada en la Sección \ref{sec:niq}.
+
+```{r reg71, echo=FALSE, eval=TRUE}
+oapply1 <- function(self, gate_obj, index) UseMethod("oapply1")
+oapply1.default <- function(self, gate_obj, index) .NotYetImplemented()
+oapply1.State <- function(self, gate_obj, index) {
+  classical_bit_idx <- self$nbits - index - 1
+  pow_2_index <- bitwShiftL(1, classical_bit_idx)
+  g00 <- gate_obj$data[1, 1]
+  g01 <- gate_obj$data[1, 2]
+  g10 <- gate_obj$data[2, 1]
+  g11 <- gate_obj$data[2, 2]
+  total_elements <- bitwShiftL(1, self$nbits)
+  for (g_val in seq(from = 0, to = total_elements - 1, by = bitwShiftL(1, classical_bit_idx + 1))) {
+    for (i_val in seq(from = g_val, to = g_val + pow_2_index - 1)) {
+      idx_current <- i_val + 1
+      idx_swap <- i_val + pow_2_index + 1
+      t1 <- g00 * self$data[idx_current] + g01 * self$data[idx_swap]
+      t2 <- g10 * self$data[idx_current] + g11 * self$data[idx_swap]
+      self$data[idx_current] <- t1
+      self$data[idx_swap] <- t2
+    }
+  }
+  invisible(self)
+}
+
+oapplyc <- function(self, gate_obj, ctl_idx, tgt_idx) UseMethod("oapplyc")
+oapplyc.default <- function(self, gate_obj, ctl_idx, tgt_idx) .NotYetImplemented()
+oapplyc.State <- function(self, gate_obj, ctl_idx, tgt_idx) {
+  classical_ctl_idx <- self$nbits - ctl_idx - 1
+  classical_tgt_idx <- self$nbits - tgt_idx - 1
+  ctl_mask <- bitwShiftL(1, classical_ctl_idx)
+  g00 <- gate_obj$data[1, 1]
+  g01 <- gate_obj$data[1, 2]
+  g10 <- gate_obj$data[2, 1]
+  g11 <- gate_obj$data[2, 2]
+  temp_data <- self$data
+  for (i in 0:(bitwShiftL(1, self$nbits) - 1)) {
+    if (bitwAnd(i, ctl_mask) != 0 && bitwAnd(i, bitwShiftL(1, classical_tgt_idx)) == 0) {
+      idx1 <- i + 1
+      idx2 <- bitwXor(i, bitwShiftL(1, classical_tgt_idx)) + 1
+      t1 <- g00 * temp_data[idx1] + g01 * temp_data[idx2]
+      t2 <- g10 * temp_data[idx1] + g11 * temp_data[idx2]
+      self$data[idx1] <- t1
+      self$data[idx2] <- t2
+    }
+  }
+  invisible(self)
+}
+```
+
+Estas funciones actualizan el estado interno del circuito de forma eficiente y directa.
+
+La función clave para aplicar cualquier compuerta de 1-qubit es `oapply1`. La función toma como parámetro el objeto de estado al que se aplica la compuerta, que es una matriz de $2\times2$, y el índice global del qubit al que se aplicará la compuerta. Algunas compuertas requieren parámetros adicionales, como un ángulo, que se pueden especificar mediante un parámetro con nombre al llamar a la función de la compuerta.
+
+Para compuertas de 2-qubits o compuertas controladas (donde la operación se ejecuta solo si un qubit de control está en un estado específico), se utiliza la función `oapplyc`. La función toma el objeto de estado cuántico, la matriz de la compuerta base ($2\times2$) a aplicar, el índice global del qubit de control (la operación solo se aplica si este qubit está en $|1\rangle$) y el índice global del qubit objetivo sobre el que se aplica la compuerta.
+
+Estas funciones constituyen la base de la optimización en Qvirus, permitiendo que la aplicación de compuertas escale linealmente, lo cual es fundamental para alcanzar el rendimiento del enfoque clasificado como "Bueno" en la estrategia de simulación.
+
+### Compuertas
+
+Con las funciones de aplicación rápidas optimizadas, `oapply1` para compuertas de un qubit y `oapplyc`, para compuertas controladas de dos qubits, es posible encapsular todas las compuertas cuánticas estándar como métodos de la clase `qc`. La mayoría de estas compuertas son un encapsulamiento directo de un operador matricial $2\times2$ con las funciones de aplicación.
+
+Las compuertas se dividen en tres categorías principales para su descripción: Compuestas de un Qubit, Compuestas Controladas y Compuestas Avanzadas o de Múltiples Controles.
+
+Las compuertas de un qubit de la Tabla \ref{tab:single_qubit_gates} aplican operaciones unitarias a un único qubit, o a un conjunto de qubits especificados por un vector de índices. Todas ellas utilizan la función optimizada `oapply1` para la actualización del vector de estado $\mathcal{O}(2^n)$. Las compuertas de rotación $R_k$ toman un ángulo $\theta$ como parámetro.
+
+\begin{table}[h!]
+\centering
+\caption{Funciones de compuertas cuánticas de un solo qubit.}
+\begin{tabular}{|l|l|p{5cm}|}
+\hline
+\textbf{Función} & \textbf{Parámetros} & \textbf{Descripción} \\
+\hline
+\texttt{x} & \texttt{self, qubit\_idx} & Aplica la compuerta Pauli$-X$ (o compuerta NOT) al qubit en el índice \texttt{qubit\_idx}. \\
+\hline
+\texttt{h} & \texttt{qc\_obj, idx} & Aplica la compuerta Hadamard. \texttt{idx} puede ser un único índice de qubit o un vector de índices para aplicar la compuerta a múltiples qubits. \\
+\hline
+\texttt{t} & \texttt{qc\_obj, idx} & Aplica la compuerta $T$ (rotación de fase de $\pi/4$) al qubit en el índice \texttt{idx}. \\
+\hline
+\texttt{rx} & \texttt{qc\_obj, idx, theta} & Aplica una rotación alrededor del eje $x$ por un ángulo $\theta$ al qubit en el índice \texttt{idx}. \\
+\hline
+\texttt{ry} & \texttt{qc\_obj, idx, theta} & Aplica una rotación alrededor del eje $y$ por un ángulo $\theta$ al qubit en el índice \texttt{idx}. \\
+\hline
+\texttt{rz} & \texttt{qc\_obj, idx, theta} & Aplica una rotación alrededor del eje $z$ por un ángulo $\theta$ al qubit en el índice \texttt{idx}. \\
+\hline
+\texttt{s} & \texttt{self, idx} & Aplica la compuerta \textbf{$\hat{S}$} (Fase de $\pi/2$). \\
+\hline
+\texttt{u1} & \texttt{self, idx, val} & Aplica la compuerta \textbf{$\hat{U}_1$} (Fase general $e^{i\cdot \texttt{val}}$). \\
+\hline
+\texttt{v} & \texttt{self, idx} & Aplica la compuerta \textbf{$\hat{V}$} (Raíz cuadrada de $\hat{X}$). \\
+\hline
+\texttt{yroot} & \texttt{self, idx} & Aplica la \textbf{Raíz de $\hat{Y}$} ($\sqrt{Y}$). \\
+\hline
+\texttt{z} & \texttt{qc\_obj, idx} & Aplica la compuerta Pauli$-Z$ al qubit. \texttt{idx} puede ser un único índice de qubit o un vector de índices. \\
+\hline
+\texttt{y} & \texttt{qc\_obj, idx} & Aplica la compuerta Pauli$-Y$ al qubit. \texttt{idx} puede ser un único índice de qubit o un vector de índices. \\
+\hline
+\end{tabular}
+\label{tab:single_qubit_gates}
+\end{table}
+
+Las compuertas controladas en la Tabla \ref{tab:controlled_gates} aplican operaciones a dos qubits, donde la operación en el qubit objetivo se condiciona al estado $|1\rangle$ del qubit de control. Todas utilizan la función $\texttt{oapplyc}$.
+
+\begin{table}[h!]
+\centering
+\caption{Funciones de compuertas cuánticas controladas de dos qubits.}
+\begin{tabular}{|l|l|p{5cm}|}
+\hline
+\textbf{Función} & \textbf{Parámetros} & \textbf{Descripción} \\
+\hline
+\texttt{cv} & \texttt{qc\_obj, idx0, idx1} & Aplica la compuerta $\hat{V}$ controlada. \texttt{idx0} es el qubit de control, e \texttt{idx1} es el qubit objetivo. \\
+\hline
+\texttt{cx} & \texttt{self, ctl\_idx, tgt\_idx} & Aplica la compuerta \textbf{Controlled-NOT} (\textbf{CNOT}). \texttt{ctl\_idx} es el qubit de control, y \texttt{tgt\_idx} es el qubit objetivo. Se implementa usando la compuerta Pauli $\hat{X}$ controlada. \\
+\hline
+\texttt{cu1} & \texttt{qc\_obj, idx0, idx1, value} & Aplica la compuerta \textbf{Controlled $\hat{U}_1$}. \texttt{idx0} es el qubit de control, \texttt{idx1} es el qubit objetivo, y \texttt{value} es el ángulo de rotación de fase ($\theta$ para $\hat{U}_1$). \\
+\hline
+\texttt{ccx} o \texttt{toffoli} & \texttt{qc\_obj, idx0, idx1, idx2} & Aplica la compuerta \textbf{Double-Controlled $\hat{X}$} (\textbf{Toffoli}). \texttt{idx0} e \texttt{idx1} son los qubits de control, e \texttt{idx2} es el qubit objetivo. \\
+\hline
+\end{tabular}
+\label{tab:controlled_gates}
+\end{table}
+
+### Compuertas Adjuntas
+
+Cuando se trabaja con la clase `qc`, es esencial la capacidad de aplicar las compuertas adjuntas ($\dagger$), que son las inversas conjugadas de las compuertas unitarias. Esta funcionalidad es crucial para revertir operaciones en un circuito o para implementar algoritmos avanzados como la estimación de fases.
+
+Existen dos enfoques de diseño para incluir estas compuertas adjuntas en la clase `qc`. El primero es mediante una envoltura explícita. Esto ofrece una función de aplicación separada para cada compuerta y su adjunta. Por ejemplo, tener `qc.v()` para la compuerta $V$ y `qc.v_adj()` para su adjunta, $V^{\dagger}$. El segundo es un enfoque de parámetros funcionales. Aquí se utiliza una función de transformación genérica, como `adjoint(gate)`, y se pasa como parámetro a una función de aplicación única para que esta determine qué versión de la compuerta aplicar, v.gr.,  `qc.s(0, circuit.adjoint)`.
+
+Aunque el enfoque de parámetros funcionales es más elegante, se ha optado por la envoltura explícita en Qvirus. Esta decisión se basa en la necesidad de priorizar el rendimiento en R y evitar la sobrecarga de llamadas a funciones en tiempo de ejecución. Por lo tanto, se añaden funciones de aplicación individuales para las compuertas y sus adjuntas.
+
+Para la compuerta de fase $S$ (`Sgate`), es necesario definir una función de aplicación directa (`s.qc`) que utilice el operador `Sgate()`. De la misma forma, se define su adjunta (`sdag.qc`).
+
+`s.qc(qc_obj, idx)` aplica la compuerta de fase $S$ al estado del circuito. Sus parámetros son `qc_obj` (el circuito), `idx` (índice del qubit). La compuerta llama a la función eficiente `oapply1`, utilizando la matriz $2\times 2$ generada por el constructor `Sgate()`.
+
+`sdag.qc(qc_obj, idx)` aplica la compuerta adjunta $S^{\dagger}$. Esta compuerta introduce una fase opuesta a la de $S$. Sus parámetros son `qc_obj`, `idx` y se llama a `oapply1` utilizando el operador de fase correcto, que en Qvirus se implementa mediante el operador `Phase(3)` o `Sgate()` con el exponente conjugado.
+
+Para compuertas controladas adjuntas, se utiliza la función `oapplyc` junto con la matriz adjunta del operador base. `cv_adj(qc_obj, idx0, idx1)` aplica la compuerta adjunta $CV^{\dagger}$ (controlled$-V$), donde sus parámetros indican el circuito, el índice de control y el índice objetivo. La compuerta llama a `oapplyc` usando la matriz adjunta $V^{\dagger}$, obtenida a través de `adjoint(Vgate())`.
+
+La implementación inicial de la clase `qc` incluye un mecanismo de construcción que automáticamente genera pares de funciones de aplicación (`h`, `h_dag`) y sus versiones controladas (`ch`, `ch_dag`) para todas las compuertas simples, garantizando que el conjunto completo de operadores esté disponible para la construcción de algoritmos.
+
+\begin{table}[h!]
+\centering
+\caption{Funciones de compuertas adjuntas y de doble control.}
+\begin{tabular}{|l|l|p{4.3cm}|}
+\hline
+\textbf{Función} & \textbf{Parámetros} & \textbf{Descripción} \\
+\hline
+\texttt{sdag} & \texttt{self, idx} & Aplica la compuerta $\hat{S}^\dagger$ (Fase de $-\pi/2$) \\
+\hline
+\texttt{cv\_adj} & \texttt{self, idx0, idx1} & Aplica $\hat{V}^\dagger$ \textbf{Controlada} ($\text{C}V^\dagger$) \\
+\hline
+\texttt{ccu} & \texttt{self, idx0, idx1, idx2, op} & \textbf{Doble Controlada $\hat{U}$} ($\text{CC}U$) \\
+\hline
+\texttt{ccu1} & \texttt{self, idx0, idx1, tgt, value} & \textbf{Doble Controlada $\hat{U}_1$} ($\text{CC}U_1$) \\
+\hline
+\texttt{unitary} & \texttt{self, op, idx} & Aplica operador \textbf{Unitario Arbitrario} ($\hat{U}$) \\
+\hline
+\end{tabular}
+\label{tab:advanced_gates}
+\end{table}
+
+### Medición y Observación del Estado
+
+La funcionalidad de medición en la clase qc se implementa mediante dos enfoques: la medición cuántica explícita (con colapso de la función de onda) y el muestreo estadístico probabilístico. Dado que Qvirus es un simulador que mantiene el vector de estado completo, se puede acceder a la información de probabilidad de manera directa, evitando la necesidad de muestreo físico en la mayoría de los casos.
+
+#### Medición Cuántica Explícita (measure_bit)
+
+La función `measure_bit` envuelve el operador de medición cuántica de Qvirus, que está diseñado para proyectar un qubit en un estado específico ($|0\rangle$ o $|1\rangle$) y actualizar el estado interno del circuito (`self$psi`).
+
+Esta función utiliza internamente una operación de medición de matriz completa que, aunque matemáticamente precisa para la simulación, sufre las mismas limitaciones de escalabilidad que las compuertas multi-qubit.
+
+*Operatividad*
+
+La función `measure_bit.qc(qc_obj, idx, tostate, collapse)` realiza las siguientes acciones:
+
+  - Selección: Identifica el qubit objetivo mediante el índice `idx`.
+
+  - Medición: Llama al operador de medición subyacente de Qvirus. Este operador calcula la probabilidad de que el qubit sea encontrado en el estado `tostate`.
+
+  - Colapso (Opcional): Si el parámetro collapse es verdadero, el vector de estado cuántico interno se actualiza (colapsa) instantáneamente al estado posterior a la medición, de acuerdo con las reglas de la mecánica cuántica.
+
+  - Resultado: Devuelve la probabilidad y el nuevo estado del circuito.
+
+  - Nota de Escalabilidad (_Peek-a-boo_): Afortunadamente, en un simulador como Qvirus, a menudo no se necesita ejecutar esta costosa operación de colapso de matriz completa. Se puede determinar el resultado más probable mediante un simple examen del vector de estado ($\psi$), identificando la amplitud con la mayor magnitud: una técnica conocida como "medición por \textbf{peek-a-boo}".
+
+#### Muestreo Estadístico (sample_state)
+
+La función `sample_state` ofrece una utilidad para simular el resultado aleatorio de una medición física, aunque en realidad el simulador ya conoce la distribución de probabilidad completa.
+
+Esta función se incluye para dos propósitos principales:
+
+  - Imitar Hardware: Replicar el comportamiento de un ordenador cuántico real, donde el resultado de la medición es inherentemente probabilístico y desconocido a priori.
+
+  - Compatibilidad: Reflejar la sintaxis y las prácticas comunes en otras infraestructuras de software cuántico, facilitando la transición de código.
+
+*Operatividad*
+
+La función `sample_state.qc(qc_obj, prob_state0)` es una simulación clásica y no altera el estado cuántico interno del circuito:
+
+  - Entrada: Recibe la probabilidad de medir $|0\rangle$, `prob_state0` (un valor en $[0,1]$).
+
+  - Aleatorización: Genera un número aleatorio uniformemente distribuido (en $[0,1]$).
+
+  - Resultado Simulado: Compara el número aleatorio con `prob_state0`. Si el número aleatorio es mayor, se "mide" $|1\rangle$; de lo contrario, se "mide" $|0\rangle$.
+
+Es fundamental entender que esta función opera puramente a nivel estadístico, utilizando un valor de probabilidad que debe ser previamente calculado o conocido. No utiliza el vector de estado `self$psi` para realizar la determinación probabilística.
+
+### Operaciones de Intercambio (Swap y CSwap)
+
+Las operaciones de intercambio (Swap, Sección \ref{sec:sw}) y su versión controlada (Fredkin, Sección \ref{sec:csw}) son fundamentales para el reordenamiento de la información en qubits, especialmente en arquitecturas físicas donde solo se permiten interacciones entre vecinos. Ambas compuertas se implementan mediante descomposiciones basadas en compuertas CNOT o CCX ya optimizadas, evitando la necesidad de construir matrices de alta dimensionalidad.
+
+#### Compuerta de Intercambio (Swap)
+
+La compuerta Swap intercambia los estados de dos qubits (`idx0` e `idx1`). Se implementa utilizando la identidad conocida de la Cadena de CNOT (o Triple-CNOT): $Swap=CNOT_{1,2}\cdot CNOT_{2,1}\cdot CNOT_{1,2}$.
+
+*Operatividad*
+
+La función `swap.qc(self, idx0, idx1)` simplemente encadena tres llamadas a la función `cx.qc` existente:
+
+  - Aplica CNOT de `idx1` a `idx0`.
+
+  - Aplica CNOT de `idx0` a `idx1`.
+
+  - Aplica CNOT de `idx1` a `idx0`.
+
+Este enfoque garantiza que Swap se ejecute eficientemente con las optimizaciones $\mathcal{O}(2^n)$ de `oapplyc`.
+
+#### Compuerta de Intercambio Controlado (CSwap o Fredkin)
+
+La compuerta CSwap intercambia los estados de dos qubits (`idx0` e `idx1`) solo si el qubit de control (`ctl`) está en el estado $|1\rangle$. Al igual que Swap, CSwap se descompone en una secuencia de operaciones, pero utilizando la compuerta CCX (Toffoli).
+
+La descomposición de CSwap es directa: se reemplazan las tres CNOT de la cadena de Swap por tres CCX (Toffoli), usando el mismo qubit como control para cada una.
+
+*Operatividad*
+
+La función `cswap.qc(self, ctl, idx0, idx1)` encadena tres llamadas a la función `ccx.qc` (Toffoli):
+
+  - Aplica CCX con controles en (`ctl`, `idx1`) y objetivo en `idx0`.
+
+  - Aplica CCX con controles en (`ctl`, `idx0`) y objetivo en `idx1`.
+
+  - Aplica CCX con controles en (`ctl`, `idx1`) y objetivo en `idx0`.
+
+Dado que `ccx` ya está implementada mediante la descomposición de Sleator-Weinfurter, esta construcción de CSwap es robusta y se ejecuta eficientemente en términos de simulación de bajo nivel.
+
+### Compuertas Multi-Controladas
+
+Para construir compuertas con dos o más qubits de control, como se describe en la literatura cuántica, Qvirus implementa la función `multi_control`. Esta función utiliza la descomposición jerárquica basada en compuertas Toffoli (CCX) para calcular el predicado de control en qubits auxiliares (ancillae), y luego aplica el operador objetivo de un solo control.
+
+El diseño de `multi_control` es altamente flexible y puede manejar prácticamente cualquier escenario de control:
+
+  - Número Variable de Controles: Soporta 0, 1, 2 o más qubits de control, unificando la lógica de aplicación simple, controlada y multi-controlada bajo una sola interfaz.
+
+  - Control por Estados Arbitrarios: Permite el Control-por-$|1\rangle$ (por defecto) y el Control-por-$|0\rangle$.
+
+*Implementación y Operatividad*
+
+La función `multi_control.qc(qc_obj, ctl_list, idx1, aux, gate_op)` utiliza los siguientes mecanismos:
+
+1. Manejo de Control-por-$0\rangle$
+
+El Control-por-$|0\rangle$ se logra envolviendo el índice del qubit en una lista, por ejemplo, `list(3)` para el qubit 3.
+
+  - Pre-Cálculo: Para cada qubit de Control-por-$|0\rangle$, se aplica una compuerta Pauli$-X$ (NOT) antes de la lógica de control. Esto invierte el estado $|0\rangle \rightarrow |1\rangle$, permitiendo que la lógica CCX estándar (que solo opera por $|1\rangle$) funcione correctamente.
+
+  - Post-Cálculo: Después de aplicar la compuerta objetivo, se aplica otra compuerta X para revertir el estado del qubit de control a su valor original, asegurando que los qubits auxiliares y de control no se vean modificados por la operación.
+
+2. Descomposición Jerárquica (Para $N\geq 2$ Controles)
+
+Para dos o más controles, `multi_control` descompone la operación en tres etapas:
+
+  - Cálculo del Predicado (Cómputo): Se utiliza una cascada de compuertas CCX (Toffoli) para calcular la conjunción (AND) de todos los qubits de control.
+
+  - Los dos primeros controles (`ctl[0]` y `ctl[1]`) se operan en el primer qubit auxiliar (`aux[0]`).
+
+  - Cada control subsiguiente se opera con el resultado auxiliar anterior en el siguiente qubit auxiliar, hasta que el último qubit auxiliar contiene el predicado final (el resultado del AND de todos los controles).
+
+  - Esta implementación requiere $N-1$ qubits auxiliares para $N$ controles, una elección de diseño que simplifica la lógica y evita el uso de operaciones de raíz cuadrada de matrices de alta dimensionalidad.
+
+  - Aplicación de la Compuerta (Control): El operador objetivo (`gate_op`) se aplica al qubit objetivo (`idx1`), controlado únicamente por el último qubit auxiliar (que contiene el predicado final). Esto se logra mediante la función optimizada `oapplyc`.
+
+  - Des-Cálculo (Descómputo): Se revierten exactamente los pasos del cálculo del predicado, aplicando la secuencia de CCX en orden inverso. Esto asegura que todos los qubits auxiliares regresen a su estado inicial $|0\rangle$, evitando el entrelazamiento no deseado con el resto del circuito.
+
+3. Casos Base
+
+La versatilidad de la función simplifica la arquitectura de la clase `qc`, ya que:
+
+  - Cero Controles ($N=0$): La función se reduce a una simple aplicación de compuerta `oapply1`.
+
+  - Un Control ($N=1$): La función se reduce a una aplicación de compuerta controlada `oapplyc`.
+
+  - Dos Controles ($N=2$): Se utiliza la compuerta CCU (Toffoli generalizada) ya optimizada, sin pasar por la lógica de cascada auxiliar.
+
+Esta estructura permite que cualquier operación cuántica en la infraestructura pueda expresarse potencialmente a través de `multi_control`.
+
+### Ejemplo de Uso: El Sumador Clásico
+
+Para ilustrar la ventaja y la elegancia del modelo de circuito basado en la clase qc sobre la manipulación explícita del operador matricial, se presenta el ejemplo de un circuito de sumador clásico aritmético.
+
+El circuito del sumador se implementa en cinco qubits, donde los qubits $q_0,q_1,q_2$ contienen los bits de entrada y los qubits $q_3$ y $q_4$ almacenan la Suma (S) y el Acarreo de Salida (Cout), respectivamente. El ejemplo toma la entrada $|11111\rangle$ y realiza las operaciones lógicas necesarias.
+
+*Comparación de Paradigmas*
+
+En el paradigma de infraestructura basada en matrices, se deben construir y aplicar operadores matriciales complejos y multi-qubit en cada paso utilizando funciones de bajo nivel como `oapply` (que aplica operadores de cualquier tamaño al estado).
+
+Incluso para un sumador simple, la sintaxis es verbosa y se basa en la invocación de constructores de operadores como `Cnot(idx0, idx1)` o el complejo `ControlledU(c, t, U)`, seguido de la función de aplicación `oapply`. Este método revela las complejidades internas de la multiplicación matricial.
+
+La desventaja es que la sintaxis es engorrosa y acopla el código de usuario a la implementación de bajo nivel del álgebra tensorial, haciendo el circuito difícil de leer y propenso a errores.
+
+El modelo de circuito, implementado a través de la clase `qc` y sus métodos, ofrece una abstracción significativamente superior. El mismo circuito de sumador se expresa de manera concisa y legible, utilizando las funciones miembro: `cx` (CNOT) y `ccx` (Toffoli).
+
+```{r qcgt111, eval=TRUE, echo=FALSE}
+Tensor <- function(input_array) {
+  tensor <- list(
+    data = input_array
+  )
+  class(tensor) <- "Tensor"
+  return(tensor)
+}
+
+print.Tensor <- function(x, ...) {
+cat("Tensor Object\n")
+cat("Data:\n")
+print(x$data)
+}
+
+Operator <- function(input_array) {
+  dims <- dim(input_array)
+  nbits <- log2(dims[1])
+  if (!isTRUE(all.equal(nbits, as.integer(nbits)))) {
+    stop("Operator dimension does not correspond to a valid qubit space.")
+  }
+  tensor_obj <- Tensor(input_array)
+  operator <- list(
+    data = tensor_obj$data,   
+    nbits = as.integer(nbits)
+  )
+  class(operator) <- c("Operator", "Tensor")
+  return(operator)
+}
+
+`+.Tensor` <- function(op1, op2) {
+  return(Operator(op1$data + op2$data))
+}
+
+`-.Tensor` <- function(op1, op2) {
+  return(Operator(op1$data - op2$data))
+}
+
+`*.Tensor` <- function(x, y) {
+  new_data <- kronecker(x$data, y$data)
+  new_tensor <- Tensor(new_data)
+                       new_state <- Operator(new_tensor$data)
+                       return(new_state)
+}
+
+kpow <- function(state, n) UseMethod("kpow")
+kpow.default <- function(state, n) .NotYetImplemented()
+kpow.Tensor <- function(x, n) {
+  if (!inherits(x, "Tensor")) stop("Input must be a Tensor object.")
+  if (n < 0) stop("Exponent must be non-negative.")
+  if (n == 0) {
+    identity <- diag(1) 
+    return(Tensor(identity))
+  }
+  result <- x
+  if (n >= 2) {
+    for (i in 2:n) {
+      result <- result * x  
+    }
+  }
+  return(result)
+}
+
+Yroot <- function(d = 1) {
+  mat <- 0.5 * matrix(c(1 + 1i, 1 + 1i, -1 - 1i, 1 + 1i), nrow = 2)
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+yroot <- function(self, qubit_idx) UseMethod("yroot")
+yroot.default <- function(self, qubit_idx) .NotYetImplemented()
+yroot.qc <- function(self, qubit_idx) {
+  pauli_yroot_gate <- Yroot()
+  self$psi <- oapply1(self$psi, pauli_yroot_gate, qubit_idx)
+  invisible(self)
+}
+
+Vgate <- function(d = 1) {
+  mat <- 0.5 * matrix(c(1 + 1i, 1 - 1i, 1 - 1i, 1 + 1i), nrow = 2, byrow = TRUE) 
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+v <- function(self, qubit_idx) UseMethod("v")
+v.default <- function(self, qubit_idx) .NotYetImplemented()
+v.qc <- function(self, qubit_idx) {
+  pauli_v_gate <- Vgate()
+  self$psi <- oapply1(self$psi, pauli_v_gate, qubit_idx)
+  invisible(self)
+}
+
+cv <- function(x, ...) UseMethod("cv")
+cv.default <- function(x, ...) .NotYetImplemented()
+cv.qc <- function(qc_obj, idx0, idx1) {
+ qc_obj$psi <- oapplyc(qc_obj$psi, Vgate(), idx0, idx1
+                  )
+ invisible(qc_obj)
+}
+
+adjoint <- function(x) UseMethod("adjoint")
+adjoint.default <- function(x) .NotYetImplemented()
+adjoint.Operator <- function(x) {
+  adj_data <- Conj(t(x$data))
+  Operator(adj_data)
+}
+
+cv_adj <- function(x, ...) UseMethod("cv_adj")
+cv_adj.default <- function(x, ...) .NotYetImplemented()
+cv_adj.qc <- function(qc_obj, idx0, idx1) {
+  qc_obj$psi <- oapplyc(qc_obj$psi, adjoint(Vgate()), idx0, idx1)
+  invisible(qc_obj)
+}
+
+PauliX <- function(d = 1) {
+  mat <- Operator(matrix(c(0, 1, 1, 0), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+PauliY <- function(d = 1) {
+  mat <- Operator(matrix(c(0, -1i, 1i, 0), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+PauliZ <- function(d = 1) {
+  mat <- Operator(matrix(c(1, 0, 0, -1), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+cx0 <- function(x, ...) UseMethod("cx0")
+cx0.default <- function(x, ...) .NotYetImplemented()
+cx0.qc <- function(self, idx0, idx1) {
+  pauli_x_gate <- PauliX()
+  self$psi <- oapply1(self$psi, pauli_x_gate, idx0)
+  self$psi <- oapplyc(self$psi, pauli_x_gate, idx0, idx1)
+  self$psi <- oapply1(self$psi, pauli_x_gate, idx0)
+  invisible(self)
+}
+
+root <- function(op) {
+  return(kpow(op, 0.5))
+}
+
+cu <- function(x, ...) UseMethod("cu")
+cu.default <- function(x, ...) .NotYetImplemented()
+cu.qc <- function(self, idx0, idx1, op) {
+  if (!inherits(op, "Operator") || !is.matrix(op$data) || !all(dim(op$data) == c(2, 2))) {
+    stop("El operador 'op' debe ser un objeto Operator 2x2 para la compuerta CU.")
+  }
+  self$psi <- oapplyc(self$psi, op, idx0, idx1)
+  invisible(self)
+}
+
+cx <- function(x, ...) UseMethod("cx")
+cx.default <- function(x, ...) .NotYetImplemented()
+cx.qc <- function(self, ctl_idx, tgt_idx) {
+  pauli_x_gate <- PauliX()
+  self$psi <- oapplyc(self$psi, pauli_x_gate, ctl_idx, tgt_idx)
+  invisible(self)
+  }
+
+ccu <- function(x, ...) UseMethod("ccu")
+ccu.default <- function(x, ...) .NotYetImplemented()
+ccu.qc <- function(self, idx0, idx1, idx2, op) {
+  if (!inherits(op, "Operator") || !is.matrix(op$data) || !all(dim(op$data) == c(2, 2))) {
+    stop("El operador 'op' debe ser un objeto Operator 2x2.")
+  }
+  i0 <- idx0
+  i1 <- idx1
+  tgt <- idx2
+  v <- root(op)
+  v_adjoint <- adjoint(v)
+  self <- cu.qc(self, i0, tgt, v)
+  self <- cx.qc(self, i0, i1)
+  self <- cu.qc(self, i1, tgt, v_adjoint)
+  self <- cx.qc(self, i0, i1)
+  self <- cu.qc(self, i1, tgt, v)
+  invisible(self)
+}
+
+U1 <- function(lambda, d = 1) {
+  phase <- exp(1i * lambda)
+  mat <- matrix(c(1, 0, 0, phase), nrow = 2, byrow = TRUE)
+  
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+u1 <- function(x, ...) UseMethod("u1")
+u1.default <- function(x, ...) .NotYetImplemented()
+u1.qc <- function(self, idx, val) {
+  u1_gate <- U1(val)
+  self$psi <- oapply1(self$psi, u1_gate, idx)
+  invisible(self)
+}
+
+cu1 <- function(x, ...) UseMethod("cu1")
+cu1.default <- function(x, ...) .NotYetImplemented()
+cu1.qc <- function(qc_obj, idx0, idx1, value) {
+  qc_obj <- oapplyc(qc_obj$psi, U1(value), idx0, idx1)
+  return(qc_obj)
+}
+
+ccu1 <- function(x, ...) UseMethod("ccu1")
+ccu1.default <- function(x, ...) .NotYetImplemented()
+ccu1.qc <- function(self, idx0, idx1, tgt, value) {
+  u1_gate <- U1(value)
+  self <- ccu.qc(self, idx0, idx1, tgt, u1_gate)
+  invisible(self)
+}
+
+ccx <- function(x, ...) UseMethod("ccx")
+ccx.default <- function(x, ...) .NotYetImplemented()
+ccx.qc <- function(qc_obj, idx0, idx1, idx2) {
+  qc_obj <- cv.qc(qc_obj, idx0, idx2)
+  qc_obj <- cx.qc(qc_obj, idx0, idx1)
+  qc_obj <- cv_adj.qc(qc_obj, idx1, idx2)
+  qc_obj <- cx.qc(qc_obj, idx0, idx1)
+  qc_obj <- cv.qc(qc_obj, idx1, idx2)
+  return(qc_obj)
+}
+
+toffoli <- function(x, ...) UseMethod("toffoli")
+toffoli.default <- function(x, ...) .NotYetImplemented()
+toffoli.qc <- function(self, idx0, idx1, idx2) {
+  pauli_x_gate <- PauliX()
+  self <- ccu.qc(self, idx0, idx1, idx2, pauli_x_gate)
+  invisible(self)
+}
+
+x <- function(self, qubit_idx) UseMethod("x")
+x.default <- function(self, qubit_idx) .NotYetImplemented()
+x.qc <- function(self, qubit_idx) {
+  pauli_x_gate <- PauliX()
+  self$psi <- oapply1(self$psi, pauli_x_gate, qubit_idx)
+  invisible(self)
+}
+
+Hadamard <- function(d = 1) {
+  mat <- Operator(1 / sqrt(2) * matrix(c(1, 1, 1, -1), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+h <- function(x, ...) UseMethod("h")
+h.default <- function(x, ...) .NotYetImplemented()
+h.qc <- function(qc_obj, idx) {
+  if (length(idx) == 1) {
+    qc_obj$psi <- oapply1(qc_obj$psi, Hadamard(), idx)
+  } else {
+    for (qubit_idx in idx) {
+      qc_obj$psi <- oapply1(qc_obj$psi, Hadamard(), qubit_idx)
+    }
+  }
+  invisible(qc_obj)
+}
+
+Tgate <- function(d = 1) {
+  mat <- matrix(c(1, 0, 0, exp(1i * pi / 4)), nrow = 2)
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+tgate <- function(x, ...) UseMethod("t")
+tgate.default <- function(x, ...) .NotYetImplemented()
+tgate.qc <- function(qc_obj, idx) {
+  qc_obj <- oapply1(qc_obj$psi, Tgate(), idx)
+  return(qc_obj)
+}
+
+RotationX <- function(theta, d = 1) {
+  X <- Operator(matrix(c(0, 1, 1, 0), nrow = 2, byrow = TRUE))
+  mat <- cos(theta / 2) * diag(2) + 1i * sin(theta / 2) * X$data
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+rx <- function(x, ...) UseMethod("rx")
+rx.default <- function(x, ...) .NotYetImplemented()
+rx.qc <- function(qc_obj, idx, theta) {
+  qc_obj$psi <- oapply1(qc_obj$psi, RotationX(theta), idx)
+  invisible(qc_obj)
+}
+
+RotationY <- function(theta, d = 1) {
+  Y <- Operator(matrix(c(0, -1i, 1i, 0), nrow = 2, byrow = TRUE))
+  mat <- cos(theta / 2) * diag(2) + 1i * sin(theta / 2) * Y$data
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+ry <- function(x, ...) UseMethod("ry")
+ry.default <- function(x, ...) .NotYetImplemented()
+ry.qc <- function(qc_obj, idx, theta) {
+  qc_obj$psi <- oapply1(qc_obj$psi, RotationY(theta), idx)
+  invisible(qc_obj)
+}
+
+RotationZ <- function(theta, d = 1) {
+  Z <- Operator(matrix(c(1, 0, 0, -1), nrow = 2, byrow = TRUE))
+  mat <- cos(theta / 2) * diag(2) + 1i * sin(theta / 2) * Z$data
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+rz <- function(x, ...) UseMethod("rz")
+rz.default <- function(x, ...) .NotYetImplemented()
+rz.qc <- function(qc_obj, idx, theta) {
+  qc_obj$psi <- oapply1(qc_obj$psi, RotationZ(theta), idx)
+  invisible(qc_obj)
+}
+
+crx <- function(x, ...) UseMethod("crx")
+crx.default <- function(x, ...) .NotYetImplemented()
+crx.qc <- function(self, ctl, idx, theta) {
+  rx_gate <- RotationX(theta)
+  self$psi <- oapplyc(self$psi, rx_gate, ctl, idx)
+  invisible(self)
+}
+
+cry <- function(x, ...) UseMethod("cry")
+cry.default <- function(x, ...) .NotYetImplemented()
+cry.qc <- function(self, ctl, idx, theta) {
+  ry_gate <- RotationY(theta)
+  self$psi <- oapplyc(self$psi, ry_gate, ctl, idx)
+  invisible(self)
+}
+
+crz <- function(x, ...) UseMethod("crz")
+crz.default <- function(x, ...) .NotYetImplemented()
+crz.qc <- function(self, ctl, idx, theta) {
+  rz_gate <- RotationZ(theta)
+  self$psi <- oapplyc(self$psi, rz_gate, ctl, idx)
+  invisible(self)
+}
+
+Phase <- function(d = 1) {
+  mat <- Operator(matrix(c(1, 0, 0, 1i), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+sdag <- function(x, ...) UseMethod("sdag")
+sdag.default <- function(x, ...) .NotYetImplemented()
+sdag.qc <- function(qc_obj, idx) {
+  qc_obj$psi <- oapply1(qc_obj$psi, Phase(3), idx)
+  return(qc_obj)
+}
+
+Sgate <- function(d = 1) {
+  return(Phase(d))
+}
+
+s <- function(x, ...) UseMethod("s")
+s.default <- function(x, ...) .NotYetImplemented()
+s.qc <- function(qc_obj, idx) {
+  qc_obj$psi <- oapply1(qc_obj$psi, Sgate(), idx)
+  invisible(qc_obj)
+}
+
+z <- function(x, ...) UseMethod("z")
+z.default <- function(x, ...) .NotYetImplemented()
+z.qc <- function(qc_obj, idx) {
+  if (length(idx) == 1) {
+    qc_obj$psi <- oapply1(qc_obj$psi, PauliZ(), idx)
+  } else {
+    for (qubit_idx in idx) {
+      qc_obj$psi <- oapply1(qc_obj$psi, PauliZ(), qubit_idx)
+    }
+  }
+  invisible(qc_obj)
+}
+
+y <- function(x, ...) UseMethod("y")
+y.default <- function(x, ...) .NotYetImplemented()
+y.qc <- function(qc_obj, idx) {
+  if (length(idx) == 1) {
+    qc_obj$psi <- oapply1(qc_obj$psi, PauliY(), idx)
+  } else {
+    for (qubit_idx in idx) {
+      qc_obj$psi <- oapply1(qc_obj$psi, PauliY(), qubit_idx)
+    }
+  }
+  invisible(qc_obj)
+}
+
+oapply <- function(self, arg, idx) UseMethod("oapply")
+oapply.default <- function(self, arg, idx) .NotYetImplemented()
+oapply.Operator <- function(self, arg, idx = 0) {
+  if (!inherits(self, "Operator")) stop("`self` debe ser 'Operator'")
+  
+  # Caso 1: arg es Operator
+  if (inherits(arg, "Operator")) {
+    arg_bits <- arg$nbits
+    
+    # Left pad si idx > 0
+    if (idx > 0) {
+      left_id <- kpow(Identity(), idx)
+      arg <- Operator(kronecker(left_id$data, arg$data))
+    }
+    
+    # Right pad
+    right_pad <- self$nbits - idx - arg_bits
+    if (right_pad > 0) {
+      right_id <- kpow(Identity(), right_pad)
+      arg <- Operator(kronecker(arg$data, right_id$data))
+    }
+    
+    if (self$nbits != arg$nbits) stop("Mismatched dimensions.")
+    
+    return(Operator(arg$data %*% self$data))  # arg @ self
+  }
+  
+  # Caso 2: arg es State
+  if (inherits(arg, "State")) {
+    op <- self
+    
+    # Left pad
+    if (idx > 0) {
+      left_id <- kpow(Identity(), idx)
+      op <- Operator(kronecker(left_id$data, op$data))
+    }
+    
+    # Right pad
+    right_pad <- arg$nbits - idx - self$nbits
+    if (right_pad > 0) {
+      right_id <- kpow(Identity(), right_pad)
+      op <- Operator(kronecker(op$data, right_id$data))
+    }
+    
+    return(State(Tensor(op$data %*% arg$data)))
+  }
+  
+  stop("`arg` debe ser 'Operator' o 'State'")
+}
+
+unitary <- function(x, ...) UseMethod("unitary")
+unitary.default <- function(x, ...) .NotYetImplemented()
+unitary.qc <- function(self, op, idx) {
+  if (!inherits(op, "Operator")) {
+    stop("El operador 'op' debe ser un objeto Operator.")
+  }
+  start_idx <- idx
+  self$psi <- oapply(op, self$psi, start_idx)
+  invisible(self)
+}
+
+oapply2 <- function(self, gate_obj, index) UseMethod("oapply2")
+oapply2.default <- function(self, gate_obj, index) .NotYetImplemented()
+oapply2.State <- function(self, gate_obj, index) {
+  classical_bit_idx <- self$nbits - index - 1
+  pow_2_index <- bitwShiftL(1, classical_bit_idx)
+  g00 <- gate_obj$data[1, 1]
+  g01 <- gate_obj$data[1, 2]
+  g10 <- gate_obj$data[2, 1]
+  g11 <- gate_obj$data[2, 2]
+  total_elements <- bitwShiftL(1, self$nbits)
+  for (g_val in seq(from = 0, to = total_elements - 1, by = bitwShiftL(1, classical_bit_idx + 1))) {
+    current_block_indices_0_based <- seq(from = g_val, to = g_val + pow_2_index - 1)
+    idx_current_vec <- current_block_indices_0_based + 1
+    idx_swap_vec <- idx_current_vec + pow_2_index
+    t1_vec <- g00 * self$data[idx_current_vec] + g01 * self$data[idx_swap_vec]
+    t2_vec <- g10 * self$data[idx_current_vec] + g11 * self$data[idx_swap_vec]
+
+    self$data[idx_current_vec] <- t1_vec
+    self$data[idx_swap_vec] <- t2_vec
+  }
+  invisible(self)
+}
+
+x2 <- function(self, qubit_idx) UseMethod("x2")
+x2.default <- function(self, qubit_idx) .NotYetImplemented()
+x2.qc <- function(self, qubit_idx) {
+  pauli_x_gate <- PauliX()
+  self$psi <- oapply2(self$psi, pauli_x_gate, qubit_idx)
+  invisible(self)
+}
+
+library(Rcpp)
+# Source the C++ file.
+sourceCpp("xgates.cpp")
+
+oapply3 <- function(self, gate_obj, index) UseMethod("oapply3")
+oapply3.default <- function(self, gate_obj, index) .NotYetImplemented()
+oapply3.State <- function(self, gate_obj, index) {
+  gate_elements_flat <- as.vector(t(gate_obj$data))
+  apply1_rcpp(psi = self$data, gate_elements = gate_elements_flat, nbits = self$nbits, target_qubit_idx = index)
+  invisible(self)
+  }
+
+x3 <- function(self, qubit_idx) UseMethod("x3")
+x3.default <- function(self, qubit_idx) .NotYetImplemented()
+x3.qc <- function(self, qubit_idx) {
+  pauli_x_gate <- PauliX()
+  self$psi <- oapply3(self$psi, pauli_x_gate, qubit_idx)
+  invisible(self)
+}
+
+# Source the C++ file.
+sourceCpp("xopt.cpp")
+
+x4 <- function(self, qubit_idx) UseMethod("x4")
+x4.default <- function(self, qubit_idx) .NotYetImplemented()
+x4.qc <- function(self, qubit_idx) {
+  apply1_rcpp_x_opt(psi = self$psi$data, nbits = self$psi$nbits, target_qubit_idx = qubit_idx)
+  invisible(self)
+}
+
+# Source the C++ file.
+sourceCpp("libq_rcpp2.cpp")
+
+qc_sparse <- function(name = NULL) {
+  circuit <- list(
+    name = name,
+    qureg_ptr = NULL,
+    nbits = 0,
+    .global_reg = 0
+  )
+  class(circuit) <- "qc_sparse"
+  return(circuit)
+}
+
+zeros.qc_sparse <- function(self, nbits) {
+  if (!is.null(self$qureg_ptr)) {
+    rcpp_delete_qureg(self$qureg_ptr)
+  }
+  self$nbits <- nbits
+  self$qureg_ptr <- rcpp_new_qureg(0, nbits)
+  invisible(self)
+}
+
+delete.qc_sparse <- function(self) {
+  if (!is.null(self$qureg_ptr)) {
+    rcpp_delete_qureg(self$qureg_ptr)
+    self$qureg_ptr <- NULL
+  }
+  invisible(self)
+}
+
+x.qc_sparse <- function(self, qubit_idx) {
+  rcpp_apply_x(self$qureg_ptr, qubit_idx)
+  invisible(self)
+}
+
+z.qc_sparse <- function(self, qubit_idx) {
+  rcpp_apply_z(self$qureg_ptr, qubit_idx)
+  invisible(self)
+}
+
+h.qc_sparse <- function(self, qubit_idx) {
+  rcpp_apply_h(self$qureg_ptr, qubit_idx)
+  invisible(self)
+}
+
+cx.qc_sparse <- function(self, control_qubit, target_qubit) {
+  rcpp_apply_cx(self$qureg_ptr, control_qubit, target_qubit)
+  invisible(self)
+}
+
+ccx.qc_sparse <- function(self, control0_qubit, control1_qubit, target_qubit) {
+  rcpp_apply_ccx(self$qureg_ptr, control0_qubit, control1_qubit, target_qubit)
+  invisible(self)
+}
+```
+
+```{r eusc, echo=TRUE, eval=TRUE}
+# Inicializar el circuito con 5 qubits en el estado |11111>
+qc_obj <- qc() |> bitstring(1,1,1,1,1)
+
+# Lógica del Sumador:
+# 1. Suma bit de entrada (q0, q1) a q3 (Suma parcial)
+qc_obj <- cx(qc_obj, 0, 3) # q0 -> q3
+qc_obj <- cx(qc_obj, 1, 3) # q1 -> q3
+
+# 2. Calcular Acarreo de Salida (Cout) con la Toffoli
+#    Cout = q0 AND q1 (escrito en q4)
+qc_obj <- ccx(qc_obj, 0, 1, 4)
+
+# 3. Lógica para manejar el Acarreo de Entrada
+# (Las siguientes compuertas aplican Cout parciales)
+qc_obj <- ccx(qc_obj, 0, 2, 4)
+qc_obj <- ccx(qc_obj, 1, 2, 4)
+
+# 4. Suma el Acarreo de Entrada (q2) a q3 (Suma final)
+qc_obj <- cx(qc_obj, 2, 3) # q2 -> q3
+```
+
+La ventaja es que el código es mucho más compacto y expresivo. El usuario interactúa directamente con los nombres de las compuertas (CX, CCX) en lugar de con las matemáticas subyacentes.
+
+Al invocar `qc$cx(0, 3)`, el sistema llama a la función optimizada `oapplyc` para actualizar el vector de estado $\psi$ de forma inmediata y eficiente ($\mathcal{O}(2^n)$).
+
+Esta clase es el punto ideal para aumentar la funcionalidad, en lugar de ejecutar inmediatamente `oapplyc`, las funciones miembro podrían ser modificadas para registrar la secuencia de compuertas (IR - Representación Intermedia) y luego transpilar el circuito completo a formatos estándar de la industria (QASM, Cirq, Qiskit), separando la construcción del circuito de su ejecución o exportación.
+
+La siguiente sección abordará la funcionalidad detallada de las funciones de aplicación de bajo nivel, `oapply1` y `oapplyc`, que hacen posible estas eficientes construcciones de circuitos.
+
+## Aplicación Rápida de Compuertas {#sec:arc}
+
+Se ha hemos la aplicación de compuertas construyendo la matriz aumentada del operador (mediante el producto tensorial con matrices identidad) y luego multiplicándola por el vector de estado completo. Este enfoque, que implica una complejidad de $\mathcal{O}(2^{2^n})$, no escala bien: un sistema de diez qubits ya requiere una matriz de $1024\times 1024$, haciendo el proceso computacionalmente costoso.
+
+La solución para lograr una simulación escalable de bajo nivel es evitar la multiplicación de matrices grandes y, en su lugar, manipular directamente los pares de amplitudes en el vector de estado que se ven afectados por la compuerta. Esta aproximación tiene una complejidad de $\mathcal{O}(2^n)$.
+
+*El Patrón de Potencia de 2*
+
+El análisis de lo que ocurre al aplicar una compuerta X a qubits individuales en un estado de $n$ qubits (por ejemplo, $n=4$) revela un patrón claro basado en la estructura binaria de los índices del vector de estado:
+
+\begin{table}
+\centering
+\caption{Efecto en el vector de estado.}
+\begin{tabular}{|l|l|p{5cm}|}
+\hline
+\textbf{Qubit} & \textbf{Bit Clásico} & \textbf{Cambio} \\
+\hline
+0 & 3 (MSB) & Intercambia la primera mitad con la segunda mitad del vector. \\
+\hline
+1 & 2 & Intercambia el segundo cuarto con el primero, y el cuarto con el tercero. \\
+\hline
+2 & 1 & Intercambia bloques de dos amplitudes. \\
+\hline
+3 & 0 (LSB) & Intercambia pares de amplitudes adyacentes. \\
+\hline
+\end{tabular}
+\label{tab:ptrnz}
+\end{table}
+
+Este patrón confirma que la aplicación de una compuerta G a un qubit $k$ solo requiere transformar pares de amplitudes $\psi_{\dots 0_k\dots}$ y $\psi_{\dots 1_k\dots}$, es decir, aquellas cuyos índices binarios difieren únicamente en el bit correspondiente a la posición $k$.
+
+*Receta de Aplicación Rápida*
+
+Si la compuerta de un solo qubit G tiene elementos matriciales $G_{00},G_{01},G_{10},G_{11}$, la nueva amplitud se calcula para cada par de estados (donde $0_k$ y $1_k$ indican que el bit $k$ es 0 o 1, respectivamente):
+
+$$\psi_{\dots 0_k\dots}\leftarrow G_{00}\psi_{\dots 0_k\dots}+G_{01}\psi_{\dots 1_k\dots}$$
+
+$$\psi_{\dots 1_k\dots}\leftarrow G_{10}\psi_{\dots 0_k\dots}+G_{11}\psi_{\dots 1_k\dots}$$
+
+### Aplicación Rápida de Compuertas de Un Qubit (oapply1)
+
+La función `oapply1.State` implementa la receta anterior directamente sobre el vector de estado, lo que constituye la base de la aceleración del simulador.
+
+Lógica de `oapply1.State`:
+
+  - Mapeo de Índice: Convierte el índice de qubit de la notación de usuario (base-0, de izquierda a derecha) al índice de bit clásico (LSB a MSB): `classical_bit_idx=n-index-1`.
+
+  - Iteración por Bloques: Utiliza operaciones bitwise (`bitwShiftL`) para iterar sobre el vector de estado, saltando a través de los bloques que no se ven afectados por el qubit de destino.
+
+  - Transformación: Para cada bloque, identifica los índices `idx_current` ($\psi_{\dots 0_k\dots}$) e `idx_swap` ($\psi_{\dots 1_k\dots}$) y aplica la fórmula de transformación $2\times 2$.
+
+### Aplicación Rápida de Compuertas Controladas (`oapplyc`)
+
+Para las compuertas controladas, el patrón es el mismo que para `oapply1`, con la adición de una condición de control. La compuerta G solo se aplica a los pares de amplitudes si el bit de control (`c`) está en el estado $|1\rangle$.
+
+Lógica de `oapplyc.State`:
+
+  - Mapeo de Índices: Mapea el índice de control (`ctl_idx`) y el índice objetivo (`tgt_idx`) a sus correspondientes bits clásicos.
+
+  - Máscara de Control: Crea una máscara de bits `ctl_mask` para identificar la posición del bit de control.
+
+  - Condición de Aplicación: En el bucle de iteración sobre el vector de estado, solo se ejecuta la transformación si el índice actual (`i`) satisface la condición `bitwAnd(i, ctl_mask) != 0`. Esto filtra y aplica la transformación únicamente a las amplitudes cuyo bit de control está en $|1\rangle$.
+
+### Evaluación de Rendimiento
+
+Para cuantificar la ganancia de rendimiento obtenida al cambiar de la multiplicación matricial $\mathcal{O}(2^{2n})$ a la manipulación directa de amplitudes $\mathcal{O}(2^n)$, se realiza un benchmark simple comparando ambos métodos.
+
+Este ejercicio, aunque sea realizado con una metodología "ligeramente no científica", confirma el enorme beneficio de la aplicación rápida de compuertas.
+
+La prueba compara el tiempo necesario para aplicar una compuerta NOT (X) en un circuito de 12 qubits, utilizando dos métodos diferentes en el entorno R de Qvirus:
+
+```{r bench, echo=TRUE, eval=TRUE}
+nbits_benchmark <- 12
+qubit_benchmark <- sample(0:(nbits_benchmark - 1), 1)
+
+with_matmul_r <- function(nbits_val, qubit_idx, gate_op) {
+  psi2 <- zeros(nbits_val)
+  op2 <-
+    Identity(qubit_idx) * gate_op * Identity(nbits_val - qubit_idx - 1)
+  psi2 <- op2[[psi2]]
+}
+
+with_matmul_r(nbits_benchmark, qubit_benchmark, PauliX()) |>
+  system.time()
+```
+
+Para solo 12 qubits, el método de aplicación rápida de compuertas (`x` llamando a `oapply1`) es aproximadamente 15 veces más rápido que el método de multiplicación matricial.
+
+Aunque las rutinas `oapply1` y `oapplyc` ya ofrecen una mejora de rendimiento sustancial, la naturaleza interpretada de R sigue siendo una limitación. Para maximizar la velocidad, la siguiente fase de desarrollo de Qvirus consiste en acelerar estas rutinas mediante código nativo escrito en C++.
+
+Antes de pasar a C++, tambiñen se muestra una versión de la función `oapply1` que intenta aprovechar la vectorización nativa de R para acelerar los bucles internos. Esta función se denomina `oapply2.State`:
+
+```{r bench2, echo=TRUE, eval=TRUE}
+apply_single_pauli_x2_r_fast <- function() {
+  qc_instance <- qc('benchmark_fast')
+  qc_instance <- zeros(qc_instance, nbits_benchmark)
+  qc_instance <- x2.qc(qc_instance, qubit_benchmark)
+  invisible(qc_instance)
+}
+
+apply_single_pauli_x2_r_fast() |>
+  system.time()
+```
+
+Esta optimización de R (comparada con la versión que usaba un bucle interno explícito) ya proporciona una mejora notable.
+
+## Aplicación de Compuertas Acelerada
+
+Comprendido el método de aplicación lineal de compuertas ($\mathcal{O}(2^n)$) mediante la manipulación directa de amplitudes (Sección \ref{sec:arc}), el siguiente paso para mejorar la capacidad de simulación de Qvirus es superar la limitación de rendimiento del código R. Para ello, se implementan las rutinas de aplicación de compuertas en C++ y se integran en R mediante extensiones estándar, como Rcpp.
+
+El principio central sigue siendo el mismo: evitar la multiplicación matricial $\mathcal{O}(2^{2n})$ e implementar la "receta" de $2\times 2$ directamente sobre los pares de amplitudes del vector de estado.
+
+### Aceleración con C++ (Funciones Nativas)
+
+Para obtener el máximo rendimiento, las rutinas `oapply1` y `oapplyc` se implementan en C++, utilizando la librería Rcpp para interactuar sin problemas con los tipos de datos de R (específicamente `Rcpp::ComplexVector`).
+
+La rutina C++ `apply1_rcpp` implementa la misma lógica de transformación de amplitudes, pero usando un bucle for nativo, que es mucho más rápido que cualquier bucle en el interpreter de R.
+
+Mecanismo de Integración Rcpp:
+
+  - Función C++ Exportable: El código C++ utiliza tipos de datos `std::complex<double>` para el cálculo, asegurando la precisión y velocidad del lenguaje compilado.
+
+  - Mapeo de Índices: Se mantiene la lógica de mapeo de índices `classical_bit_idx = nbits - target_qubit_idx - 1`.
+
+  - Bucle Nativo: El bucle for recorre todos los pares de amplitudes $\mathcal{O}(2^n)$, aplicando la transformación $2\times 2$ en el espacio nativo de C++.
+
+*Interfaz de R (`oapply3`)*
+
+En el lado de R, se define una nueva función `oapply3.State` que sirve como envoltorio directo, llamando a la función C++ compilada `apply1_rcpp` y pasando el vector de estado (`self$data`) y los elementos de la compuerta.
+
+Al reemplazar el núcleo de la aplicación de compuerta con código C++ (`x3.qc`), la ganancia de rendimiento es significativa incluso sobre la versión vectorizada de R:
+
+```{r bench3, echo=TRUE, eval=TRUE}
+apply_single_pauli_x_r_cpp_accel <- function(nb, qb) {
+  qc_instance <- qc('benchmark_fast')
+  qc_instance <- zeros(qc_instance, nb)
+  qc_instance <- x3.qc(qc_instance, qb)
+  invisible(qc_instance)
+}
+
+apply_single_pauli_x_r_cpp_accel(nbits_benchmark, qubit_benchmark) |>
+  system.time()
+```
+
+La implementación en C++ es aproximadamente 5 veces más rápida que la ya optimizada versión en R, lo que la convierte en el método de ejecución preferido para la simulación eficiente de circuitos cuánticos.
+
+### Circuitos Finalizados y Optimizados
+
+Con la implementación acelerada en C++ para las funciones `oapply3` (un qubit) y su análoga controlada `oapplyc3`, se puede finalizar la lógica de las compuertas en la clase `qc`. La función tipo apply (o su equivalente directo en R, al no estar definido) ahora utiliza estas versiones aceleradas en el back-end para aplicar compuertas.
+
+Para conveniencia del usuario, las compuertas de un solo qubit también se pueden aplicar a registros completos de qubits, iterando sobre cada índice dentro de ese registro.
+
+Una vez alcanzada una complejidad lineal ($\mathcal{O}(2^n)$) acelerada por C++, la siguiente idea natural es buscar optimizaciones especializadas.
+
+Hipótesis: ¿Se puede lograr una ganancia adicional de rendimiento si se crean versiones especializadas de las rutinas C++ para compuertas comunes con muchos ceros y unos, como la compuerta X (NOT)?
+
+*La Lógica de la Especialización (Ejemplo X)*
+
+La compuerta X se define por la matriz:
+
+$$X = \begin{pmatrix}
+0 & 1 \\
+1 & 0
+\end{pmatrix}$$
+
+El bucle genérico `apply1_rcpp` ejecuta:
+
+$$t_1=G_{00}\psi_0+G_{01}\psi_1$$
+
+$$t_2=G_{10}\psi_0+G_{11}\psi_1$$
+
+Para X, esto se simplifica a:
+
+$$t_1=0\cdot\psi_0+1\cdot\psi_1=\psi_1$$
+$$t_2=1\cdot\psi_0+0\cdot\psi_1=\psi_0$$
+
+La versión especializada en C++ evita cuatro multiplicaciones y dos adiciones, realizando solo un intercambio directo de valores.
+
+Se realizó un benchmark comparando la versión genérica (`apply1_rcpp`) con la versión especializada (`apply1_rcpp_x_opt`) para la compuerta X, utilizando un alto número de qubits para exponer las diferencias. Los resultados (medidos en iteraciones por segundo, donde un número mayor es mejor) revelaron lo siguiente:
+
+```{r bench4, echo=TRUE, eval=TRUE}
+run_optimized_x_rcpp <- function(nbits_val, qubit_idx) {
+  qc_instance <- qc('optimized_x_rcpp')
+  qc_instance <- zeros(qc_instance, nbits_val)
+  qc_instance <- x4.qc(qc_instance, qubit_idx)
+  invisible(qc_instance)
+}
+
+run_optimized_x_rcpp(nbits_benchmark, qubit_benchmark) |>
+  system.time()
+```
+
+La versión especializada corrió aproximadamente un $10\%$ más lento que la versión genérica.
+
+Esto se debe a que, en las plataformas x86 modernas, el compilador C++ fue capaz de reconocer y vectorizar automáticamente las operaciones de multiplicación y suma complejas en la rutina genérica (utilizando instrucciones SIMD), logrando un mayor rendimiento general. La rutina especializada de intercambio manual, al carecer de la estructura matemática que el compilador reconoce para la vectorización, resultó ser menos eficiente.
+
+Como reesumen de capacidad de simulación, se utiliza una aplicación de compuertas con complejidad $\mathcal{O}(2^n)$, lo que permite simular estados cuánticos más grandes.
+
+Se logró una aceleración significativa (hasta 100$\times$ más rápido que la versión matricial de R) al trasladar las rutinas críticas a C++.
+
+Esta infraestructura es suficiente para la simulación de algoritmos cuánticos, añadiendo aproximadamente seis o siete qubits adicionales a la capacidad máxima del simulador.
+
+## Representación Dispera
+
+Hasta ahora, la estructura de datos para representar estados cuánticos ha sido un vector denso que contiene todas las $2^n$ amplitudes de probabilidad. Aunque la aplicación de compuertas se aceleró a $\mathcal{O}(2^n)$ en la sección anterior, este método sigue siendo ineficiente cuando un alto porcentaje de los estados tienen amplitudes cercanas a cero (estados $|0\rangle$).
+
+La representación dispersa explota esta realidad. En lugar de almacenar un vector denso, el estado cuántico se representa como una colección de tuplas, donde solo se almacenan los estados con amplitudes de probabilidad no nulas. Esta idea central está inspirada en la venerable librería `libquantum`.
+
+*Idea Central*
+
+  1. Estructura de Datos: Un estado cuántico se codifica mediante un bitmask de 64 bits (o más) para representar el estado base (ej. $|00\dots 101\rangle$) y se empareja con su amplitud compleja.
+
+  2. Eficiencia de Memoria: Un estado de 53 qubits totalmente inicializado a $|0\rangle$ requeriría 72 petabytes en representación densa, pero solo 16 bytes en representación dispersa, almacenando únicamente la tupla ($0\times 00\dots 0,1.0$).
+
+  3. Aplicación de Compuertas Rápidas:
+
+  - Compuertas Preservadoras de Superposición (Ej. X): En el caso denso, requieren recorrer todo el vector. En el caso disperso, aplicar una X al qubit menos significativo solo requiere realizar un simple bit-flip en la máscara de bits de cada tupla.
+
+  - Compuertas de Fase (Ej. Z): Solo requieren cambiar el signo o aplicar una fase a la amplitud si el bit objetivo está en $|1\rangle$.
+
+  - Compuertas Controladas (Ej. CNOT): Requieren una condición adicional para el bitmask de control: la operación solo se realiza si el bit de control está en $|1\rangle$.
+
+La clave de la implementación `libq` en Qvirus es que rastrea y elimina activamente los estados con probabilidad $\approx 0.0$ después de las operaciones, manteniendo pequeño el número de tuplas almacenadas.
+
+*Limitaciones*
+
+A pesar de las ventajas, el diseño disperso presenta desventajas críticas:
+
+  - Punto de Cruce: Si el número de estados con probabilidad no nula supera un umbral (ej. más del $50\%$), la sobrecarga de la estructura dispersa (punteros, overhead de la tabla hash) hace que la representación densa sea más eficiente.
+
+  - Cuellos de Botella de Hash: El componente crucial para mantener y buscar las tuplas de estado es una tabla hash. Las operaciones de hash (búsqueda, inserción y, especialmente, reconstrucción) implican accesos aleatorios a memoria, lo que puede ser superado por los accesos lineales y prefetch de memoria de la representación densa. La reconstrucción de la tabla hash es la operación más costosa en la implementación `libq`.
+
+### Evaluación de Rendimiento
+
+El benchmarking de la representación dispersa con `libq` difiere del análisis de la aplicación densa acelerada. Mientras que el método denso siempre itera sobre $2^n$ amplitudes, el método disperso solo itera sobre el número de estados con probabilidad no nula ($|S|$), lo que hace que su tiempo de ejecución dependa fuertemente del algoritmo y el estado cuántico.
+
+El análisis de rendimiento para la aplicación de compuertas en `libq` se centraría en medir el tiempo de una operación elemental (como X) comparado con la aplicación densa en el peor de los casos para `libq` (cuando $|S|$ es muy pequeño).
+
+Para simular un escenario donde la representación dispersa sobresale, se elige un alto número de qubits ($n=22$) con un estado inicial disperso (solo el estado $|0\dots 0\rangle$ con amplitud $1.0$).
+
+```{r bench51, echo=TRUE, eval=TRUE}
+run_optimized_x_rcpp(22, 0) |>
+  system.time()
+```
+
+```{r bench5, echo=TRUE, eval=TRUE}
+run_x_sparse_libq <- function(nbits_val, qubit_idx) {
+  # 1. Crea e inicializa el circuito disperso
+  qc_instance <- qc_sparse('sparse_libq_test')
+  # Inicializa con 1 estado (|0...0>)
+  qc_instance <- zeros.qc_sparse(qc_instance, nbits_val)
+  # 2. Aplica la compuerta X dispersa
+  rcpp_apply_x(qc_instance$qureg_ptr, qubit_idx)
+
+  # 3. Libera la memoria (opcional)
+  delete.qc_sparse(qc_instance)
+
+  invisible(NULL)
+}
+
+run_x_sparse_libq(22, 0) |>
+  system.time()
+```
+
+Para una operación X en un estado con solo un vector $|S|=1$, la operación se reduce a un solo bit-flip de 64 bits y un acceso a memoria, lo cual es casi instantáneo, resultando en un tiempo de ejecución insignificante ($\sim 0.000001$ segundos).
+
+El speedup sobre el método denso es extremo, ya que $2^{22}$ operaciones se reducen a $\approx 1$ operación.
+

@@ -1,0 +1,904 @@
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+%% ---- Theme & colours -------------------------------------------------------
+\usetheme{Madrid}
+\usecolortheme{default}
+\definecolor{hivblue}{RGB}{25, 84, 163}
+\definecolor{tbred}{RGB}{192, 57, 43}
+\definecolor{gpugreen}{RGB}{39, 174, 96}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+\definecolor{darkgray}{RGB}{60, 60, 60}
+
+\setbeamercolor{palette primary}{bg=hivblue, fg=white}
+\setbeamercolor{palette secondary}{bg=hivblue!80, fg=white}
+\setbeamercolor{palette tertiary}{bg=hivblue!60, fg=white}
+\setbeamercolor{palette quaternary}{bg=hivblue!40, fg=white}
+\setbeamercolor{structure}{fg=hivblue}
+\setbeamercolor{block title}{bg=hivblue, fg=white}
+\setbeamercolor{block body}{bg=lightgray, fg=darkgray}
+\setbeamercolor{alertblock title}{bg=tbred, fg=white}
+\setbeamercolor{alertblock body}{bg=tbred!10, fg=darkgray}
+\setbeamercolor{exampleblock title}{bg=gpugreen, fg=white}
+\setbeamercolor{exampleblock body}{bg=gpugreen!10, fg=darkgray}
+
+%% ---- Packages --------------------------------------------------------------
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{colortbl}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{qcircuit}
+\usetikzlibrary{positioning}
+
+%% ---- Navigation & layout ---------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,center]{palette primary}%
+      \usebeamerfont{author in head/foot}
+      Acu\~{n}a-Gonz\'{a}lez et al.
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.5ex,dp=1ex,center]{palette secondary}%
+      \usebeamerfont{title in head/foot}
+      GPU-VQE for HIV-TB Immunometabolics
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,center]{palette tertiary}%
+      \usebeamerfont{date in head/foot}
+      \insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}}%
+}
+
+%% ---- Macros ----------------------------------------------------------------
+\newcommand{\tb}{\textit{M.tb}}
+\newcommand{\Hhat}{\hat{\mathcal{H}}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\Bacc}{\mathcal{B}\text{-Acc}}
+
+%% ---- Metadata --------------------------------------------------------------
+\title[GPU-VQE for HIV-TB Immunometabolics]{%
+  Quantum Modeling of Immunometabolic Failures\\
+  in HIV-TB Co-infection via\\
+  GPU-Accelerated Variational Quantum Eigensolver}
+
+% \author[Acu\~{n}a-Gonz\'{a}lez et al.]{%
+%   J.\,P.\ Acu\~{n}a-Gonz\'{a}lez \and
+%   M.\ S\'{a}nchez-Adame \and
+%   O.\ Montiel}
+\author[J.\,P.\ Acu\~{n}a-Gonz\'{a}lez]{%
+  J.\,P.\ Acu\~{n}a-Gonz\'{a}lez}
+
+\institute[CETYS]{%
+  Centro de Investigación y Desarrollo de Tecnología Digital (CITEDI)\\
+  Tijuana, Baja California, Mexico\\[4pt]}
+
+\date{April 23, 2026}
+
+%% ===========================================================================
+\begin{document}
+
+%% ---------------------------------------------------------------------------
+%% TITLE
+%% ---------------------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+%% OUTLINE
+%% ---------------------------------------------------------------------------
+\begin{frame}{Presentation Outline}
+  \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Motivation and Problem}
+%% ===========================================================================
+
+\begin{frame}{The Clinical Challenge: HIV-TB Co-infection}
+
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Epidemiological Burden}
+        \begin{itemize}
+          \item \textbf{10.7 million} TB cases worldwide (2024)
+          \item \textbf{660,000} co-infected with HIV
+          \item $3\times$ higher mortality in HIV-TB vs.\ TB alone
+          \item Risk of TB in PLWH remains \textbf{16$\times$ higher}
+                even under effective ART
+        \end{itemize}
+      \end{block}
+      \vspace{4pt}
+      \begin{alertblock}{Fundamental Diagnostic Problem}
+        HIV methylates the \textbf{IFN-$\gamma$ gene}, suppressing
+        secretion even when T-cells recognise \tb\ antigens\\[4pt]
+        $\Rightarrow$ \textbf{High false-negative IGRA rates}\\[4pt]
+        $\Rightarrow$ Standard cross-validation fails at $M \leq 30$
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+  \textbf{Layered Immunometabolic Failure}
+
+  \vspace{6pt}
+
+  \begin{tikzpicture}[
+    scale=0.9,
+    every node/.style={font=\scriptsize},
+    box/.style={draw, rounded corners, align=center,
+                minimum width=3.8cm, minimum height=0.7cm}
+  ]
+
+  \node[box, draw=tbred, fill=tbred!15]
+    (a) at (0,4.2)
+    {\textbf{Epigenetic reprogramming}\\
+     (EAA, VDR hypermethylation)};
+
+  \node[box, draw=hivblue, fill=hivblue!15]
+    (b) at (0,3.0)
+    {\textbf{ncRNA regulatory networks}\\
+     (NEAT1, GAS5, miR-155)};
+
+  \node[box, draw=gpugreen, fill=gpugreen!15]
+    (c) at (0,1.8)
+    {\textbf{Warburg shift failure}\\
+     (HK2, PKM, LDHB suppressed)};
+
+  \node[box, draw=orange, fill=orange!15]
+    (d) at (0,0.6)
+    {\textbf{Tryptophan drain}\\
+     (TDO2 log$_2$-FC $= -10.09$)};
+
+  \node[box, draw=purple, fill=purple!15]
+    (e) at (0,-0.6)
+    {\textbf{Innate immune sensing collapse}\\
+     (CD14, CD163, LAT)};
+
+  \foreach \from/\to in {a/b, b/c, c/d, d/e}
+    \draw[-{Stealth}, thick, gray]
+      ([yshift=-4pt]\from.south) -- ([yshift=4pt]\to.north);
+
+  \end{tikzpicture}
+\end{column}
+  \end{columns}
+
+  \vspace{4pt}
+  \centering
+  \textcolor{hivblue}{\textbf{These layers interact non-linearly —
+  classical linear models cannot jointly represent them.}}
+
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}[shrink=5]{Research Gap and Proposed Solution}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{[!]\ The Gap}
+        \begin{itemize}
+          \item No variational quantum method applied to
+                \textbf{immunometabolic} HIV co-infection data
+          \item Classical classifiers structurally fail
+                at $M \leq 30$ (fold-level class depletion)
+          \item Pairwise models (2-qubit VQE) cannot capture
+                \textbf{tripartite} metabolic interactions
+          \item GPU overhead of simulating $2^N$ state vectors
+                prohibits scaling
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{[*]\ Our Contribution}
+        \begin{enumerate}
+          \item \textbf{Factorial reanalysis} of GSE314344
+                (NanoString, 748 genes, $M=12$) with
+                \texttt{limma}
+          \item \textbf{3-qubit inverse VQE} in $\mathbb{C}^8$
+                Hilbert space for tripartite interaction
+          \item \textbf{CUDA-fused ansatz kernel}: eliminates
+                $\mathcal{O}(2^N)$ CPU bottleneck
+          \item \textbf{Dual-omics Hamiltonian pool}: GSE314344
+                (transcriptomics) $+$ GSE304107 (methylation)
+        \end{enumerate}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+
+  \vspace{6pt}
+
+  \begin{block}{Prior Work (Building on \textit{Axioms}, 2026)}
+    \centering
+    \begin{tikzpicture}[node distance=1.6cm,
+      box/.style={draw=hivblue, fill=hivblue!10, rounded corners,
+                  minimum width=2.6cm, minimum height=0.7cm,
+                  font=\small, align=center}]
+      \node[box] (q1) {1-qubit VQE\\HIV biomarkers};
+\node[box, right=1.8cm of q1] (q2) {2-qubit VQE\\Pairwise interactions};
+\node[box, right=1.8cm of q2, fill=gpugreen!20, draw=gpugreen]
+  (q3) {\textbf{3-qubit VQE}\\Tripartite + GPU};
+      \draw[-{Stealth}, thick, hivblue] (q1) -- (q2);
+      \draw[-{Stealth}, thick, gpugreen] (q2) -- (q3);
+    \end{tikzpicture}
+  \end{block}
+
+\end{frame}
+
+%% ===========================================================================
+\section{Data and Feature Construction}
+%% ===========================================================================
+
+\begin{frame}[shrink=5]{Data Acquisition and Immunometabolic Curation}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{GSE314344 — Transcriptomics}
+        \begin{itemize}
+          \item NanoString nCounter Human Metabolism Panel
+          \item \textbf{748 metabolic genes}, 12 macrophage samples
+          \item Paired factorial design:\\
+                U937 (HIV$^-$) and U1 (HIV$^+$) macrophages\\
+                $\times$ TB$^-$ / TB$^+$ (H37Rv)
+          \item Conditions: Ctrl, HIV, Mtb, Mtb/HIV
+          \item Key finding: TDO2 $\log_2$-FC $= \mathbf{-10.09}$
+        \end{itemize}
+      \end{block}
+      \vspace{4pt}
+      \begin{block}{GSE304107 — Epigenomics}
+        \begin{itemize}
+          \item Illumina EPIC 850K BeadChip
+          \item \textbf{30 PLWH} (Active TB / Latent TB / No TB)
+          \item $>$2,000 dmCpGs at FDR $<0.01$
+          \item Epigenetic age acceleration: $+17$--$19$ years
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Quantum Feature Sets}
+        \small
+        \textbf{\texttt{data\_enc}} ($12\times6$): angle encoding
+        \vspace{2pt}
+        \begin{tabular}{lll}
+          \toprule
+          Qubit & Angle & Gene \\
+          \midrule
+          Q1 & $\theta_1$ & IL6 \\
+             & $\phi_1$   & IDO1 \\
+          Q2 & $\theta_2$ & TDO2 \\
+             & $\phi_2$   & CD14 \\
+          Q3 & $\theta_3$ & HADH \\
+             & $\phi_3$   & LDHB \\
+          \bottomrule
+        \end{tabular}
+
+        \vspace{6pt}
+        \textbf{\texttt{data\_corr}} ($12\times30$): 30-gene pool
+        \vspace{2pt}
+
+        \begin{tabular}{ll}
+          \toprule
+          Axis & Genes (sample) \\
+          \midrule
+          %Amino acid & IDO1, TDO2, ACMSD \\
+          Immune sig. & IL6, CCL4, CCL5 \\
+          Antigen proc. & CD14, CD163, LAT \\
+          Fatty acid & HADH, FASN, LTC4S \\
+          Aerobic/Nucl. & LDHB, PKM, IMPDH2 \\
+          Reg./Epigenetic & ZNF93, MTF1, RPTOR \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+\end{frame}
+
+%% ===========================================================================
+\section{3-Qubit Inverse VQE Framework}
+%% ===========================================================================
+
+\begin{frame}[shrink=15]{The Inverse VQE Paradigm}
+
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{alertblock}{Standard VQE}
+        \centering
+        \textbf{Fix} $\hat{H}$ (physical)\\[4pt]
+        \textbf{Optimise} circuit parameters $\theta$\\[4pt]
+        $\rightarrow$ Find ground state $\ket{\psi^*}$
+      \end{alertblock}
+
+      \vspace{8pt}
+
+      \begin{exampleblock}{Inverse VQE (our framework)}
+        \centering
+        \textbf{Fix} $\ket{\psi_j}$ (patient transcriptome)\\[4pt]
+        \textbf{Search} Hamiltonian space $\hat{\mathcal{H}}$\\[4pt]
+        $\rightarrow$ Find $\hat{\mathcal{H}}^*$ that best encodes
+        clinical class
+      \end{exampleblock}
+
+      \vspace{8pt}
+
+      \begin{block}{Delta Metric}
+        \[
+          \Delta(\hat{\mathcal{H}}, \ket{\psi}) =
+          \left| \langle\psi|\hat{\mathcal{H}}|\psi\rangle
+          - E_{\min}(\hat{\mathcal{H}}) \right|
+        \]
+        \[
+          \hat{\mathcal{H}}^* =
+          \arg\min_{\hat{\mathcal{H}}}
+          \Delta(\hat{\mathcal{H}}, \ket{\psi_j})
+        \]
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Hamiltonian Construction}
+        \[
+          \hat{\mathcal{H}} = \sum_{k=1}^K c_k P_k,
+          \quad P_k \in \mathcal{P}_3 \setminus \{III\}
+        \]
+        \[
+          c_k = \mathrm{corr}(x_a, x_b)
+          \quad \text{from \texttt{data\_corr}}
+        \]
+        \vspace{4pt}
+        
+      \end{block}
+
+      \vspace{4pt}
+      \begin{block}{Classification Rule}
+        \[
+          E_{\mathrm{score}}(j) =
+          \langle\psi_j|\hat{\mathcal{H}}|\psi_j\rangle
+        \]
+        \[
+          \hat{y}_j = \begin{cases}
+            1 & \text{if } E_{\mathrm{score}}(j) \geq \tau^* \\
+            0 & \text{otherwise}
+          \end{cases}
+        \]
+      \end{block}
+    \end{column}
+  \end{columns}
+
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{3-Qubit Ansatz and CUDA Architecture}
+
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Ansatz Circuit}
+        \[
+          \ket{\psi_j} = \\
+          CX_{2,0}\,CX_{1,2}\,CX_{0,1}
+          \!\left(\bigotimes_{i=1}^3 R_x(\theta_i) R_y(\phi_i)\right)
+          \ket{0}^{\otimes 3}
+        \]
+        \vspace{2pt}
+        \small
+        \[
+          \Qcircuit @C=0.8em @R=1.0em {
+            \lstick{\ket{0}_1} & \gate{R_x} & \gate{R_y}
+              & \ctrl{1} & \qw & \targ & \qw \\
+            \lstick{\ket{0}_2} & \gate{R_x} & \gate{R_y}
+              & \targ & \ctrl{1} & \qw & \qw \\
+            \lstick{\ket{0}_3} & \gate{R_x} & \gate{R_y}
+              & \qw & \targ & \ctrl{-2} & \qw
+          }
+        \]
+        \vspace{4pt}
+        \begin{itemize}
+          \item \textbf{Preparation layer}: $R_x R_y$ per qubit
+          \item \textbf{Entangling layer}: cyclic CNOT chain
+          \item Produces non-separable tripartite fingerprint
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{tikzpicture}[
+  scale=0.85,
+  every node/.style={font=\scriptsize},
+  box/.style={draw, rounded corners, align=center}
+]
+
+% CPU box
+\node[box, draw=hivblue, fill=hivblue!10,
+      minimum width=4.2cm, minimum height=1.2cm]
+  (cpu) at (0,4.2)
+  {\textbf{CPU (Host)}\\
+   Pauli sampling, $c_k$ inference,\\
+   angle pre-computation, $\tau$ grid};
+
+% GPU box
+\node[box, draw=gpugreen, fill=gpugreen!10,
+      minimum width=4.2cm, minimum height=2.0cm]
+  (gpu) at (0,1.6)
+  {\textbf{GPU (VRAM)}\\[3pt]
+   \textcolor{gpugreen}{\textbf{Fused ansatz kernel}}\\
+   9 gates in 1 parallel pass\\[3pt]
+   \textcolor{gpugreen}{\textbf{Batched Pauli kernel}}\\
+   $\sum_k c_k\langle P_k\rangle$ in VRAM};
+
+% arrows (more separated and cleaner)
+\draw[-{Stealth}, thick, hivblue]
+  ([xshift=-1.4cm]cpu.south) -- 
+  node[left=6pt, pos=0.5]{\textbf{angles}} 
+  ([xshift=-1.4cm]gpu.north);
+
+\draw[-{Stealth}, thick, gpugreen]
+  ([xshift=1.4cm]gpu.north) -- 
+  node[right=6pt, pos=0.5]{$E_{\mathrm{score}}$}
+  ([xshift=1.4cm]cpu.south);
+
+% complexity box (more spacing below)
+\node[box, draw=gray, fill=gray!10,
+      minimum width=4.2cm]
+  at (0,-0.4)
+  {$\mathcal{C}_{\mathrm{GPU}} = \mathcal{O}(T\cdot M\cdot L\cdot S)$
+   \quad vs \quad
+   $\mathcal{C}_{\mathrm{CPU}} = \mathcal{O}(T\cdot M\cdot L\cdot S\cdot 2^N)$};
+
+\end{tikzpicture}
+      \begin{exampleblock}{Key GPU Innovation}
+        \small
+        All 9 gate operations fused into \textbf{one kernel pass}.
+        State vector $\ket{\psi_j}\in\mathbb{C}^8$ stays in VRAM
+        between ansatz and expectation kernels — \textbf{zero
+        host-to-device transfers} in the inner loop.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+
+\end{frame}
+
+%% ===========================================================================
+\section{Numerical Results}
+%% ===========================================================================
+
+\begin{frame}[shrink=15]{Classification Results: Hamiltonian Complexity Scaling}
+
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \small
+      \begin{block}{Experiment Summary ($M=12$, balanced)}
+        \begin{tabular}{crrrcccc}
+          \toprule
+          Exp & $K$ & $T$ & $t$ (s) & Iter$^*$ & $\Bacc$ & $Sens$ & $Spec$   \\
+          \midrule
+          1   & 1 &    10 & \textcolor{gpugreen}{\textbf{0.145}} &  7 &
+            \textcolor{gpugreen}{\textbf{1.000}} & 1 & 1\\
+          2   & 2 &   100 & 0.508 & 18 & 0.917 & 1 & 1\\
+          3   & 3 &   300 & 1.591 & 21 &
+            \textcolor{gpugreen}{\textbf{1.000}} & 1 & 1\\
+          4   & 4 &   500 & 2.786 & 40 &
+            \textcolor{gpugreen}{\textbf{1.000}} & 1 & 1\\
+          5   & 5 &   700 & \textbf{4.305} & 16 &
+            \textcolor{gpugreen}{\textbf{1.000}} & 1 & 1\\
+          6   & 6 &   100 & 0.614 & 10 & 0.917 & 1 & 1\\
+          6.1 & 6 &   500 & 3.284 & 27 &
+            \textcolor{gpugreen}{\textbf{1.000}} & 1 & 1\\
+          \midrule
+          CPU & 1 &    10 & \textcolor{tbred}{0.329} &  3 &
+            \textcolor{tbred}{0.750} & 0.75 & 0.75\\
+          \midrule
+          Cls.(30) & — & — & \textcolor{tbred}{108.4} & — &
+            \textcolor{tbred}{N/A$^\dagger$} &
+            \textcolor{tbred}{N/A$^\dagger$} &
+            \textcolor{tbred}{N/A$^\dagger$} \\
+          Cls.(6)  & — & — & \textcolor{tbred}{47.8}  & — &
+            \textcolor{tbred}{N/A$^\dagger$} &
+            \textcolor{tbred}{N/A$^\dagger$} &
+            \textcolor{tbred}{N/A$^\dagger$} \\
+          \bottomrule
+          \multicolumn{6}{l}{\tiny $^\dagger$ Structurally compromised by
+          fold-level class depletion}
+        \end{tabular}
+      \end{block}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Speedup Summary}
+        \begin{tikzpicture}[scale=0.85]
+          \begin{axis}[
+            xbar,
+            width=5.5cm, height=4.5cm,
+            bar width=8pt,
+            xlabel={Elapsed time (s)},
+            ytick={1,2,3},
+            yticklabels={GPU (best), CPU ref., Classical},
+            xmin=0, xmax=120,
+            nodes near coords,
+            nodes near coords style={font=\tiny},
+            tick label style={font=\tiny},
+            label style={font=\tiny},
+            title style={font=\small},
+            title={Wall-clock comparison},
+          ]
+            \addplot[fill=gpugreen!70] coordinates {
+              (0.145,1) (0.329,2) (108.4,3)};
+          \end{axis}
+        \end{tikzpicture}
+        \vspace{-4pt}
+        \begin{itemize}
+          \small
+          \item GPU vs CPU: $\mathbf{2.27\times}$ faster
+          \item GPU vs Cls.(6): $\mathbf{330\times}$ faster
+          \item GPU vs Cls.(30): $\mathbf{747\times}$ faster
+        \end{itemize}
+      \end{block}
+      \begin{alertblock}{Classical CV Structural Failure}
+        \small
+        With $k=10$ folds, $M=12$:\\
+        $\leq$10 train samples per fold\\
+%        SMOTE requests 15 from 5\\
+        AUC-PR undefined in single-class folds
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% \begin{frame}{Optimal Hamiltonians and Biological Interpretation}
+% 
+%   \begin{columns}[T]
+%     \begin{column}{0.46\textwidth}
+%       \begin{block}{Winning Operator — Experiment 1}
+%         \[
+%           \hat{\mathcal{H}}_1^* = 0.930\; YYZ
+%         \]
+%         \small
+%         Attribution: $\mathrm{corr}(\mathrm{CD14},\mathrm{PTGES}) = 0.930$\\[4pt]
+%         \textbf{Biological meaning:}
+%         \begin{itemize}
+%           \item $Y\otimes Y$: phase coupling between\\
+%                 inflammatory (Q1) and repression (Q2) planes
+%           \item $Z$: conditions on Warburg-shift qubit (Q3)
+%           \item Encodes prostaglandin-mediated amplification
+%                 of macrophage activation under \tb
+%         \end{itemize}
+%       \end{block}
+%       \vspace{4pt}
+%       \begin{block}{Winning Operator — Experiment 5}
+%         \[
+%           \hat{\mathcal{H}}_5^* = -0.916\,ZYZ + 0.943\,YYI
+%           - 0.545\,XII - 0.873\,ZXZ - 0.707\,XIZ
+%         \]
+%         \small
+%         $XII$: $\mathrm{corr}(\mathrm{HK2},\mathrm{HADH}) = -0.545$\\
+%         Glycolytic entry (HK2) \textit{inversely} coupled to
+%         fatty acid $\beta$-oxidation (HADH) — the metabolic
+%         decoupling signature of co-infection
+%       \end{block}
+%     \end{column}
+%     \begin{column}{0.50\textwidth}
+%       \begin{block}{Recurrent Pauli Structures}
+%         \small
+%         \begin{tabular}{llll}
+%           \toprule
+%           Pauli & Exps & Feature pair & $c_k$ \\
+%           \midrule
+%           \rowcolor{hivblue!10}
+%           $YYZ$ & 1,2,3,17 & CD14--PTGES & $+0.930$ \\
+%           \rowcolor{hivblue!10}
+%           $YYZ$ & 2 & CD14--PKM & $+0.897$ \\
+%           \rowcolor{hivblue!10}
+%           $YYZ$ & 3 & MTF1--CD163 & $+0.975$ \\
+%           \rowcolor{gpugreen!10}
+%           $XIY$ & 1.1,1.3 & IMPDH2--NT5E & $-0.855$ \\
+%           \rowcolor{gpugreen!10}
+%           $XIY$ & 1.3 & MTF1--LTC4S & $-0.916$ \\
+%           \rowcolor{tbred!10}
+%           $ZXZ$ & 3 & RPTOR--ADA & $-0.755$ \\
+%           \rowcolor{tbred!10}
+%           $ZXZ$ & 5 & ACMSD--ADK & $-0.873$ \\
+%           \bottomrule
+%         \end{tabular}
+% 
+%         \vspace{6pt}
+%         \begin{tikzpicture}[scale=0.7, every node/.style={font=\tiny}]
+%           \node[draw=hivblue, fill=hivblue!10, rounded corners,
+%                 minimum width=2.5cm, minimum height=0.5cm, align=center]
+%             (yyz) at (0,1.6) {\textbf{$YYZ$}\\Tryptophan-innate sensing};
+%           \node[draw=gpugreen, fill=gpugreen!10, rounded corners,
+%                 minimum width=2.5cm, minimum height=0.5cm, align=center]
+%             (xiy) at (3,1.6) {\textbf{$XIY$}\\Nucleotide-epigenetic};
+%           \node[draw=tbred, fill=tbred!10, rounded corners,
+%                 minimum width=2.5cm, minimum height=0.5cm, align=center]
+%             (zxz) at (1.5,0.8) {\textbf{$ZXZ$}\\mTOR-adenosine};
+%           \node[draw=gray, fill=gray!10, rounded corners,
+%                 minimum width=4cm, minimum height=0.5cm, align=center]
+%             (coi) at (1.5,0.0)
+%             {Co-infection metabolic ground state};
+%           \draw[-{Stealth}] (yyz.south) -- (coi.north west);
+%           \draw[-{Stealth}] (xiy.south) -- (coi.north east);
+%           \draw[-{Stealth}] (zxz.south) -- (coi.north);
+%         \end{tikzpicture}
+%       \end{block}
+%     \end{column}
+%   \end{columns}
+% 
+% \end{frame}
+% 
+% %% ---------------------------------------------------------------------------
+% \begin{frame}{Computational Complexity: Empirical Verification}
+% 
+%   \begin{columns}[T]
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{Theoretical Predictions}
+%         \small
+%         \[
+%           \mathcal{C}_{\mathrm{GPU}} = \mathcal{O}(T\cdot M\cdot L\cdot S)
+%         \]
+%         \[
+%           \mathcal{C}_{\mathrm{CPU}} =
+%           \mathcal{O}(T\cdot M\cdot L\cdot S\cdot \mathbf{2^N})
+%         \]
+%         \[
+%           \mathcal{C}_{\mathrm{SVM}} =
+%           \mathcal{O}(r\cdot f\cdot M^2)
+%           \quad \text{(kernel eval.)}
+%         \]
+% 
+%         \vspace{4pt}
+%         \begin{tabular}{lll}
+%           \toprule
+%           Factor & Varied & Ratio observed \\
+%           \midrule
+%           $T$ & $1000\to2000$ & $1.959 \approx 2.00$ \\
+%           $S$ & $100\to1000$ & $9.78 \approx 10.0$ \\
+%           GPU vs CPU & arch. & $2.27\times$ \\
+%           GPU vs Cls. & framework & $330\times$ \\
+%           \bottomrule
+%         \end{tabular}
+%         \vspace{4pt}
+%         \begin{itemize}
+%           \item Linear scaling in $T$ confirmed to $\pm2\%$
+%           \item High-$S$ regime saturates GPU SMs
+%                 more efficiently than high-$T$, low-$S$
+%         \end{itemize}
+%       \end{block}
+%     \end{column}
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{Throughput Profile}
+%         \begin{tikzpicture}[scale=0.82]
+%           \begin{axis}[
+%             xlabel={Work units $W = T\cdot M\cdot L\cdot S$},
+%             ylabel={Elapsed time (s)},
+%             width=5.8cm, height=4.5cm,
+%             xmin=0, xmax=25000000,
+%             ymin=0, ymax=50,
+%             tick label style={font=\tiny, rotate=30},
+%             label style={font=\tiny},
+%             title style={font=\small},
+%             title={GPU linear scaling},
+%             legend style={font=\tiny, at={(0.98,0.02)},
+%               anchor=south east},
+%             scaled x ticks=base 10:-6,
+%             xtick scale label code/.code={$\times10^6$},
+%           ]
+%             \addplot[color=gpugreen, mark=*, thick] coordinates {
+%               (1200,0.145)
+%               (240000,0.508)
+%               (2160000,1.591)
+%               (7200000,2.786)
+%               (14700000,4.305)
+%               (7200000,3.284)
+%               (12000000,4.449)
+%               (24000000,8.715)
+%             };
+%             \addplot[color=tbred, dashed, thick] coordinates {
+%               (1200,0.329)
+%             };
+%             \addplot[color=gray, dashed] coordinates {
+%               (0,0) (24000000,9.6)
+%             };
+%             \legend{GPU experiments, CPU ref., Linear fit}
+%           \end{axis}
+%         \end{tikzpicture}
+%       \end{block}
+%       \begin{exampleblock}{Key Insight}
+%         \small
+%         At $N=3$, GPU speedup is $2.27\times$.
+%         As $N$, $M$, or $S$ grow, speedup
+%         approaches $2^N$ asymptotically —
+%         \textbf{exponential advantage at scale}.
+%       \end{exampleblock}
+%     \end{column}
+%   \end{columns}
+% 
+% \end{frame}
+
+%% ===========================================================================
+% \section{Discussion}
+% %% ===========================================================================
+% 
+% \begin{frame}{Discussion: What the Hamiltonians Tell Us}
+% 
+%   \begin{columns}[T]
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{Transcriptomic Reanalysis}
+%         \small
+%         Factorial \texttt{limma} reveals a
+%         \textbf{multi-axis immunometabolic lock} under HIV:
+%         \begin{itemize}
+%           \item Not merely glycolytic suppression —
+%                 fatty acid oxidation (HADH), nucleotide
+%                 metabolism (IMPDH2), and pathogen
+%                 recognition (CD14, LAT) simultaneously impaired
+%           \item TDO2/IDO1 axis: HIV pre-conditions
+%                 the tryptophan pool before \tb\ challenge
+%           \item OXPHOS up-regulation = compensatory stress
+%                 response, not enhanced oxidative capacity
+%         \end{itemize}
+%       \end{block}
+%       \vspace{4pt}
+%       \begin{alertblock}{Classical Model Failure Is Structural}
+%         \small
+%         Standard cross-validation is
+%         \textbf{incompatible with $M \leq 30$}
+%         paired omics designs. The inverse VQE
+%         operates on the full cohort without
+%         held-out splits — immune to fold-level
+%         class depletion by design.
+%       \end{alertblock}
+%     \end{column}
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{The $YYZ$ Operator as Quantum Biomarker}
+%         \small
+%         Recurred in 4/10 experiments with distinct
+%         feature pairs — all encoding the same
+%         biological structure: \\[4pt]
+%         \quad \textit{innate sensing layer}
+%         $\longleftrightarrow$ \textit{metabolic layer}\\[4pt]
+%         This is the \textbf{tryptophan-innate sensing coupling}
+%         that no classical pairwise correlation, no principal
+%         component, and no classical kernel can represent in
+%         a single scalar observable.
+%       \end{block}
+%       \vspace{4pt}
+%       \begin{exampleblock}{Epigenetic Integration}
+%         \small
+%         MTF1, RPTOR, ZNF93, ZNF708 from
+%         GSE304107 methylation context appear
+%         as Pauli term attributions in 6/10
+%         experiments — the quantum search
+%         \textbf{recovers the regulatory layer
+%         without $a$ $priori$ specification}.
+%       \end{exampleblock}
+%     \end{column}
+%   \end{columns}
+% 
+% \end{frame}
+
+%% ===========================================================================
+\section{Conclusions and Future Work}
+%% ===========================================================================
+
+\begin{frame}{Conclusions}
+
+  \begin{block}{Summary of Contributions}
+    \begin{enumerate}
+      %\item \textbf{Factorial transcriptomic reanalysis} of GSE314344
+       %     extends the interpretation of HIV-macrophage dysregulation
+        %    from glycolytic suppression to a six-axis immunometabolic
+         %   lock, identifying TDO2 ($\log_2$-FC $= -10.09$) and HADH
+          %  as primary Hamiltonian anchors.
+
+      \item \textbf{3-qubit inverse VQE} achieves
+            $\mathcal{B}$-Acc $= 1.000$ in 7/10 experiments in
+            $0.145$--$4.305$\,s, identifying three structurally
+            recurrent Pauli operators ($YYZ$, $XIY$, $ZXZ$) with
+            biologically consistent immunometabolic attributions.
+
+      \item \textbf{CUDA fused-kernel architecture} achieves
+            $\mathcal{O}(T\cdot M\cdot L\cdot S)$ linear complexity,
+            $2.27\times$ CPU speedup at $N=3$ (approaching $8\times$
+            asymptotically), and $330$--$747\times$ advantage over
+            classical cross-validation that is structurally infeasible
+            at $M=12$.
+
+      %\item \textbf{Dual-omics Hamiltonian pool} integrating
+       %     transcriptomic and methylation axes enables regulatory-layer
+        %    features (MTF1, RPTOR, ZNF708) to emerge as quantum
+         %   classifying terms without explicit epigenetic input.
+    \end{enumerate}
+  \end{block}
+
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Future Directions}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{[Search]\ Immediate (6--12 months)}
+        \begin{enumerate}
+          \item \textbf{External validation} on independent
+                HIV-TB GEO cohorts (GSE37250, GSE62525,
+                GSE107993) using the identified $\hat{\mathcal{H}}^*$
+                as fixed operators applied to new quantum states
+          \item \textbf{Stability analysis} across $N=100$
+                random seeds: distribution of convergence
+                iterations and winning Pauli operators
+%          \item \textbf{Near-term hardware deployment} on
+ %               IBM Quantum / IonQ with noise-aware
+  %              post-processing for the $N_{\mathrm{shots}}$
+   %             parameterisation
+        \end{enumerate}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{[Next]\ Medium term (12--24 months)}
+        \begin{enumerate}
+          \item \textbf{$N=4$--$6$ qubit extension} encoding
+                12 biomarkers in $\mathbb{C}^{64}$--$\mathbb{C}^{4096}$;
+                CUDA scales linearly with $2^N$, accommodating
+                $N\leq26$ in modern GPU VRAM
+          \item \textbf{Structural protein integration}:
+                IDO1, TDO2, gp120 conformational states
+                from PDB / AlphaFold2 as Hamiltonian pool
+                features for drug target identification
+    %      \item \textbf{Multi-site cohort} ($M=100$--$200$):
+     %           estimated runtime $\approx 350$--$440$\,s at
+      %          $T=2000$, $L=6$, $S=500$
+        \end{enumerate}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  % \vspace{8pt}
+  % \centering
+  % \begin{tikzpicture}[scale=0.7, every node/.style={font=\small}]
+  %   \node[draw=hivblue, fill=hivblue!10, rounded corners,
+  %         minimum width=3cm, minimum height=0.6cm, align=center]
+  %     (a) at (0,0) {3-qubit GPU-VQE\\(this work)};
+  %   \node[draw=gpugreen, fill=gpugreen!10, rounded corners,
+  %         minimum width=3cm, minimum height=0.6cm, align=center]
+  %     (b) at (4,0) {6-qubit\\multi-omics VQE};
+  %   \node[draw=tbred, fill=tbred!10, rounded corners,
+  %         minimum width=3cm, minimum height=0.6cm, align=center]
+  %     (c) at (8,0) {Real quantum\\hardware deployment};
+  %   \draw[-{Stealth}, thick] (a) -- (b);
+  %   \draw[-{Stealth}, thick] (b) -- (c);
+  % \end{tikzpicture}
+  % 
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{1.5cm}
+    {\Large\color{hivblue}\textbf{Thank You}}\\[12pt]
+    {\large Quantum Modeling of Immunometabolic Failures}\\
+    {\large in HIV-TB Co-infection via GPU-Accelerated VQE}\\[16pt]
+    \begin{tabular}{ll}
+      \textbf{Repository:} & github.com/juanacu/qvirus \\
+      \textbf{R package:}             & CRAN: \texttt{qvirus} v0.0.6 \\
+      \textbf{Data:}                  & GEO GSE314344, GSE304107 \\
+      
+    \end{tabular}\\[20pt]
+
+    % \begin{block}{\centering One-sentence take-away}
+    %   \centering
+    %   \small
+    %   A GPU-accelerated 3-qubit inverse VQE identifies biologically
+    %   interpretable tripartite quantum operators — $YYZ$, $XIY$, $ZXZ$ —
+    %   that classify \textit{M.tb} co-infection in PLWH macrophages with
+    %   perfect balanced accuracy in under 5 seconds, at $330\times$--$747\times$
+    %   the speed of classical cross-validation that fails structurally at
+    %   this cohort scale.
+    % \end{block}
+
+    \vspace{8pt}
+    \textit{J.\,P.\ Acu\~{n}a-Gonz\'{a}lez}\\
+    CITEDI, Tijuana · April 23, 2026
+  \end{center}
+\end{frame}
+
+\end{document}

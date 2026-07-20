@@ -1,0 +1,61 @@
+---
+title: "Untitled"
+author: "Juan Pablo Acuña González"
+date: "2025-09-15"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Hola Juan Pablo, ya empecé a revisar tu capitulo, esta muy interesante.
+Tengo algunas observaciones, te las iré enviando una a una para que puedas irlas
+viendo:
+
+Observacion 1.
+
+
+Te falta cerrar la parte de clasificación. En el capítulo defines la cantidad  $\Delta=|E-Emin|$, pero no especificas una regla de decisión que convierta esa $\Delta$ en una predicción clínica (TB1 vs GR1), ni reportas métricas de desempeño (matriz de confusión, ROC/PR, F1, etc.). Así, lo que hoy presentas funciona como selección/interpretación de rasgos, pero no como clasificador validado. Para corregirlo, sugiero lo siguiente:
+
+  1.  Define la regla de decisión (qué predices y cuándo).
+ 
+    Propón una regla explícita. Ejemplo mínimo (binario TB1/GR1):  
+
+
+
+ \[
+\Delta(x) = \lvert E(x) - E_{\min} \rvert,\qquad
+\hat{y}(x) =
+\begin{cases}
+\text{TB1}, & \text{si } \Delta(x) < \varepsilon_H,\\
+\text{GR1}, & \text{en otro caso.}
+\end{cases}
+\]
+
+
+Donde $\varepsilon_H$ (umbral) se elige en validación maximizando $F_1$ (o el índice de Youden $J$ en ROC). Alternativa (opcional): entrenar $H_{\mathrm{TB}}$ y $H_{\mathrm{GR}}$ y predecir con $\arg\min\{\Delta_{\mathrm{TB}},\, \Delta_{\mathrm{GR}}\}$.
+
+Given the clinical Hamiltonian \(H^{*}\) and the angles \((\theta,\phi)\), we estimate
+\[
+E(x)=a\langle X\rangle + b\langle Y\rangle + c\langle Z\rangle,
+\]
+from projective measurements in the \(X\), \(Y\), and \(Z\) bases.
+
+We define
+\[
+\Delta(x)=\bigl|E(x)-E_{\min}\bigr|,
+\]
+where \(E_{\min}\) is the minimum energy observed during training for \(H^{*}\).
+On validation, we select the threshold \(\varepsilon_{H}\) that maximizes the \(F_1\)-score.
+
+On the test set, we predict
+\[
+\widehat{y}(x)=
+\begin{cases}
+\mathrm{TB1}, & \text{if } \Delta(x)<\varepsilon_{H},\\[2mm]
+\mathrm{GR1}, & \text{otherwise}.
+\end{cases}
+\]

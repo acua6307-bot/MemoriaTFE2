@@ -1,0 +1,1790 @@
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+%% ---- Theme & colours -------------------------------------------------------
+\usetheme{Madrid}
+\usecolortheme{default}
+% \definecolor{hivblue}{RGB}{25, 84, 163}
+% \definecolor{tbred}{RGB}{192, 57, 43}
+% \definecolor{gpugreen}{RGB}{39, 174, 96}
+% \definecolor{lightgray}{RGB}{245, 245, 245}
+% \definecolor{darkgray}{RGB}{60, 60, 60}
+\definecolor{IPNRed}{RGB}{110, 27, 61}
+\definecolor{CITEDIGreen}{RGB}{0, 127, 63}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+\definecolor{darkgray}{RGB}{60, 60, 60}
+
+% \setbeamercolor{palette primary}{bg=hivblue, fg=white}
+% \setbeamercolor{palette secondary}{bg=hivblue!80, fg=white}
+% \setbeamercolor{palette tertiary}{bg=hivblue!60, fg=white}
+% \setbeamercolor{palette quaternary}{bg=hivblue!40, fg=white}
+% \setbeamercolor{structure}{fg=hivblue}
+% \setbeamercolor{block title}{bg=hivblue, fg=white}
+% \setbeamercolor{block body}{bg=lightgray, fg=darkgray}
+% \setbeamercolor{alertblock title}{bg=tbred, fg=white}
+% \setbeamercolor{alertblock body}{bg=tbred!10, fg=darkgray}
+% \setbeamercolor{exampleblock title}{bg=gpugreen, fg=white}
+% \setbeamercolor{exampleblock body}{bg=gpugreen!10, fg=darkgray}
+\setbeamercolor{palette primary}{bg=IPNRed, fg=white}
+\setbeamercolor{palette secondary}{bg=IPNRed!85, fg=white}
+\setbeamercolor{palette tertiary}{bg=IPNRed!70, fg=white}
+\setbeamercolor{structure}{fg=IPNRed}
+\setbeamercolor{frametitle}{bg=IPNRed, fg=white}
+
+%% ---- Packages --------------------------------------------------------------
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{colortbl}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{qcircuit}
+\usetikzlibrary{positioning}
+\usepackage[all]{xy}
+
+%% ---- Navigation & layout ---------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+% \setbeamertemplate{footline}{%
+%   \leavevmode%
+%   \hbox{%
+%     \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,center]{palette primary}%
+%       \usebeamerfont{author in head/foot}
+%       Acu\~{n}a-Gonz\'{a}lez et al.
+%     \end{beamercolorbox}%
+%     \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.5ex,dp=1ex,center]{palette secondary}%
+%       \usebeamerfont{title in head/foot}
+%       VIH y Optimización Cuántica
+%     \end{beamercolorbox}%
+%     \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,center]{palette tertiary}%
+%       \usebeamerfont{date in head/foot}
+%       \insertframenumber{} / \inserttotalframenumber
+%     \end{beamercolorbox}}%
+% }
+\setbeamertemplate{headline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.5\paperwidth,ht=8ex,dp=2ex,left]{section in head/foot}%
+      \hspace*{2em}\includegraphics[height=0.6cm]{logo-ipn-guinda.jpg}\hspace{3mm}
+      % Reemplaza con \includegraphics si tienes el archivo localmente
+      %\rule{0.7cm}{0.7cm} \hspace{2mm} \textbf{IPN}
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.5\paperwidth,ht=8ex,dp=2ex,right]{page number in head/foot}%
+      \insertframenumber/\inserttotalframenumber\hspace{3mm}
+      \includegraphics[height=0.6cm]{logo_citedi_ipn.png}\hspace*{1em}
+      %\textbf{CITEDI} \hspace{2mm} \rule{0.7cm}{0.7cm} \hspace*{2em}
+    \end{beamercolorbox}%
+  }%
+}
+
+%% ---- Macros ----------------------------------------------------------------
+\newcommand{\tb}{\textit{M.tb}}
+\newcommand{\Hhat}{\hat{\mathcal{H}}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\Bacc}{\mathcal{B}\text{-Acc}}
+
+%% ---- Metadata --------------------------------------------------------------
+\title[VIH y Optimización Cuántica]{%
+  Análisis de Datos Clínicos del VIH\\
+  mediante Optimización Cuántica}
+
+% \author[Acu\~{n}a-Gonz\'{a}lez et al.]{%
+%   J.\,P.\ Acu\~{n}a-Gonz\'{a}lez \and
+%   M.\ S\'{a}nchez-Adame \and
+%   O.\ Montiel}
+% \author[J.\,P.\ Acu\~{n}a-Gonz\'{a}lez]{%
+%   J.\,P.\ Acu\~{n}a-Gonz\'{a}lez}
+% \author[Juan \,Pablo\ Acuña González]{%
+%   \textbf{Juan\,Pablo\ Acuña González} \\ \medskip
+%   {\small \textbf{Directores de Tesis:}} \\
+%   {\footnotesize Dr.\ Moisés Sánchez Adame (Colegiado)} \\
+%   {\footnotesize Dr.\ Oscar Humberto Montiel Ross (Colegiado)} \\ \medskip
+%   {\small \textbf{Miembros del Comité:}} \\
+%   {\footnotesize Dr.\ Víctor Hugo Díaz Ramírez (Colegiado)} \\
+%   {\footnotesize Dr.\ Juan José Tapia Armenta (Colegiado)} \\
+%   {\footnotesize Dr.\ Ulises Orozco Rosas (Miembro Externo)}
+% }
+\author[Juan Pablo Acuña González]{%
+  \textbf{Juan Pablo Acuña González} \\ \vspace{0.3cm}
+  {\small \textbf{Directores de Tesis:}} \\
+  {\footnotesize Dr. Moisés Sánchez Adame | Dr. Oscar H. Montiel Ross} \\ \vspace{0.2cm}
+  {\small \textbf{Miembros del Comité:}} \\
+  {\footnotesize Dr. V. H. Díaz Ramírez | Dr. J. J. Tapia Armenta | Dr. U. Orozco Rosas}
+}
+
+
+\institute[CITEDI-IPN]{%
+  Centro de Investigación y Desarrollo de Tecnología Digital (CITEDI-IPN)\\
+  Tijuana, Baja California, Mexico\\[4pt]}
+
+\date{Junio, 2026}
+
+%% ===========================================================================
+\begin{document}
+
+%% ---------------------------------------------------------------------------
+%% TITLE
+%% ---------------------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+%% OUTLINE
+%% ---------------------------------------------------------------------------
+\begin{frame}{Contenidos}
+  \tableofcontents
+\end{frame}
+
+
+%% ===========================================================================
+\section{Introducción}
+%% ===========================================================================
+
+\begin{frame}{Ecosistema de la Computación Cuántica}
+  \begin{columns}[T]
+    
+    %% COLUMNA IZQUIERDA: HARDWARE
+\begin{column}{0.48\textwidth}
+  \centering
+  
+  % Título elegante y centrado
+  {\small\textbf{Entornos de Hardware (Nube/Híbrida)}}
+    
+    \small
+    \centering
+    \vspace{0.2cm}
+    
+    % Fila 1: IBM y Google Quantum AI
+    \includegraphics[height=1.5cm]{ibmq.png} 
+    \qquad 
+    \includegraphics[height=1.5cm]{gqai.jpg}
+    
+    \vspace{0.3cm}
+    
+    % Fila 2: NVIDIA / cuQuantum (Centro)
+    \includegraphics[height=1.5cm]{qnv.png}
+    
+    \vspace{0.3cm}
+    
+    % Fila 3: Azure Quantum y AWS Braket
+    \includegraphics[height=1.5cm]{aq.jpeg}
+    \qquad 
+    \includegraphics[height=1.1cm]{braket.png}
+    
+    \vspace{0.2cm}
+  
+\end{column}
+
+\begin{column}{0.48\textwidth}
+      \centering
+      
+      % Subtítulo elegante para Python
+      {\small\textbf{Desarrollo en Python}}
+      
+      \vspace{0.5cm}
+      
+      % Fila 1: Qiskit y PennyLane juntos en un mismo renglón
+      \includegraphics[height=2.0cm]{qiskit.png}
+      \qquad
+      \includegraphics[height=2.0cm]{pennylane.jpeg}
+      
+      \vspace{0.5cm} % Espacio amplio para equilibrar la altura con las 3 filas de la izquierda
+      
+      % Subtítulo elegante para R
+      {\small\textbf{Desarrollo en R}}
+      
+      \vspace{0.5cm}
+      
+      % Fila 2: Logo de R (CRAN) en su propio renglón y centrado
+      % {\small\textbf{QCSimulator}} \qquad {\small\textbf{QGameTheory}}
+      % 
+      % {\small\textbf{QuantumOps}} 
+      \includegraphics[height=1.3cm]{qvirusv006.png}
+      
+      % \qquad {\small\textbf{QWDAP}} \qquad {\small\textbf{qsimulatR}} 
+      
+    \end{column}
+    % \begin{column}{0.48\textwidth}
+    %   \begin{block}{Entornos de Hardware (Nube/Híbrida)}
+    %     \small
+    %     Principales proveedores en la era \textbf{NISQ}:
+    %     \begin{itemize}
+    %       \item \includegraphics[height=0.35cm]{ibmq.jpeg} 
+    %       \item \textbf{Google Quantum AI:} Ventaja cuántica con Sycamore.
+    %       \item \textbf{Microsoft / Amazon:} Azure Quantum y Braket.
+    %       \item \textbf{NVIDIA:} Aceleración vía GPU con \textit{cuQuantum}.
+    %     \end{itemize}
+    %   \end{block}
+    % \end{column}
+
+    %% COLUMNA DERECHA: SOFTWARE (PYTHON + R)
+    % \begin{column}{0.48\textwidth}
+    %   \begin{block}{Desarrollo en Python}
+    %     \footnotesize
+    %     \begin{itemize}
+    %       \item \textbf{Qiskit:} Ecosistema nativo de IBM y hardware real.
+    %       \item \textbf{PennyLane:} Optimización y \textit{Quantum Machine Learning} (QML), hardware independiente.
+    %     \end{itemize}
+    %   \end{block}
+    %   
+    %   \begin{block}{Desarrollo en R}
+    %     \footnotesize
+    %     Herramientas clave para análisis biomédico:
+    %     \begin{itemize}
+    %       \item \textbf{qsimulatR / QCSimulator:} Simulación de circuitos.
+    %       \item \textbf{QuantumOps:} Gestión de estados y compuertas.
+    %       \item \textbf{QGameTheory:} Modelación de juegos cuánticos.
+    %       \item \textbf{QWDAP:} Caminatas aleatorias cuánticas.
+    %     \end{itemize}
+    %   \end{block}
+    % \end{column}
+
+  \end{columns}
+\end{frame}
+
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Eigensolver Variacional Cuántico (VQE) y QML en Salud}
+
+  % \begin{columns}[T]
+  %   %% COLUMNA IZQUIERDA: TRABAJOS FUNDACIONALES
+  %   \begin{column}{0.48\textwidth}
+  %     \begin{block}{Trabajos Fundacionales}
+  %       \footnotesize
+  %       \begin{itemize}
+  %         \setlength{\itemsep}{2pt}
+  %         \item \textbf{VQE:} Simulación molecular mediante minimización de energía (Peruzzo et al., 2014).
+  %         \item \textbf{Dinámica VIH:} Teoría de juegos para supervivencia de fenotipos (Özlüer Başer, 2022).
+  %         \item \textbf{Aplicaciones VQE:} Qiskit Nature; optimización de estructuras (Anaya, 2022; Casares, 2022; Robert et al., 2021).
+  %       \end{itemize}
+  %     \end{block}
+  %   \end{column}
+  % 
+  %   %% COLUMNA DERECHA: AVANCES DEL GRUPO ROOSAN
+  %   \begin{column}{0.48\textwidth}
+  %     \begin{block}{Avances del Grupo de Roosan (QML)}
+  %       \footnotesize
+  %       \begin{itemize}
+  %         \setlength{\itemsep}{2pt}
+  %         \item \textbf{VIH:} QAOA para predicción de conglomerados (2025e).
+  %         \item \textbf{Proteómica:} Análisis estructural y afinidad (2025a, 2025f).
+  %         \item \textbf{Farmacología:} Regresión cuántica en toxicidad (2025c), QNN para reposicionamiento (2025b) y optimización ómica (2025d).
+  %         \item \textbf{Oncología:} \textit{Quantum Transformer} para cáncer (2026).
+  %       \end{itemize}
+  %     \end{block}
+  %   \end{column}
+  % \end{columns}
+  % 
+  % \vspace{4pt} %% Espaciado reducido y controlado
+
+{\small\textbf{
+Posicionamiento de la Propuesta}}
+  
+  \vspace{0.5cm}
+  
+  \begin{tikzpicture}[
+    node distance = 1.1cm,
+    yearnode/.style={circle, draw=IPNRed, fill=IPNRed!10, thick, inner sep=1pt, minimum size=9mm, font=\small\bfseries\color{IPNRed}},
+    textnode/.style={rectangle, draw=none, inner sep=3pt, text width=2.5cm, align=center, font=\scriptsize},
+    propbox/.style={rectangle, draw=CITEDIGreen, fill=CITEDIGreen!5, line width=1.5pt, rounded corners=4pt, inner sep=8pt, text width=3.5cm, align=center, font=\footnotesize}
+  ]
+    
+    % Línea base cronológica central
+    \draw[line width=2pt, gray!30, -{Stealth[length=3mm]}] (-0.5,0) -- (11.8,0);
+    
+    % Hito 1: 2014 (Arriba)
+    \node[yearnode] (y14) at (0.5,0) {2014};
+    \node[textnode, above=0.3cm of y14] (t14) {\textbf{Peruzzo et al.}\\ \vspace{2pt} VQE Fundacional\\ \textit{\color{darkgray}Simulación Molecular}};
+    \draw[thick, gray!40, dashed] (y14) -- (t14.south);
+    
+    % Hito 2: 2021-22 (Abajo)
+    \node[yearnode] (y22) at (2.7,0) {21-22};
+    \node[textnode, below=0.3cm of y22] (t22) {\textbf{Robert / Başer}\\ \vspace{2pt} Qiskit Nature y \\Teoría de Juegos para Supervivencia VIH};
+    \draw[thick, gray!40, dashed] (y22) -- (t22.north);
+    
+    % Hito 3: 2025 (Arriba)
+    \node[yearnode] (y25) at (5.0,0) {2025};
+    \node[textnode, above=0.3cm of y25] (t25) {\textbf{Grupo Roosan}\\ \vspace{2pt} Avances en QML: QAOA en VIH, QNN y Farmacología};
+    \draw[thick, gray!40, dashed] (y25) -- (t25.south);
+    % Hito 22: 2025 (Abajo)
+    \node[yearnode] (y25) at (5.0,0) {2025};
+    \node[textnode, below=0.3cm of y25] (t25) {\textbf{Centenario de la MC}};
+    \draw[thick, gray!40, dashed] (y25) -- (t25.north);
+    
+    % Hito 4: 2026 (Abajo) - ¡AQUÍ SE QUITÓ EL ERROR DE "py=2pt"!
+    \node[yearnode] (y26) at (7.2,0) {2026};
+    \node[textnode, below=0.3cm of y26] (t26) {\textbf{Grupo Roosan}\\ \vspace{2pt} Oncología:\textit{Quantum Transformer}};
+    \draw[thick, gray!40, dashed] (y26) -- (t26.north);
+    
+    % Nodo de Cierre: Propuesta de Tesis (Destacado a la derecha)
+     \node[propbox, anchor=west] (prop) at (8.4,0) {
+       \textbf{\color{CITEDIGreen}{Propuesta de Tesis}}\\ \vspace{4pt}
+       \textbf{VQE Inverso Cond. por Datos}\\ \vspace{4pt}
+       \scriptsize Identificación de hamiltonianos clínicos para coinfección \textbf{VIH-TB} y genoresistencia.
+     };
+    
+     Conector dinámico hacia la propuesta
+     \draw[line width=1.5pt, CITEDIGreen, -{Stealth[length=2.5mm]}] (7.9,0) -- (prop.west);
+    
+  \end{tikzpicture}
+\end{frame}
+
+  % 
+  % \begin{tikzpicture}[
+  %   node distance = 1.1cm,
+  %   yearnode/.style={circle, draw=IPNRed, fill=IPNRed!10, thick, inner sep=1pt, minimum size=9mm, font=\small\bfseries\color{IPNRed}},
+  %   textnode/.style={rectangle, draw=none, inner sep=3pt, text width=2.5cm, align=center, font=\scriptsize},
+  %   propbox/.style={rectangle, draw=CITEDIGreen, fill=CITEDIGreen!5, line width=1.5pt, rounded corners=4pt, inner sep=8pt, text width=3.5cm, align=center, font=\footnotesize}
+  % ]
+  
+  %% BLOQUE DE PROPUESTA TOTALMENTE VISIBLE
+%   \begin{alertblock}{Propuesta de la Tesis}
+%     \centering \small
+%     Adaptar el \textbf{VQE Inverso/Condicionado por Datos} para identificar hamiltonianos clínicos que capturen interacciones no lineales en coinfección VIH-TB y resistencia al tratamiento.
+%   \end{alertblock}
+% \end{frame}
+
+% 
+% %% ---------------------------------------------------------------------------
+% %% PLANTEAMIENTO DEL PROBLEMA Y JUSTIFICACIÓN
+% %% ---------------------------------------------------------------------------
+% \begin{frame}{Planteamiento del Problema y Justificación}
+%   \begin{columns}[T]
+%     
+%     %% COLUMNA IZQUIERDA: PLANTEAMIENTO DEL PROBLEMA
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{Planteamiento del Problema}
+%         \footnotesize
+%         \begin{itemize}
+%           \setlength{\itemsep}{4pt}
+%           \item \textbf{Complejidad Clínica:} La coinfección VIH-TB y la heterogeneidad en la respuesta inmunometabólica generan interacciones altamente no lineales complejas de modelar.
+%           \item \textbf{Limitación Clásica:} Los métodos estadísticos convencionales sufren ante la dimensionalidad y no capturan correlaciones ocultas de alto orden en muestras reducidas.
+%           \item \textbf{Brecha Metodológica:} Existe una falta de marcos formales en computación cuántica adaptados a datos clínicos directos fuera del ámbito de la simulación química.
+%         \end{itemize}
+%       \end{block}
+%     \end{column}
+% 
+%     %% COLUMNA DERECHA: JUSTIFICACIÓN
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{Justificación}
+%         \footnotesize
+%         \begin{itemize}
+%           \setlength{\itemsep}{4pt}
+%           \item \textbf{Representación Avanzada:} Las propiedades cuánticas permiten proyectar perfiles clínicos complejos dentro de espacios de Hilbert de alta dimensionalidad.
+%           \item \textbf{Eficiencia Algorítmica:} El uso de enfoques variacionales basados en datos permite optimizaciones eficientes mediante aceleración por hardware (GPU).
+%           \item \textbf{Soporte Clínico:} Proporciona un modelo riguroso y reproducible para descubrir biomarcadores predictivos de riesgo y respuesta terapéutica.
+%         \end{itemize}
+%       \end{block}
+%     \end{column}
+% 
+%   \end{columns}
+% \end{frame}
+% 
+% 
+% %% ---------------------------------------------------------------------------
+% %% OBJETIVOS E HIPÓTESIS
+% %% ---------------------------------------------------------------------------
+% \begin{frame}{Objetivos e Hipótesis}
+%   
+%   %% OBJETIVO GENERAL
+%   \begin{block}{Objetivo General}
+%     \small
+%     Desarrollar una metodología de análisis de datos clínicos del VIH mediante la simulación de algoritmos variacionales cuánticos (\textbf{VQE}).
+%   \end{block}
+% 
+%   \vspace{4pt}
+% 
+%   \begin{columns}[T]
+%     %% COLUMNA IZQUIERDA: OBJETIVOS ESPECÍFICOS COMPACTADOS
+%     \begin{column}{0.50\textwidth}
+%       \begin{block}{Objetivos Específicos}
+%         \scriptsize
+%         \begin{itemize}
+%           \setlength{\itemsep}{2pt}
+%           \item \textbf{Fundamentación:} Revisar la literatura de algoritmos cuánticos variacionales y seleccionar cohortes clínicas/ómicas idóneas de VIH.
+%           \item \textbf{Modelación:} Construir un modelo de Hamiltoniano clínico y simular el algoritmo VQE para identificar estados óptimos de riesgo.
+%           \item \textbf{Validación:} Comparar la precisión frente a modelos clásicos y validar la aplicabilidad en subconjuntos con resistencia a terapia antiretroviral (ART).
+%         \end{itemize}
+%       \end{block}
+%     \end{column}
+% 
+%     %% COLUMNA DERECHA: HIPÓTESIS TEXTUAL
+%     \begin{column}{0.46\textwidth}
+%       \begin{alertblock}{Hipótesis}
+%         \scriptsize
+%         El algoritmo \textbf{VQE} puede encontrar configuraciones de mínima energía clínica en un sistema de Hamiltonianos derivados de variables de carga viral y linfocitos T CD4, proporcionando representaciones más informativas que los modelos clásicos para predecir estados fenotípicos y respuesta a ART.
+%       \end{alertblock}
+%     \end{column}
+%   \end{columns}
+% \end{frame}
+% 
+% 
+%% ===========================================================================
+\section{Datos e Ingeniería de Características}
+%% ===========================================================================
+% 
+% %% ---------------------------------------------------------------------------
+% %% COHORTE, VARIABLES Y PREPARACIÓN DE DATOS
+% %% ---------------------------------------------------------------------------
+% \begin{frame}{Cohorte de Estudio: Selección y Variables}
+%   \begin{columns}[T]
+%     
+%     %% COLUMNA IZQUIERDA: DESCRIPCIÓN DE LA COHORTE Y LIMPIEZA
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{Descripción de la Cohorte}
+%         \scriptsize
+%         \begin{itemize}
+%           \setlength{\itemsep}{1pt}
+%           \item \textbf{Población Inicial:} Cohorte longitudinal de \textbf{213 personas} que viven con VIH (PLWH).
+%           \item \textbf{Origen:} Clínica de VIH del Hospital General Regional No. 1 ``Vicente Guerrero'' (IMSS), Acapulco, México.
+%           \item \textbf{Periodo:} Datos clínicos recopilados entre \textbf{2018 y 2024}.
+%           \item \textbf{Comité de Ética:} Protocolo aprobado por el Comité Local 1102 (Registros ante COFEPRIS y CONBIOÉTICA).
+%         \end{itemize}
+%       \end{block}
+%       
+%       \vspace{-3pt} %% Reduce el espacio muerto entre bloques para evitar el corte
+%       
+%       \begin{block}{Limpieza y Preparación de Datos}
+%         \scriptsize
+%         \begin{itemize}
+%           \setlength{\itemsep}{1pt}
+%           \item \textbf{Estrategia:} Control de datos faltantes e irregularidades en la periodicidad de las mediciones.
+%           \item \textbf{Exclusión:} Retiro de registros con un solo valor longitudinal en el tiempo.
+%           \item \textbf{Justificación:} Imposibilidad de derivar tasas de cambio o dinámicas temporales para el modelo.
+%           \item \textbf{Muestra Final:} Depuración y reducción a \textbf{176 registros} aptos para el análisis cuantitativo.
+%         \end{itemize}
+%       \end{block}
+%     \end{column}
+% 
+%     %% COLUMNA DERECHA: TODAS LAS VARIABLES RECOPILADAS (SIN CORTES)
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{Variables Clínicas Recopiladas}
+%         \scriptsize
+%         Seguimiento analítico en una secuencia de $M$ puntos de tiempo ($t_1, t_2, \dots, t_M$):
+%         \vspace{2pt}
+%         \begin{itemize}
+%           \setlength{\itemsep}{3pt}
+%           \item \textbf{Linfocitos T CD4:} Reflejan la salud del sistema inmunitario; recuentos bajos se asocian con vulnerabilidad a infecciones oportunistas.
+%           \item \textbf{Carga Viral (CV):} Niveles plasmáticos de ARN del VIH (escala $\log_{10}$); indicador de réplica viral y marcador principal de eficacia de ART.
+%           \item \textbf{Coinfección con TB:} Diagnóstico e información sobre Tuberculosis, una de las principales complicaciones en PLWH.
+%           \item \textbf{Genoresistencia (GR):} Indicador binario de presencia de resistencia mutacional al tratamiento.
+%         \end{itemize}
+%       \end{block}
+%     \end{column}
+% 
+%   \end{columns}
+% \end{frame}
+% 
+% %% ---------------------------------------------------------------------------
+% %% INGENIERÍA DE CARACTERÍSTICAS E INTERACCIONES DE COMPETENCIA
+% %% ---------------------------------------------------------------------------
+% \begin{frame}{Ingeniería de Características e Interacciones de Competencia}
+%   \begin{columns}[T]
+%     
+%     %% COLUMNA IZQUIERDA: FORMULACIÓN MATEMÁTICA DE INTERACCIONES
+%     \begin{column}{0.47\textwidth}
+%       \begin{block}{Modelo de Juegos Cuánticos (Özlüer Başer, 2022)}
+%         \scriptsize
+%         Competencia estratégica entre fenotipos del VIH de baja ($v \equiv |0\rangle$) y alta ($V \equiv |1\rangle$) replicación.
+%         \vspace{1pt}
+%         \begin{itemize}
+%           \setlength{\itemsep}{0.5pt}
+%           \item \textbf{Estructura ($Q$).} Espacio $\mathbb{H}$, estado inicial $\Lambda$, movimientos y beneficios:
+%           \centerline{$Q = Q(\mathbb{H}, \Lambda, \{s_i\}_j, \{\pi_i\}_j)$}
+%           \item \textbf{Estado Inicial ($\Lambda$).} Aplicación del operador $U = \frac{1}{\sqrt{2}}(I^{\otimes2}+i\sigma_{x}^{\otimes2})$:
+%           \centerline{$\Lambda = U|00\rangle = \frac{1}{\sqrt{2}}(|00\rangle + i|11\rangle)$}
+%           \item \textbf{Evolución ($U_v, U_V$).} Aplicar compuertas unitarias de cada operador fenotípico:
+%           \centerline{$|\psi_f\rangle = U^{\dagger}(U_{v}\otimes U_{V})U|00\rangle$}
+%           \item \textbf{Beneficios Esperados ($\pi_v, \pi_V$).} Proyecciones a partir del estado final $|\psi_f\rangle$:
+%           \vspace{1pt}
+%           \tiny
+%           \centerline{$\pi_v = \alpha|\langle\psi_f|00\rangle|^{2}+\beta|\langle\psi_f|01\rangle|^{2}+\gamma|\langle\psi_f|10\rangle|^{2}+\theta|\langle\psi_f|11\rangle|^{2}$}
+%           \centerline{$\pi_V = \alpha|\langle\psi_f|00\rangle|^{2}+\gamma|\langle\psi_f|01\rangle|^{2}+\beta|\langle\psi_f|10\rangle|^{2}+\theta|\langle\psi_f|11\rangle|^{2}$}
+%         \end{itemize}
+%       \end{block}
+%     \end{column}
+%     
+%     %% COLUMNA DERECHA: MODELACIÓN DE JUEGOS CUÁNTICOS DE FENOTIPOS (OPTIMIZADA)
+%     \begin{column}{0.49\textwidth}
+%       \begin{block}{Cálculo de Interacciones Dinámicas}
+%         \scriptsize
+%         Sea $C_{i,t}$ el recuento crudo de linfocitos T CD4 para el paciente $i$ en el punto de tiempo $t$.
+%         \vspace{2pt}
+%         \begin{itemize}
+%           \setlength{\itemsep}{1pt}
+%           \item \textbf{CD4 Normalizado ($C'_{i,t}$):} Estandarización longitudinal usando la media ($\overline{C}_i$) y desv. estándar ($\sigma_{C_i}$):
+%           \vspace{1pt}
+%           \centerline{$\displaystyle C'_{i,t} = \frac{C_{i,t} - \overline{C}_i}{\sigma_{C_i}}$}
+%           \vspace{1pt}
+%           \item \textbf{Diferencias Normalizadas ($\Delta C'_{i,j}$):} Cambios consecutivos sobre los valores estandarizados:
+%           \vspace{1pt}
+%           \centerline{$\displaystyle \Delta C'_{i,j} = C'_{i,t_{j+1}} - C'_{i,t_j} \quad \text{para } j=1,\dots,M-1$}
+%           \vspace{1pt}
+%           \item \textbf{Interacción ($\mathcal{I}_i^{CD4}$):} Tasa media de cambio temporal deducida:
+%           \vspace{1pt}
+%           \centerline{$\displaystyle \mathcal{I}_i^{CD4} = \frac{1}{M-1}\sum_{j=1}^{M-1}\Delta C'_{i,j}$}
+%           \vspace{1pt}
+%           \item \textbf{Carga Viral ($\mathcal{I}_i^{CV}$):} Cálculo análogo aplicando el mismo procedimiento en escala $\log_{10}$.
+%         \end{itemize}
+%       \end{block}
+%     \end{column}
+%     
+%   \end{columns}
+% \end{frame}
+% 
+% %% ---------------------------------------------------------------------------
+% %% INGENIERÍA DE CARACTERÍSTICAS: K-MEDIAS Y BENEFICIO MÁS CERCANO
+% %% ---------------------------------------------------------------------------
+% \begin{frame}{Ingeniería de Características: Perfiles y Mapeo Cuántico}
+%   \begin{columns}[T]
+%     
+%     %% COLUMNA IZQUIERDA: CLASIFICACIÓN POR K-MEDIAS
+%     \begin{column}{0.49\textwidth}
+%       \begin{block}{Clasificación de Interacciones (K-Medias)}
+%         \scriptsize
+%         Segmentación fenotípica a partir de las tasas de cambio de las diferencias medias estandarizadas ($\mathcal{I}_i^{CD4}$ y $\mathcal{I}_i^{CV}$):
+%         \begin{itemize}
+%           \item \textbf{Espacio Vectorial:} Representación de cada paciente $i$ como una instancia dinámica:
+%           \centerline{$\mathbf{x}_i = \big[\mathcal{I}_i^{CD4}, \mathcal{I}_i^{CV}\big]^T \in \mathbb{R}^2$}
+%           
+%           \item \textbf{Particionamiento:} $176$ registros en $K$ clústeres para caracterizar macroperfiles de reconstitución e infección.
+%           
+%           \item \textbf{Optimización:} Min. de la suma de cuadrados respecto a los centroides $\boldsymbol{\mu}_k$:
+%           \centerline{$\displaystyle arg\min_{\mathbf{S}} \sum_{k=1}^{K} \sum_{\mathbf{x}_i \in S_k} \|\mathbf{x}_i - \boldsymbol{\mu}_k\|^2$}
+%           
+%           \item \textbf{Función:} Mitigar el ruido longitudinal y delimitar estados biológicos discretos estables.
+%         \end{itemize}
+%       \end{block}
+%     \end{column}
+% 
+%     %% COLUMNA DERECHA: ALGORITMO DEL BENEFICIO MÁS CERCANO
+%     \begin{column}{0.49\textwidth}
+%       % \begin{block}{Algoritmo del Beneficio más Cercano}
+%       %   \scriptsize
+%       %   Mapeo de la observación clínica al punto más cercano dentro del espacio de soluciones cuánticas simuladas $\Pi$:
+%       %   \begin{itemize}
+%       %     \item \textbf{Espacio de Soluciones:} Conjunto de parejas ordenadas con el beneficio esperado ($\pi_v$ o $\pi_V$) y la etiqueta de la compuerta ($N_j$):
+%       %     \centerline{$\Pi = \{(p_j, N_j) \mid j = 1, \dots, K\}$}
+%       %     
+%       %     \item \textbf{Cálculo de Distancias:} Evaluación de la distancia euclidiana (diferencia absoluta) entre el dato observado $L_{obs}$ y cada beneficio simulado $p_j$:
+%       %     \centerline{$d_j = |L_{obs} - p_j| \quad \text{para cada } j = 1, \dots, K$}
+%       %     
+%       %     \item \textbf{Minimización:} Identificación del índice óptimo $j^*$ que minimiza la distancia absoluta con la simulación:
+%       %     \centerline{$j^* = \arg\min_{j} |L_{obs} - p_j|$}
+%       %     
+%       %     \item \textbf{Salida del Algoritmo:} Obtención de la pareja $(p_{j^*}, N_{j^*})$ que provee la predicción numérica óptima y la caracterización fenotípica cualitativa.
+%       %   \end{itemize}
+%       % \end{block}
+%       \begin{block}{Algoritmo del Beneficio más Cercano}
+%         \scriptsize
+%         Resuelve la interpretabilidad clínica mapeando la observación real ($L_{\text{obs}}$) dentro del espacio de soluciones cuánticas simuladas $\Pi = \{(p_j, N_j)\}$:
+%         \[
+%         \min_{p_j \in \Pi} |L_{\text{obs}} - p_j| \implies \text{Extrae el beneficio } p_j \text{ y la estrategia } N_j
+%         \]
+%       \end{block}
+%     \end{column}
+%     
+%   \end{columns}
+% \end{frame}
+
+
+%% ===========================================================================
+%% DIAPOSITIVA: BASE DE DATOS QPHEN (INGENIERÍA DE CARACTERÍSTICAS DE ALTO NIVEL)
+%% ===========================================================================
+\begin{frame}{Ingeniería de Características: Estructura de la Base de Datos $\texttt{qphen}$}
+  \begin{columns}[T]
+    
+    %% COLUMNA IZQUIERDA: DIAGRAMA DE FLUJO TIKZ Y ALGORITMO
+    \begin{column}{0.54\textwidth}
+      \begin{block}{Pipeline de Modelación Cuántica de Datos Clínicos}
+        \centering
+        \vspace{3pt}
+        \begin{tikzpicture}[
+          node distance = 0.4cm and 0.3cm,
+          box/.style = {rectangle, draw=IPNRed, fill=lightgray!30, text width=2.2cm, align=center, font=\tiny\bfseries, rounded corners=2pt, minimum height=0.85cm},
+          qbox/.style = {rectangle, draw=CITEDIGreen, fill=CITEDIGreen!10, text width=2.2cm, align=center, font=\tiny\bfseries, rounded corners=2pt, minimum height=0.85cm},
+          arrow/.style = {-{Stealth[scale=0.75]}, thick, draw=darkgray}
+        ]
+          % Fila 1: Entrada clásica y filtrados
+          \node (n1) [box] {Datos Clásicos Longitudinales\\ \mdseries CD4/CV serializados, intervalos irregulares, faltantes};
+          \node (n2) [box, right=of n1] {Filtro de Calidad\\ \mdseries Exclusión si cuenta con una sola medición};
+          \node (n3) [box, right=of n2] {Interacciones Dinámicas\\ \mdseries Diferencias consecutivas promediadas};
+          
+          % Fila 2: Mapeo cuántico y adición de variables
+          \node (n4) [box, below=of n3, yshift=-0.2cm] {Clasificación $k$-medias\\ \mdseries Estimación de tasas $\alpha, \beta, \gamma, \theta$ por conglomerado};
+          \node (n5) [box, left=of n4] {Juegos Cuánticos\\ \mdseries Simulación exhaustiva con compuertas $G_1, G_2$};
+          \node (n6) [qbox, left=of n5] {Beneficio más Cercano\\ \mdseries Mapeo y adición de variables continuas $p_j, N_j$};
+
+          % Conexiones del Pipeline en Serpiente
+          \draw [arrow] (n1) -- (n2);
+          \draw [arrow] (n2) -- (n3);
+          \draw [arrow] (n3) -- (n4);
+          \draw [arrow] (n4) -- (n5);
+          \draw [arrow] (n5) -- (n6);
+        \end{tikzpicture}
+        \vspace{3pt}
+      \end{block}
+      
+    \end{column}
+
+    %% COLUMNA DERECHA: REPRESENTACIÓN TABULAR ULTRA-COMPACTA DE QPHEN
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Atributos Integrados en Base de Datos \texttt{qphen}}
+        \centering
+        \vspace{2pt}
+        \fontsize{4.5pt}{5.5pt}\selectfont
+        \begin{tabular}{@{} p{1.1cm} p{2.1cm} p{1.6cm} @{}}
+          \hline
+          \textbf{Grupo / Origen} & \textbf{Variables (Atributos)} & \textbf{Descripción Sintética} \\ \hline
+          
+          %% GRUPO 1
+          \textbf{G1: Dinámica}   & \texttt{vl\_diff}              & Diferencias longitudinales \\
+          \textbf{Clásica}        & \texttt{cd\_diff}              & promedio de CV y CD4. \\ \hline
+          
+          %% GRUPO 2
+          \textbf{G2: Perfiles}   & \texttt{vlogs\_diff\_mean}     & Coord. CV centroide. \\
+          \textbf{Dinam.}         & \texttt{cds\_diff\_mean}       & Coord. CD4 centroide. \\
+          \textbf{($k$-means)}    & \texttt{n}                     & Tamaño conglomerado. \\
+                                  & \texttt{classification\_2,3,4} & Dummies de asignación. \\ \hline
+          
+          %% GRUPO 3
+          \textbf{G3: Espacio}    & \texttt{payoffs, payoffs\_b}   & Beneficios cuánticos. \\
+          \textbf{Cuántico y}     & \texttt{nearest\_payoff}       & Beneficio óptimo ($p_j^*$). \\
+          \textbf{Estrategias}    & \texttt{phen\_1}               & Fenotipo de replicación. \\
+                                  & \texttt{str1\_2} a \texttt{str2\_7} & Compuertas ópt. ($N_j^*$). \\ \hline
+          
+          %% GRUPO 4
+          \textbf{G4: Targets}    & \texttt{TB\_1}                 & Target binario TB. \\
+          \textbf{Clínicos}       & \texttt{GR\_1}                 & Target binario GR. \\ \hline
+        \end{tabular}
+        \vspace{2pt}
+      \end{block}
+    
+      % \begin{block}{Atributos Integrados en Base de Datos \texttt{qphen}}
+      %   \scriptsize
+      %   Unifica métricas clásicas consolidadas y descriptores estratégicos cuánticos por registro de paciente:
+      %   \begin{itemize}
+      %     \item \textbf{\texttt{vl\_diff, cd\_diff}}: Tasas de cambio continuas y diferencias longitudinales promedio.
+      %     \item \textbf{\texttt{classification\_k}}: Etiquetas de conglomerados ($k=2,3,4$) para perfiles dinámicos.
+      %     \item \textbf{\texttt{p\_j}}: Beneficio numérico esperado ajustado al formalismo cuántico no gaussiano.
+      %     \item \textbf{\texttt{N\_j / G\_ganadora}}: Combinación de compuertas óptimas asociadas al equilibrio.
+      %   \end{itemize}
+      % \end{block}
+      
+      % \begin{block}{Transformación del Modelo de Predicción}
+      %   \scriptsize
+      %   Al estructurar e integrar estos atributos en \texttt{qphen}, el problema longitudinal clásico se transforma en una tarea de aprendizaje supervisado apta para el algoritmo VQE Inverso, correlacionando de forma directa las dinámicas cuánticas con indicadores clínicos como la coinfección por Tuberculosis (\texttt{TB\_1}) o la genorresistencia (\texttt{GR\_1}).
+      % \end{block}
+    \end{column}
+
+  \end{columns}
+\end{frame}
+
+
+%% ===========================================================================
+\section{Métodos}
+%% ===========================================================================
+
+% \begin{frame}[shrink=15]{The Inverse VQE Paradigm}
+% 
+%   \begin{columns}[T]
+%     \begin{column}{0.5\textwidth}
+%       \begin{alertblock}{Standard VQE}
+%         \centering
+%         \textbf{Fix} $\hat{H}$ (physical)\\[4pt]
+%         \textbf{Optimise} circuit parameters $\theta$\\[4pt]
+%         $\rightarrow$ Find ground state $\ket{\psi^*}$
+%       \end{alertblock}
+% 
+%       \vspace{8pt}
+% 
+%       \begin{exampleblock}{Inverse VQE (our framework)}
+%         \centering
+%         \textbf{Fix} $\ket{\psi_j}$ (patient transcriptome)\\[4pt]
+%         \textbf{Search} Hamiltonian space $\hat{\mathcal{H}}$\\[4pt]
+%         $\rightarrow$ Find $\hat{\mathcal{H}}^*$ that best encodes
+%         clinical class
+%       \end{exampleblock}
+% 
+%       \vspace{8pt}
+% 
+%       \begin{block}{Delta Metric}
+%         \[
+%           \Delta(\hat{\mathcal{H}}, \ket{\psi}) =
+%           \left| \langle\psi|\hat{\mathcal{H}}|\psi\rangle
+%           - E_{\min}(\hat{\mathcal{H}}) \right|
+%         \]
+%         \[
+%           \hat{\mathcal{H}}^* =
+%           \arg\min_{\hat{\mathcal{H}}}
+%           \Delta(\hat{\mathcal{H}}, \ket{\psi_j})
+%         \]
+%       \end{block}
+%     \end{column}
+%     \begin{column}{0.46\textwidth}
+%       \begin{block}{Hamiltonian Construction}
+%         \[
+%           \hat{\mathcal{H}} = \sum_{k=1}^K c_k P_k,
+%           \quad P_k \in \mathcal{P}_3 \setminus \{III\}
+%         \]
+%         \[
+%           c_k = \mathrm{corr}(x_a, x_b)
+%           \quad \text{from \texttt{data\_corr}}
+%         \]
+%         \vspace{4pt}
+%         
+%       \end{block}
+% 
+%       \vspace{4pt}
+%       \begin{block}{Classification Rule}
+%         \[
+%           E_{\mathrm{score}}(j) =
+%           \langle\psi_j|\hat{\mathcal{H}}|\psi_j\rangle
+%         \]
+%         \[
+%           \hat{y}_j = \begin{cases}
+%             1 & \text{if } E_{\mathrm{score}}(j) \geq \tau^* \\
+%             0 & \text{otherwise}
+%           \end{cases}
+%         \]
+%       \end{block}
+%     \end{column}
+%   \end{columns}
+% 
+% \end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Ansatz y Flujo de Datos}
+
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Diagrama de Circuito}
+        \[
+          \ket{\psi_j} = \\
+          CX_{0,1}
+          \!\left(\bigotimes_{i=1}^2 R_x(\theta_i) R_y(\phi_i)\right)
+          \ket{0}^{\otimes 2}
+        \]
+        \vspace{2pt}
+        \small
+        \[
+          \Qcircuit @C=0.8em @R=1.0em {
+            \lstick{\ket{0}_1} & \gate{R_x} & \gate{R_y}
+              & \ctrl{1} \\
+            \lstick{\ket{0}_2} & \gate{R_x} & \gate{R_y}
+              & \targ \\
+          }
+        \]
+        \vspace{4pt}
+        \begin{itemize}
+        \setlength{\itemsep}{3pt}
+          \item \textbf{Capa de Preparación}: Rotaciones $R_x R_y$.
+          \item \textbf{Capa de Entrelazamiento}: CNOT cíclica.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+%       \begin{tikzpicture}[
+%   scale=0.85,
+%   every node/.style={font=\scriptsize},
+%   box/.style={draw, rounded corners, align=center}
+% ]
+
+% CPU box
+% \node[box, draw=hivblue, fill=hivblue!10,
+%       minimum width=4.2cm, minimum height=1.2cm]
+%   (cpu) at (0,4.2)
+%   {\textbf{CPU (Host)}\\
+%    Pauli sampling, $c_k$ inference,\\
+%    angle pre-computation, $\tau$ grid};
+
+% GPU box
+% \node[box, draw=gpugreen, fill=gpugreen!10,
+%       minimum width=4.2cm, minimum height=2.0cm]
+%   (gpu) at (0,1.6)
+%   {\textbf{GPU (VRAM)}\\[3pt]
+%    \textcolor{gpugreen}{\textbf{Fused ansatz kernel}}\\
+%    9 gates in 1 parallel pass\\[3pt]
+%    \textcolor{gpugreen}{\textbf{Batched Pauli kernel}}\\
+%    $\sum_k c_k\langle P_k\rangle$ in VRAM};
+
+% arrows (more separated and cleaner)
+% \draw[-{Stealth}, thick, hivblue]
+%   ([xshift=-1.4cm]cpu.south) -- 
+%   node[left=6pt, pos=0.5]{\textbf{angles}} 
+%   ([xshift=-1.4cm]gpu.north);
+% 
+% \draw[-{Stealth}, thick, gpugreen]
+%   ([xshift=1.4cm]gpu.north) -- 
+%   node[right=6pt, pos=0.5]{$E_{\mathrm{score}}$}
+%   ([xshift=1.4cm]cpu.south);
+
+% complexity box (more spacing below)
+% \node[box, draw=gray, fill=gray!10,
+%       minimum width=4.2cm]
+%   at (0,-0.4)
+%   {$\mathcal{C}_{\mathrm{GPU}} = \mathcal{O}(T\cdot M\cdot L\cdot S)$
+%    \quad vs \quad
+%    $\mathcal{C}_{\mathrm{CPU}} = \mathcal{O}(T\cdot M\cdot L\cdot S\cdot 2^N)$};
+% 
+% \end{tikzpicture}
+      % \begin{exampleblock}{Key GPU Innovation}
+      %   \small
+      %   All 9 gate operations fused into \textbf{one kernel pass}.
+      %   State vector $\ket{\psi_j}\in\mathbb{C}^8$ stays in VRAM
+      %   between ansatz and expectation kernels — \textbf{zero
+      %   host-to-device transfers} in the inner loop.
+      % \end{exampleblock}
+      \begin{block}{Arquitectura de Clasificación}
+        \centering
+        \vspace{0.2cm}
+        \begin{tikzpicture}[
+          scale=0.85,
+          every node/.style={font=\scriptsize},
+          box/.style={draw=IPNRed, fill=IPNRed!5, thick, rounded corners, align=center, minimum width=3.2cm, minimum height=0.7cm},
+          greenbox/.style={draw=CITEDIGreen, fill=CITEDIGreen!5, thick, rounded corners, align=center, minimum width=3.2cm, minimum height=0.7cm},
+          arrow/.style={-{Stealth[length=2.5mm]}, thick, gray!70}
+        ]
+          
+          % Nodos del Flujo de Datos
+          \node[box] (data) {Variables de Entrada ($\texttt{qphen}$)\\ \textbf{\texttt{vl\_diff, cd\_diff, nearest\_payoff}}};
+          
+          \node[box, below=0.6cm of data] (encoding) {Mapeo de Características\\ Estado Variacional $\ket{\psi_j(\vec{\theta}, \mathbf{x}_j)}$};
+          
+          \node[box, below=0.6cm of encoding] (vqe) {VQE Inverso\\ Optimización de $\langle\hat{\mathcal{H}}\rangle = \langle\psi_j|\hat{\mathcal{H}}\ket{\psi_j}$};
+          
+          \node[greenbox, below=0.6cm of vqe] (output) {Clasificación Supervisada\\ Target: \textbf{\texttt{TB\_1}} / \textbf{\texttt{GR\_1}} $\in \{0, 1\}$};
+          
+          % Conexiones e indicaciones de flujo
+          \draw[arrow] (data) -- (encoding);
+          \draw[arrow] (encoding) -- (vqe);
+          \draw[arrow] (vqe) -- (output);
+          
+          % Anotaciones marginales descriptivas
+          \node[right=0.15cm of encoding, text width=2.0cm, align=left, font=\tiny\itseries\color{darkgray}] {
+            $\ket{0}_1 \to$ Inmuno-viral\\ 
+            $\ket{0}_2 \to$ Benef. cerc.
+          };
+          
+          \node[right=0.15cm of vqe, text width=2.0cm, align=left, font=\tiny\itseries\color{darkgray}] {
+            Ajuste de pesos en\\ Hamiltonianos
+          };
+          
+        \end{tikzpicture}
+        \vspace{0.1cm}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+\end{frame}
+
+%% ===========================================================================
+\section{Resultados}
+%% ===========================================================================
+% 
+% \begin{frame}[shrink=15]{Classification Results: Hamiltonian Complexity Scaling}
+% 
+%   \begin{columns}[T]
+%     \begin{column}{0.54\textwidth}
+%       \small
+%       \begin{block}{Experiment Summary ($M=12$, balanced)}
+%         \begin{tabular}{crrrcccc}
+%           \toprule
+%           Exp & $K$ & $T$ & $t$ (s) & Iter$^*$ & $\Bacc$ & $Sens$ & $Spec$   \\
+%           \midrule
+%           1   & 1 &    10 & \textcolor{gpugreen}{\textbf{0.145}} &  7 &
+%             \textcolor{gpugreen}{\textbf{1.000}} & 1 & 1\\
+%           2   & 2 &   100 & 0.508 & 18 & 0.917 & 1 & 1\\
+%           3   & 3 &   300 & 1.591 & 21 &
+%             \textcolor{gpugreen}{\textbf{1.000}} & 1 & 1\\
+%           4   & 4 &   500 & 2.786 & 40 &
+%             \textcolor{gpugreen}{\textbf{1.000}} & 1 & 1\\
+%           5   & 5 &   700 & \textbf{4.305} & 16 &
+%             \textcolor{gpugreen}{\textbf{1.000}} & 1 & 1\\
+%           6   & 6 &   100 & 0.614 & 10 & 0.917 & 1 & 1\\
+%           6.1 & 6 &   500 & 3.284 & 27 &
+%             \textcolor{gpugreen}{\textbf{1.000}} & 1 & 1\\
+%           \midrule
+%           CPU & 1 &    10 & \textcolor{tbred}{0.329} &  3 &
+%             \textcolor{tbred}{0.750} & 0.75 & 0.75\\
+%           \midrule
+%           Cls.(30) & — & — & \textcolor{tbred}{108.4} & — &
+%             \textcolor{tbred}{N/A$^\dagger$} &
+%             \textcolor{tbred}{N/A$^\dagger$} &
+%             \textcolor{tbred}{N/A$^\dagger$} \\
+%           Cls.(6)  & — & — & \textcolor{tbred}{47.8}  & — &
+%             \textcolor{tbred}{N/A$^\dagger$} &
+%             \textcolor{tbred}{N/A$^\dagger$} &
+%             \textcolor{tbred}{N/A$^\dagger$} \\
+%           \bottomrule
+%           \multicolumn{6}{l}{\tiny $^\dagger$ Structurally compromised by
+%           fold-level class depletion}
+%         \end{tabular}
+%       \end{block}
+%     \end{column}
+%     \begin{column}{0.42\textwidth}
+%       \begin{block}{Speedup Summary}
+%         \begin{tikzpicture}[scale=0.85]
+%           \begin{axis}[
+%             xbar,
+%             width=5.5cm, height=4.5cm,
+%             bar width=8pt,
+%             xlabel={Elapsed time (s)},
+%             ytick={1,2,3},
+%             yticklabels={GPU (best), CPU ref., Classical},
+%             xmin=0, xmax=120,
+%             nodes near coords,
+%             nodes near coords style={font=\tiny},
+%             tick label style={font=\tiny},
+%             label style={font=\tiny},
+%             title style={font=\small},
+%             title={Wall-clock comparison},
+%           ]
+%             \addplot[fill=gpugreen!70] coordinates {
+%               (0.145,1) (0.329,2) (108.4,3)};
+%           \end{axis}
+%         \end{tikzpicture}
+%         \vspace{-4pt}
+%         \begin{itemize}
+%           \small
+%           \item GPU vs CPU: $\mathbf{2.27\times}$ faster
+%           \item GPU vs Cls.(6): $\mathbf{330\times}$ faster
+%           \item GPU vs Cls.(30): $\mathbf{747\times}$ faster
+%         \end{itemize}
+%       \end{block}
+%       \begin{alertblock}{Classical CV Structural Failure}
+%         \small
+%         With $k=10$ folds, $M=12$:\\
+%         $\leq$10 train samples per fold\\
+% %        SMOTE requests 15 from 5\\
+%         AUC-PR undefined in single-class folds
+%       \end{alertblock}
+%     \end{column}
+%   \end{columns}
+% 
+% \end{frame}
+
+%% ---------------------------------------------------------------------------
+%% DIAPOSITIVA ACTUALIZADA: RESULTADOS NUMÉRICOS DE CLASIFICACIÓN (2-QUBIT)
+%% ---------------------------------------------------------------------------
+
+
+\begin{frame}{Clasificación Clínica mediante VQE Inverso CUDA}
+
+%\begin{columns}[T]
+
+%====================================================
+% IZQUIERDA
+%====================================================
+%\begin{column}{0.58\textwidth}
+
+%\small
+
+        \centering
+        \vspace{1pt}
+        \fontsize{9.2pt}{9.2pt}\selectfont
+        \begin{tabular}{llcccc}
+          \toprule
+          \textbf{Objetivo} & \textbf{Modelo} & \textbf{Precisión} & \textbf{Sens. (TPR)} & \textbf{Espec. (TNR)} & \textbf{Prec. equilibrada} \\
+          \midrule
+          \textbf{GR\_1} & LogReg (ponderado) & 0.906 & 0.000 & 0.960 & 0.480 \\
+          \textbf{(Resistencia)} & MLP (ponderado) & 0.925 & 0.000 & 0.980 & 0.490 \\
+                         & \textbf{VQE (err. balanceado)} & \textbf{0.926} & \textbf{0.875} & \textbf{0.929} & \textbf{0.902} \\
+          \midrule
+          \textbf{TB\_1} & LogReg (ponderado) & 0.774 & 0.333 & 0.800 & 0.567 \\
+          \textbf{(Coinfección)} & MLP (ponderado) & 0.623 & 0.667 & 0.620 & 0.644 \\
+                         & \textbf{VQE (err. penalizado)} & \textbf{0.705} & \textbf{1.000} & \textbf{0.694} & \textbf{0.847} \\
+          \bottomrule
+        \end{tabular}
+        \vspace{3pt}
+        \begin{flushleft}          
+        \end{flushleft}
+   
+      
+%\vspace{-0.2cm}
+
+%\begin{block}{Hamiltonianos Clínicos Descubiertos}
+
+%\scriptsize
+
+%TB\_1:
+
+%\[
+%\hat H_{TB}
+%=
+%c_1(YI)
+%+
+%c_2(XX)
+%+
+%c_3(YX)
+%+
+%c_4(ZX)
+%\]
+
+%\vspace{-0.15cm}
+
+%GR\_1:
+
+%\[
+%\hat H_{GR}
+%=
+%c_1(XY)
+%+
+%c_2(XI)
+%+
+%c_3(YZ)
+%+
+%c_4(ZZ)
+%\]
+
+%\vspace{-0.1cm}
+
+%Los operadores seleccionados emergen automáticamente del VQE
+%inverso y representan correlaciones clínicas relevantes entre
+%carga viral, CD4, aptitud fenotípica y biomarcadores de riesgo.
+
+%\end{block}
+
+%\end{column}
+
+%====================================================
+% DERECHA
+%====================================================
+%\begin{column}{0.40\textwidth}
+
+%\begin{block}{Comparación con Modelos Clásicos}
+
+%\centering
+
+%\begin{tikzpicture}[scale=0.75]
+
+%\begin{axis}[
+%ybar,
+%width=5.4cm,
+%height=4.2cm,
+%ylabel={Balanced Accuracy},
+%symbolic x coords={
+%LogReg,
+%MLP,
+%VQE-TB,
+%VQE-GR
+%},
+%xtick=data,
+%ymin=0,
+%ymax=1,
+%nodes near coords,
+%nodes near coords style={font=\tiny},
+%tick label style={font=\tiny},
+%label style={font=\tiny}
+%]
+
+%\addplot coordinates {
+%(LogReg,0.48)
+%(MLP,0.49)
+%(VQE-TB,0.817)
+%(VQE-GR,0.842)
+%};
+
+%\end{axis}
+
+%\end{tikzpicture}
+
+%\end{block}
+
+%\vspace{-0.2cm}
+
+%\begin{alertblock}{Hallazgos}
+
+%\scriptsize
+
+%\begin{itemize}
+%\item El VQE identifica 7 de 8 pacientes con resistencia genotípica.
+
+%\item Detecta 4 de 6 pacientes con coinfección por tuberculosis.
+
+%\item Supera ampliamente a Regresión Logística y MLP bajo desequilibrio extremo.
+
+%\item La representación cuántica captura interacciones no lineales entre biomarcadores clínicos.
+
+%\end{itemize}
+
+%\end{alertblock}
+
+%\end{column}
+
+%\end{columns}
+
+\end{frame}
+% \begin{frame}[shrink=10]{Resultados de Clasificación: VQE Inverso vs Modelos Clásicos}
+% 
+%   \begin{columns}[T]
+%     %% COLUMNA IZQUIERDA: TABLA DE EXPERIMENTOS REALES
+%     \begin{column}{0.56\textwidth}
+%       \small
+%       \begin{block}{Resumen de Ejecución ($M=176$, Cohorte $\texttt{qphen}$)}
+%         \centering
+%         \vspace{0.1cm}
+%         \begin{tabular}{lcrrccc}
+%           \toprule
+%           Target & $K$ & Shots & Iter$^*$ & $\text{B-Acc}$ & $Sens$ & $Spec$ \\
+%           \midrule
+%           \textbf{TB\_1} (VQE) & 1 & 256  & 47   & \textcolor{CITEDIGreen}{\textbf{0.835}} & 1.000 & 0.671 \\
+%           \textbf{TB\_1} (VQE) & 4 & 2048 & 1991 & \textcolor{CITEDIGreen}{\textbf{0.817}} & 0.667 & 0.894 \\
+%           \textbf{GR\_1} (VQE) & 1 & 256  & 83   & \textcolor{CITEDIGreen}{\textbf{0.747}} & 1.000 & 0.494 \\
+%           \textbf{GR\_1} (VQE) & 4 & 2048 & 287  & \textcolor{CITEDIGreen}{\textbf{0.842}} & 0.875 & 0.923 \\
+%           \midrule
+%           \rowcolor{gray!10} 
+%           LogReg (GR)          & — & —    & —    & \textcolor{IPNRed}{0.480} & 0.000 & 0.960 \\
+%           \rowcolor{gray!10} 
+%           MLP (GR)             & — & —    & —    & \textcolor{IPNRed}{0.490} & 0.000 & 0.980 \\
+%           \bottomrule
+%         \end{tabular}
+%         \vspace{0.1cm}
+%         \begin{flushleft}
+%           \tiny $^*$Iteración de convergencia óptima en el espacio variacional.\\
+%           $\text{B-Acc}$: Precisión Equilibrada (Balanced Accuracy).
+%         \end{flushleft}
+%       \end{block}
+%       
+%       % \begin{block}{Hamiltonianos Óptimos Encontrados}
+%       %   \scriptsize
+%       %   \begin{itemize}
+%       %     \item \textbf{Coinfección TB ($\hat{\mathcal{H}}_{best}$):} Termina en combinación acoplada de operadores Pauli de espín con firmas inversas antagónicas.
+%       %     \item \textbf{Resistencia GR ($\hat{\mathcal{H}}_{best}$):} Operador óptimo multitérmino \texttt{XY, XI, YZ, ZZ} con alineación de alta precisión ($\Delta = 1.11 \times 10^{-6}$).
+%       %   \end{itemize}
+%       % \end{block}
+%     \end{column}
+% 
+%     %% COLUMNA DERECHA: RENDIMIENTO EN TIEMPO REAL Y ALERTA DE DESEQUILIBRIO
+%     \begin{column}{0.42\textwidth}
+%       \begin{block}{Eficiencia y Aceleración CUDA}
+%         \centering
+%         \vspace{0.1cm}
+%         \begin{tikzpicture}[scale=0.8]
+%           \begin{axis}[
+%             xbar,
+%             width=5.2cm, height=3.8cm,
+%             bar width=9pt,
+%             xlabel={Tiempo de Ejecución (s)},
+%             ytick={1,2,3},
+%             yticklabels={GPU CUDA, CPU Ref., Clásico CV},
+%             xmin=0, xmax=60,
+%             nodes near coords,
+%             nodes near coords style={font=\tiny},
+%             tick label style={font=\tiny},
+%             label style={font=\tiny},
+%             title style={font=\scriptsize\bfseries},
+%             title={Comparación de Carga de Cómputo},
+%           ]
+%             \addplot[fill=CITEDIGreen!70] coordinates {
+%               (2.10,1) (6.80,2) (47.8,3)};
+%           \end{axis}
+%         \end{tikzpicture}
+%         \vspace{-2pt}
+%         \begin{itemize}
+%           \scriptsize
+%           \item \textbf{Ejecución Vectorizada:} $\approx \mathbf{2.1}$ s para 2,000 iteraciones en GPU.
+%           \item \textbf{Ventaja Cuántica Estructural:} Evita el cálculo iterativo clásico inestable.
+%         \end{itemize}
+%       \end{block}
+% 
+%       % \begin{alertblock}{Colapso del Modelo Clásico}
+%       %   \scriptsize
+%       %   Ante el desequilibrio extremo de la cohorte clínica (6/176 en \texttt{TB\_1} y 8/176 en \texttt{GR\_1}):
+%       %   \begin{itemize}
+%       %     \setlength{\itemsep}{1pt}
+%       %     \item Modelos clásicos (\textbf{LogReg/MLP}) se sesgan completamente a la clase mayoritaria ($Sens = 0.000$).
+%       %     \item El \textbf{VQE Inverso con Error Balanceado} rescata la sensibilidad clínica ($Sens \geq 0.667$).
+%       %   \end{itemize}
+%       % \end{alertblock}
+%     \end{column}
+%   \end{columns}
+% 
+% \end{frame}
+
+%% ---------------------------------------------------------------------------
+% \begin{frame}{Optimal Hamiltonians and Biological Interpretation}
+% 
+%   \begin{columns}[T]
+%     \begin{column}{0.46\textwidth}
+%       \begin{block}{Winning Operator — Experiment 1}
+%         \[
+%           \hat{\mathcal{H}}_1^* = 0.930\; YYZ
+%         \]
+%         \small
+%         Attribution: $\mathrm{corr}(\mathrm{CD14},\mathrm{PTGES}) = 0.930$\\[4pt]
+%         \textbf{Biological meaning:}
+%         \begin{itemize}
+%           \item $Y\otimes Y$: phase coupling between\\
+%                 inflammatory (Q1) and repression (Q2) planes
+%           \item $Z$: conditions on Warburg-shift qubit (Q3)
+%           \item Encodes prostaglandin-mediated amplification
+%                 of macrophage activation under \tb
+%         \end{itemize}
+%       \end{block}
+%       \vspace{4pt}
+%       \begin{block}{Winning Operator — Experiment 5}
+%         \[
+%           \hat{\mathcal{H}}_5^* = -0.916\,ZYZ + 0.943\,YYI
+%           - 0.545\,XII - 0.873\,ZXZ - 0.707\,XIZ
+%         \]
+%         \small
+%         $XII$: $\mathrm{corr}(\mathrm{HK2},\mathrm{HADH}) = -0.545$\\
+%         Glycolytic entry (HK2) \textit{inversely} coupled to
+%         fatty acid $\beta$-oxidation (HADH) — the metabolic
+%         decoupling signature of co-infection
+%       \end{block}
+%     \end{column}
+%     \begin{column}{0.50\textwidth}
+%       \begin{block}{Recurrent Pauli Structures}
+%         \small
+%         \begin{tabular}{llll}
+%           \toprule
+%           Pauli & Exps & Feature pair & $c_k$ \\
+%           \midrule
+%           \rowcolor{hivblue!10}
+%           $YYZ$ & 1,2,3,17 & CD14--PTGES & $+0.930$ \\
+%           \rowcolor{hivblue!10}
+%           $YYZ$ & 2 & CD14--PKM & $+0.897$ \\
+%           \rowcolor{hivblue!10}
+%           $YYZ$ & 3 & MTF1--CD163 & $+0.975$ \\
+%           \rowcolor{gpugreen!10}
+%           $XIY$ & 1.1,1.3 & IMPDH2--NT5E & $-0.855$ \\
+%           \rowcolor{gpugreen!10}
+%           $XIY$ & 1.3 & MTF1--LTC4S & $-0.916$ \\
+%           \rowcolor{tbred!10}
+%           $ZXZ$ & 3 & RPTOR--ADA & $-0.755$ \\
+%           \rowcolor{tbred!10}
+%           $ZXZ$ & 5 & ACMSD--ADK & $-0.873$ \\
+%           \bottomrule
+%         \end{tabular}
+% 
+%         \vspace{6pt}
+%         \begin{tikzpicture}[scale=0.7, every node/.style={font=\tiny}]
+%           \node[draw=hivblue, fill=hivblue!10, rounded corners,
+%                 minimum width=2.5cm, minimum height=0.5cm, align=center]
+%             (yyz) at (0,1.6) {\textbf{$YYZ$}\\Tryptophan-innate sensing};
+%           \node[draw=gpugreen, fill=gpugreen!10, rounded corners,
+%                 minimum width=2.5cm, minimum height=0.5cm, align=center]
+%             (xiy) at (3,1.6) {\textbf{$XIY$}\\Nucleotide-epigenetic};
+%           \node[draw=tbred, fill=tbred!10, rounded corners,
+%                 minimum width=2.5cm, minimum height=0.5cm, align=center]
+%             (zxz) at (1.5,0.8) {\textbf{$ZXZ$}\\mTOR-adenosine};
+%           \node[draw=gray, fill=gray!10, rounded corners,
+%                 minimum width=4cm, minimum height=0.5cm, align=center]
+%             (coi) at (1.5,0.0)
+%             {Co-infection metabolic ground state};
+%           \draw[-{Stealth}] (yyz.south) -- (coi.north west);
+%           \draw[-{Stealth}] (xiy.south) -- (coi.north east);
+%           \draw[-{Stealth}] (zxz.south) -- (coi.north);
+%         \end{tikzpicture}
+%       \end{block}
+%     \end{column}
+%   \end{columns}
+% 
+% \end{frame}
+% 
+% %% ---------------------------------------------------------------------------
+% \begin{frame}{Computational Complexity: Empirical Verification}
+% 
+%   \begin{columns}[T]
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{Theoretical Predictions}
+%         \small
+%         \[
+%           \mathcal{C}_{\mathrm{GPU}} = \mathcal{O}(T\cdot M\cdot L\cdot S)
+%         \]
+%         \[
+%           \mathcal{C}_{\mathrm{CPU}} =
+%           \mathcal{O}(T\cdot M\cdot L\cdot S\cdot \mathbf{2^N})
+%         \]
+%         \[
+%           \mathcal{C}_{\mathrm{SVM}} =
+%           \mathcal{O}(r\cdot f\cdot M^2)
+%           \quad \text{(kernel eval.)}
+%         \]
+% 
+%         \vspace{4pt}
+%         \begin{tabular}{lll}
+%           \toprule
+%           Factor & Varied & Ratio observed \\
+%           \midrule
+%           $T$ & $1000\to2000$ & $1.959 \approx 2.00$ \\
+%           $S$ & $100\to1000$ & $9.78 \approx 10.0$ \\
+%           GPU vs CPU & arch. & $2.27\times$ \\
+%           GPU vs Cls. & framework & $330\times$ \\
+%           \bottomrule
+%         \end{tabular}
+%         \vspace{4pt}
+%         \begin{itemize}
+%           \item Linear scaling in $T$ confirmed to $\pm2\%$
+%           \item High-$S$ regime saturates GPU SMs
+%                 more efficiently than high-$T$, low-$S$
+%         \end{itemize}
+%       \end{block}
+%     \end{column}
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{Throughput Profile}
+%         \begin{tikzpicture}[scale=0.82]
+%           \begin{axis}[
+%             xlabel={Work units $W = T\cdot M\cdot L\cdot S$},
+%             ylabel={Elapsed time (s)},
+%             width=5.8cm, height=4.5cm,
+%             xmin=0, xmax=25000000,
+%             ymin=0, ymax=50,
+%             tick label style={font=\tiny, rotate=30},
+%             label style={font=\tiny},
+%             title style={font=\small},
+%             title={GPU linear scaling},
+%             legend style={font=\tiny, at={(0.98,0.02)},
+%               anchor=south east},
+%             scaled x ticks=base 10:-6,
+%             xtick scale label code/.code={$\times10^6$},
+%           ]
+%             \addplot[color=gpugreen, mark=*, thick] coordinates {
+%               (1200,0.145)
+%               (240000,0.508)
+%               (2160000,1.591)
+%               (7200000,2.786)
+%               (14700000,4.305)
+%               (7200000,3.284)
+%               (12000000,4.449)
+%               (24000000,8.715)
+%             };
+%             \addplot[color=tbred, dashed, thick] coordinates {
+%               (1200,0.329)
+%             };
+%             \addplot[color=gray, dashed] coordinates {
+%               (0,0) (24000000,9.6)
+%             };
+%             \legend{GPU experiments, CPU ref., Linear fit}
+%           \end{axis}
+%         \end{tikzpicture}
+%       \end{block}
+%       \begin{exampleblock}{Key Insight}
+%         \small
+%         At $N=3$, GPU speedup is $2.27\times$.
+%         As $N$, $M$, or $S$ grow, speedup
+%         approaches $2^N$ asymptotically —
+%         \textbf{exponential advantage at scale}.
+%       \end{exampleblock}
+%     \end{column}
+%   \end{columns}
+% 
+% \end{frame}
+
+%% ===========================================================================
+% \section{Discussion}
+% %% ===========================================================================
+% 
+% \begin{frame}{Discussion: What the Hamiltonians Tell Us}
+% 
+%   \begin{columns}[T]
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{Transcriptomic Reanalysis}
+%         \small
+%         Factorial \texttt{limma} reveals a
+%         \textbf{multi-axis immunometabolic lock} under HIV:
+%         \begin{itemize}
+%           \item Not merely glycolytic suppression —
+%                 fatty acid oxidation (HADH), nucleotide
+%                 metabolism (IMPDH2), and pathogen
+%                 recognition (CD14, LAT) simultaneously impaired
+%           \item TDO2/IDO1 axis: HIV pre-conditions
+%                 the tryptophan pool before \tb\ challenge
+%           \item OXPHOS up-regulation = compensatory stress
+%                 response, not enhanced oxidative capacity
+%         \end{itemize}
+%       \end{block}
+%       \vspace{4pt}
+%       \begin{alertblock}{Classical Model Failure Is Structural}
+%         \small
+%         Standard cross-validation is
+%         \textbf{incompatible with $M \leq 30$}
+%         paired omics designs. The inverse VQE
+%         operates on the full cohort without
+%         held-out splits — immune to fold-level
+%         class depletion by design.
+%       \end{alertblock}
+%     \end{column}
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{The $YYZ$ Operator as Quantum Biomarker}
+%         \small
+%         Recurred in 4/10 experiments with distinct
+%         feature pairs — all encoding the same
+%         biological structure: \\[4pt]
+%         \quad \textit{innate sensing layer}
+%         $\longleftrightarrow$ \textit{metabolic layer}\\[4pt]
+%         This is the \textbf{tryptophan-innate sensing coupling}
+%         that no classical pairwise correlation, no principal
+%         component, and no classical kernel can represent in
+%         a single scalar observable.
+%       \end{block}
+%       \vspace{4pt}
+%       \begin{exampleblock}{Epigenetic Integration}
+%         \small
+%         MTF1, RPTOR, ZNF93, ZNF708 from
+%         GSE304107 methylation context appear
+%         as Pauli term attributions in 6/10
+%         experiments — the quantum search
+%         \textbf{recovers the regulatory layer
+%         without $a$ $priori$ specification}.
+%       \end{exampleblock}
+%     \end{column}
+%   \end{columns}
+% 
+% \end{frame}
+
+%% ===========================================================================
+\section{Conclusiones}
+%% ===========================================================================
+
+\begin{frame}{Conclusiones}
+
+
+\begin{enumerate}
+
+\item Propuesta del \textbf{VQE Inverso} para clasificación y descubrimiento de biomarcadores clínicos.
+
+\item Construcción de clasificadores cuánticos para TB y GR bajo desbalance de clases.
+
+\item Productos científicos:
+      \begin{itemize}
+        \item Artículo JCR: \textit{Variational Quantum Eigensolver for Clinical Biomarker Discovery: A Multi-Qubit Model} (\textit{Axioms}, 2025).
+        \item Preprint internacional (DOI: 10.20944/preprints202511.0978.v1).
+        \item Capítulo de libro: \textit{Variational Quantum Eigensolver for Clinical Biomarker Classification: A Hybrid Quantum-Classical Approach to HIV/TB Co-Infection and Drug Resistance Prediction} (Springer, en prensa).
+      \end{itemize}
+
+\end{enumerate}
+
+
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Trabajo en Desarrollo}
+
+\begin{columns}[T]
+
+\begin{column}{0.48\textwidth}
+
+\begin{block}{Meses 1--3}
+\begin{enumerate}
+    \item \textbf{Validación externa del iVQE} en cohortes independientes de inmunometabolismo VIH--TB y transcriptómica pública.
+
+    \item \textbf{Finalización del manuscrito CUDA-VQE}: simulación clásico--cuántica acelerada mediante GPU NVIDIA/CUDA para arquitecturas VQE multi-qubit.
+
+    \item \textbf{Generalización de la arquitectura}
+          desde los modelos de 1, 2 y 3 qubits hacia un esquema paramétrico de $n$ qubits para clasificación clínica.
+\end{enumerate}
+\end{block}
+
+\end{column}
+
+\begin{column}{0.48\textwidth}
+
+\begin{block}{Meses 4--6}
+\begin{enumerate}
+    \item \textbf{Finalización del manuscrito multi-qubit}
+          con formulación general del iVQE para espacios de Hilbert de dimensión $2^n$.
+
+    \item \textbf{Desarrollo del capítulo Springer}
+          sobre optimización cuántica informada por física, túnel cuántico, modelos Ising/QUBO y simulaciones reproducibles con QuTiP.
+
+    \item \textbf{Integración de resultados en redacción de tesis doctoral.}
+\end{enumerate}
+\end{block}
+
+\end{column}
+
+\end{columns}
+
+\vspace{0.3cm}
+
+% \begin{alertblock}{Productos Esperados al Cierre del Doctorado}
+% \centering
+% 2 manuscritos sometidos + 1 capítulo Springer adicional + tesis doctoral concluida
+% \end{alertblock}
+
+\end{frame}
+
+\begin{frame}{Cronograma}
+
+\scriptsize
+
+\begin{tabular}{p{0.32\linewidth}ccccccccc}
+\toprule
+\textbf{Actividad} &
+S1 &
+S2 &
+S3 &
+S4 &
+S5 &
+S6 &
+S7 &
+S8 &
+\textbf{Estado} \\
+\midrule
+
+Revisión de literatura en IA cuántica,
+VQE y análisis biomédico 
+& \checkmark & \checkmark & & & & & & &
+Completado \\
+
+Selección y curación de cohortes VIH/TB
+& \checkmark & \checkmark & & & & & & &
+Completado \\
+
+Construcción de Hamiltonianos clínicos
+& \checkmark & \checkmark & & & & & & &
+Completado \\
+
+Clasificación clínica mediante iVQE
+(1--3 qubits)
+& \checkmark & \checkmark & & & & & & &
+Artículo JCR \\
+
+Validación externa en cohortes
+de inmunometabolismo VIH/TB
+& & \cellcolor{blue!20} & \cellcolor{blue!20} & & & & & &
+En desarrollo \\
+
+Arquitectura CUDA-VQE
+y simulación GPU
+& & \cellcolor{blue!20} & \cellcolor{blue!20} & & & & & &
+Manuscrito \\
+
+Generalización iVQE
+a $n$ qubits
+& & \cellcolor{green!20} &
+\cellcolor{green!20} &
+&
+& &
+& &
+Manuscrito \\
+
+Integración con modelos Ising-QUBO
+& &
+&
+\cellcolor{green!20} &
+&
+&
+&
+&
+&
+Investigación \\
+
+Integración con modelos Ising-QUBO
+& &
+&
+\cellcolor{green!20} &
+&
+&
+&
+&
+&
+Capítulo Springer \\
+
+Comparación con modelos clásicos,
+QML y aprendizaje profundo
+& &
+&
+&
+\cellcolor{yellow!20} &
+\cellcolor{yellow!20} &
+\cellcolor{yellow!20} &
+& &
+Validación \\
+
+Aplicación a resistencia,
+inmunometabolismo y medicina
+de precisión
+& &
+&
+&
+&
+\cellcolor{yellow!20} &
+\cellcolor{yellow!20} &
+\cellcolor{yellow!20} & &
+Aplicación \\
+
+Redacción de tesis doctoral
+& &
+&
+&
+&
+&
+&
+\cellcolor{red!20} &
+\cellcolor{red!20} &
+Tesis \\
+
+Defensa doctoral
+& &
+&
+&
+&
+&
+&
+&
+\cellcolor{red!20} &
+Meta final \\
+
+\bottomrule
+\end{tabular}
+
+\end{frame}
+
+% \vspace{8pt}
+  % \centering
+  % \begin{tikzpicture}[scale=0.7, every node/.style={font=\small}]
+  %   \node[draw=hivblue, fill=hivblue!10, rounded corners,
+  %         minimum width=3cm, minimum height=0.6cm, align=center]
+  %     (a) at (0,0) {3-qubit GPU-VQE\\(this work)};
+  %   \node[draw=gpugreen, fill=gpugreen!10, rounded corners,
+  %         minimum width=3cm, minimum height=0.6cm, align=center]
+  %     (b) at (4,0) {6-qubit\\multi-omics VQE};
+  %   \node[draw=tbred, fill=tbred!10, rounded corners,
+  %         minimum width=3cm, minimum height=0.6cm, align=center]
+  %     (c) at (8,0) {Real quantum\\hardware deployment};
+  %   \draw[-{Stealth}, thick] (a) -- (b);
+  %   \draw[-{Stealth}, thick] (b) -- (c);
+  % \end{tikzpicture}
+  % 
+% \end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{1.5cm}
+    {\Large\color{hivblue}\textbf{Gracias}}\\[12pt]
+    {\large Análisis de Datos Clínicos del VIH}\\
+    {\large mediante Optimización Cuántica}\\[16pt]
+    \begin{tabular}{ll}
+      \textbf{Repository:} & github.com/juanacu/qvirus \\
+      \textbf{R package:}             & CRAN: \texttt{qvirus} v0.0.6 \\
+      \textbf{Data:}                  & GEO GSE314344, GSE304107 \\
+      
+    \end{tabular}\\[20pt]
+
+    % \begin{block}{\centering One-sentence take-away}
+    %   \centering
+    %   \small
+    %   A GPU-accelerated 3-qubit inverse VQE identifies biologically
+    %   interpretable tripartite quantum operators — $YYZ$, $XIY$, $ZXZ$ —
+    %   that classify \textit{M.tb} co-infection in PLWH macrophages with
+    %   perfect balanced accuracy in under 5 seconds, at $330\times$--$747\times$
+    %   the speed of classical cross-validation that fails structurally at
+    %   this cohort scale.
+    % \end{block}
+
+    \vspace{8pt}
+    \textit{J.\,P.\ Acu\~{n}a-Gonz\'{a}lez}\\
+    CITEDI, Tijuana · Junio, 2026
+  \end{center}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Referencias}
+
+\scriptsize
+
+\begin{thebibliography}{99}
+
+\bibitem{Qiskit}
+Aleksandrowicz, G. et al. (2019).
+\newblock \emph{Qiskit: An Open-Source Framework for Quantum Computing}.
+\newblock Zenodo.
+
+\bibitem{PennyLane}
+Bergholm, V. et al. (2018).
+\newblock \emph{PennyLane: Automatic Differentiation of Hybrid Quantum-Classical Computations}.
+\newblock arXiv:1811.04968.
+
+\bibitem{IBM}
+IBM Quantum (2025).
+\newblock \emph{IBM Quantum Technology}.
+
+\bibitem{Google}
+Google Quantum AI (2025).
+\newblock \emph{Google Quantum AI}.
+
+\bibitem{Azure}
+Microsoft Azure Quantum (2025).
+\newblock \emph{Azure Quantum}.
+
+\bibitem{Braket}
+Amazon Web Services (2024).
+\newblock \emph{Amazon Braket}.
+
+\bibitem{cuQuantum}
+NVIDIA (2025).
+\newblock \emph{cuQuantum SDK}.
+
+\bibitem{Peruzzo2014}
+Peruzzo, A. et al. (2014).
+\newblock \emph{A Variational Eigenvalue Solver on a Photonic Quantum Processor}.
+\newblock Nature Communications 5, 4213.
+
+\bibitem{Baser2022}
+Özlüer Başer, B. (2022).
+\newblock \emph{Analyzing the Competition of HIV-1 Phenotypes with Quantum Game Theory}.
+\newblock Gazi University Journal of Science.
+
+\bibitem{Robert2021}
+Robert, A. et al. (2021).
+\newblock \emph{Resource-Efficient Quantum Algorithm for Protein Folding}.
+\newblock npj Quantum Information.
+
+\bibitem{Casares2022}
+Casares, P.A.M. et al. (2022).
+\newblock \emph{QFold: Quantum Walks and Deep Learning to Solve Protein Folding}.
+\newblock Quantum Science and Technology.
+
+\bibitem{Roosan2025a}
+Roosan, D., Khan, R., Ashakin, M. R., et al. (2025).
+\newblock Bridging Classical Molecular Dynamics and Quantum Foundations for Comprehensive Protein Structural Analysis.
+\newblock \emph{arXiv preprint}.
+
+\bibitem{Roosan2025b}
+Roosan, D., Samrose, S., Khan, R., et al. (2025).
+\newblock Quantum Analysis of Protein-Ligand Binding by Integrating Structural Resolution, Sequence Homology, and Ligand Properties.
+\newblock In \emph{Obesity, Fitness and Wellness Week}.
+
+\bibitem{Roosan2025c}
+Roosan, D., Nirzhor, S., Khan, R., et al. (2025).
+\newblock Integrating Pharmacokinetics and Pharmacodynamics Modeling with Quantum Regression for Predicting Herbal Compound Toxicity.
+\newblock In \emph{World Congress in Computer Science, Computer Engineering and Applied Computing}.
+
+\bibitem{Roosan2025d}
+Roosan, D., Khou, T., Nirzhor, S., et al. (2025).
+\newblock Harnessing Quantum and Liquid Neural Networks for Drug Repurposing in Neurology.
+\newblock In \emph{Advances in Transdisciplinary Engineering}.
+
+\bibitem{Roosan2025f}
+Roosan, D., Nirzhor, S., Khan, R., \& Hai, F. (2025).
+\newblock Quantum Gradient Optimized Drug Repurposing Prototype for Omics Data.
+\newblock In \emph{DATA 2025}, Bilbao, Spain.
+
+\bibitem{Roosan2026}
+Roosan, D., Khan, R., Ashakin, M. R., et al. (2026).
+\newblock Quantum Variational Transformer Model for Enhanced Cancer Classification.
+\newblock In \emph{Proceedings of the 7th International Conference on Industrial Engineering and Artificial Intelligence}.
+
+\bibitem{Roosan2025e}
+Roosan, D., Nirzhor, S., Khan, R., Hai, F., \& Haidar, M. (2025).
+\newblock Quantum Approximate Optimization Algorithm for Spatiotemporal Forecasting of HIV Clusters.
+\newblock In \emph{Proceedings of the 14th International Conference on Data Science, Technology and Applications}, 473--480.
+
+\bibitem{Axioms2025}
+Acuña-González, J.P., Sánchez-Adame, M., Montiel, O.
+\newblock \emph{Variational Quantum Eigensolver for Clinical Biomarker Discovery:
+A Multi-Qubit Model}.
+\newblock Axioms, 2025.
+
+\end{thebibliography}
+
+\end{frame}
+
+\end{document}

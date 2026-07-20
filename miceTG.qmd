@@ -1,0 +1,138 @@
+---
+title: "miceTG"
+format: typst
+editor: visual
+---
+
+Los datos para el análisis de seguimiento longitudinal consisten en dos marcos de datos: vl_3_f2 (carga viral) y cd_3_f3 (recuento de linfocitos CD4), integrados con variables clave de comorbilidad clínica. Ambos conjuntos contienen mediciones repetidas registradas a lo largo del periodo 2018-2024. Los valores faltantes están representados explícitamente como NA.
+
+```{r, message=FALSE, warning=FALSE}
+library(readr)
+library(mice)
+library(VIM)        # marginplot
+library(lattice)    # para gráficos de mice
+cd_3_f3 <- read_csv("cd_3_f3_joined.csv")
+cd_3_f3[,-1]
+vl_3_f2 <- read_csv("vl_3_f2_joined.csv")
+vl_3_f2[,-1]
+vl_3_f2[,c("TB_1", "GR_1")]|>table()
+```
+
+```{r}
+library(dplyr)
+library(qvirus)
+
+data(qphen, package = "qvirus")
+# Asumiendo que la columna de ID en cd_3_f3 se llama "ID"
+cd_3_f3_filtered <- cd_3_f3 %>%
+  filter(ID %in% qphen$id)
+
+vl_3_f2_filtered <- vl_3_f2 %>%
+  filter(ID %in% qphen$id)
+
+# Verificar el resultado
+print(vl_3_f2_filtered$ID)
+```
+
+```{r}
+md.pattern(cd_3_f3_filtered[,-1]) 
+```
+
+```{r}
+md.pattern(vl_3_f2_filtered[,-1]) 
+```
+
+
+```{r}
+# Asegurar que las variables sean numéricas para el plot
+vl_3_f2_filtered$TB_1 <- as.numeric(as.character(vl_3_f2_filtered$TB_1))
+vl_3_f2_filtered$GR_1 <- as.numeric(as.character(vl_3_f2_filtered$GR_1))
+
+# Marginplot sin el parámetro 'trans'
+marginplot(vl_3_f2_filtered[, c("TB_1", "vl_2022_1")], 
+           col = mdc(1:2), pch = 19, 
+           main = "Impacto de TB_1 en la completitud de vl_2022_1")
+
+marginplot(vl_3_f2_filtered[, c("GR_1", "vl_2022_2")], 
+           col = mdc(1:2), pch = 19, 
+           main = "Completitud de VL según estatus de resistencia (GR_1)")
+```
+
+
+```{r}
+# Asegurar que las variables sean numéricas para el plot
+cd_3_f3_filtered$TB_1 <- as.numeric(as.character(cd_3_f3_filtered$TB_1))
+cd_3_f3_filtered$GR_1 <- as.numeric(as.character(cd_3_f3_filtered$GR_1))
+
+# Marginplot sin el parámetro 'trans'
+marginplot(cd_3_f3_filtered[, c("TB_1", "cd_2022_1")], 
+           col = mdc(1:2), pch = 19, 
+           main = "Impacto de TB_1 en la completitud de cd_2022_1")
+
+marginplot(cd_3_f3_filtered[, c("GR_1", "cd_2023_3")], 
+           col = mdc(1:2), pch = 19, 
+           main = "Completitud de CD4 según estatus de resistencia (GR_1)")
+```
+
+
+```{r}
+# Imputación múltiple (ajustando m=50 para mayor precisión)
+cd_dat <- cd_3_f3_filtered[,-1]
+imp_cd <- mice(cd_dat, m=50, seed = 23109)
+```
+
+
+```{r}
+# Ajuste del modelo sobre los datos imputados (ejemplo: cd_2022_1 ~ vl_2021_1 + cd_2021_2)
+fit_long <- with(imp_cd, glm(GR_1 ~ cd_2022_2+cd_2022_3, family = "binomial")) # Ajustar según su hipótesis
+
+# Agrupación de resultados
+pooled_results <- pool(fit_long)
+print(summary(pooled_results))
+```
+
+
+```{r}
+# Extraer la primera base de datos imputada (m=1)
+cd_imputado <- complete(imp_cd, action = 1)
+
+# Si deseas verla junto con el ID original (que eliminaste al crear cd_dat)
+# Puedes unir el ID de la base original:
+cd_3_f3_final <- cbind(ID = cd_3_f3_filtered$ID, cd_imputado)
+
+# Visualizar el resultado
+library(tibble)
+as_tibble(cd_3_f3_final[,-c(1:5)])|> as.data.frame()
+```
+
+
+```{r}
+# Imputación múltiple (ajustando m=50 para mayor precisión)
+vl_dat <- vl_3_f2_filtered[,-1]
+imp_vl <- mice(vl_dat, m=10, seed = 23109, ridge = 0.01)
+```
+
+
+```{r}
+# Ajuste del modelo sobre los datos imputados (ejemplo: cd_2022_1 ~ vl_2021_1 + cd_2021_2)
+fit_long_vl <- with(imp_vl, glm(GR_1 ~ vl_2023_1+vl_2023_2+vl_2023_3, family = "binomial")) # Ajustar según su hipótesis
+
+# Agrupación de resultados
+pooled_results_vl <- pool(fit_long_vl)
+print(summary(pooled_results_vl))
+```
+
+
+
+```{r}
+# Extraer la primera base de datos imputada (m=1)
+vl_imputado <- complete(imp_vl, action = 1)
+
+# Si deseas verla junto con el ID original (que eliminaste al crear cd_dat)
+# Puedes unir el ID de la base original:
+vl_3_f2_final <- cbind(ID = vl_3_f2_filtered$ID, vl_imputado)
+
+# Visualizar el resultado
+library(tibble)
+as_tibble(vl_3_f2_final)|> as.data.frame()
+```

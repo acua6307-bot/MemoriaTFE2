@@ -1,0 +1,1042 @@
+> ejecutar_experimento_cuantico
+function(
+    datos,
+    columna_objetivo = "TB_1",
+    columna_id = "id",
+    nbits = 2,
+    max_iter = 100,
+    shots = 2048,
+    num_terminos_hamiltoniano = 3,
+    over_ratio = 1.0,
+    prop_split = 0.7,
+    semilla = 2026
+) {
+  set.seed(semilla)
+  cat("\n======================================================================\n")
+  cat(sprintf("INICIANDO EXPERIMENTO CUÁNTICO (%d Qubits | %d Shots | %d Iteraciones)\n", nbits, shots, max_iter))
+  cat("======================================================================\n")
+  
+  # ----------------------------------------------------------------------------
+  # 1. PREPARACIÓN Y BALANCEO DE DATOS (TIDYMODELS)
+  # ----------------------------------------------------------------------------
+  datos_limpios <- datos %>%
+    mutate(target_factor = as.factor(!!sym(columna_objetivo)))
+  
+  data_split <- initial_split(datos_limpios, prop = prop_split, strata = target_factor)
+  train_raw  <- training(data_split)
+  test_data  <- testing(data_split)
+  
+  quantum_recipe <- recipe(target_factor ~ ., data = train_raw) %>%
+    update_role(all_of(c(columna_id, columna_objetivo)), new_role = "ID") %>%
+    step_mutate_at(all_numeric_predictors(), fn = ~ as.numeric(scale(.))) %>%
+    step_upsample(target_factor, over_ratio = over_ratio)
+  
+  train_prepped  <- prep(quantum_recipe, training = train_raw)
+  train_balanced <- bake(train_prepped, new_data = NULL)
+  
+  train_features <- train_balanced %>% dplyr::select(-any_of(c(columna_id, columna_objetivo, "target_factor")))
+  train_target   <- as.numeric(as.character(train_balanced$target_factor))
+  
+  test_features  <- test_data %>% dplyr::select(-any_of(c(columna_id, columna_objetivo, "target_factor")))
+  test_target    <- as.numeric(as.character(test_data$target_factor))
+  
+  feature_pool   <- colnames(train_features)
+  num_features_needed <- nbits * 2
+  
+  # ----------------------------------------------------------------------------
+  # 2. FUNCIONES INTERNAS DE COMPUTACIÓN CUÁNTICA EN GPU
+  # ----------------------------------------------------------------------------
+  encode_features_to_angles <- function(feat_matrix, vars) {
+    mat <- feat_matrix %>% dplyr::select(all_of(vars)) %>% as.matrix()
+    angles <- 1 / (1 + exp(-mat)) * pi
+    return(angles)
+  }
+  
+  compute_quantum_scores <- function(feats, vars, paulis, coeffs) {
+    num_patients <- nrow(feats)
+    angles_matrix <- encode_features_to_angles(feats, vars)
+    scores <- numeric(num_patients)
+    
+    for (j in 1:num_patients) {
+      # Paso A: Vector de Estado (Ansatz Fused - libqgates_cuda12)
+      psi_out <- .Call("apply_full_ansatz_fused_cuda", 
+                       as.numeric(angles_matrix[j, ]), 
+                       as.integer(nbits), 
+                       PACKAGE = "libqgates_cuda12")
+      
+      # Paso B: Muestreo estocástico por disparos (libqgates_cuda77)
+      scores[j] <- .Call("compute_hamiltonian_expectation_shots_cuda", 
+                         psi_out, 
+                         as.character(paulis), 
+                         as.numeric(coeffs), 
+                         as.integer(shots), 
+                         PACKAGE = "libqgates_cuda77")
+    }
+    return(scores)
+  }
+  
+  # ----------------------------------------------------------------------------
+  # 3. BUCLE DE ENTRENAMIENTO Y OPTIMIZACIÓN EN GPU
+  # ----------------------------------------------------------------------------
+  best_metrics <- list(balanced_acc = -Inf, sensitivity = 0, specificity = 0, threshold = 0)
+  best_config  <- list()
+  
+  base_paulis <- c("X", "Y", "Z", "I")
+  pauli_pool <- expand.grid(rep(list(base_paulis), nbits)) %>%
+    apply(1, paste, collapse = "") %>%
+    setdiff(paste(rep("I", nbits), collapse = ""))
+  
+  threshold_grid <- seq(-0.8, 0.8, by = 0.05)
+  
+  for (iter in 1:max_iter) {
+    current_vars   <- sample(feature_pool, num_features_needed, replace = FALSE)
+    current_paulis <- sample(pauli_pool, num_terminos_hamiltoniano, replace = FALSE)
+    current_coeffs <- runif(num_terminos_hamiltoniano, -1.0, 1.0)
+    
+    train_scores <- compute_quantum_scores(train_features, current_vars, current_paulis, current_coeffs)
+    
+    for (thresh in threshold_grid) {
+      preds <- ifelse(train_scores >= thresh, 1, 0)
+      cm <- table(Factor = factor(preds, levels = c(0, 1)), Target = factor(train_target, levels = c(0, 1)))
+      
+      sens  <- if(cm[2,2] + cm[1,2] > 0) cm[2,2] / (cm[2,2] + cm[1,2]) else 0
+      spec  <- if(cm[1,1] + cm[2,1] > 0) cm[1,1] / (cm[1,1] + cm[2,1]) else 0
+      b_acc <- (sens + spec) / 2
+      
+      if (b_acc > best_metrics$balanced_acc && sens > 0.1) {
+        best_metrics$balanced_acc <- b_acc
+        best_metrics$sensitivity  <- sens
+        best_metrics$specificity  <- spec
+        best_metrics$threshold    <- thresh
+        
+        best_config <- list(features = current_vars, paulis = current_paulis, coeffs = current_coeffs)
+        
+        cat(sprintf(" -> Iter %03d | Nuevo Mejor B-Acc: %.4f (Sens: %.2f, Spec: %.2f) | Umbral: %.2f\n", 
+                    iter, b_acc, sens, spec, thresh))
+      }
+    }
+  }
+  
+  # ----------------------------------------------------------------------------
+  # 4. EVALUACIÓN FINAL E IMPRESIÓN EXPLÍCITA DE LA MATRIZ DE CONFUSIÓN
+  # ----------------------------------------------------------------------------
+  cat("\n--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---\n")
+  
+  test_scores <- compute_quantum_scores(test_features, best_config$features, best_config$paulis, best_config$coeffs)
+  test_preds  <- ifelse(test_scores >= best_metrics$threshold, 1, 0)
+  
+  # Construcción de la matriz con nombres claros de renglones y columnas
+  matrix_confusion_test <- table(
+    Predicho = factor(test_preds, levels = c(0, 1)), 
+    Real     = factor(test_target, levels = c(0, 1))
+  )
+  
+  # --- NUEVO: IMPRESIÓN DIRECTA EN CONSOLA ---
+  cat("\n==============================================\n")
+  cat("     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   \n")
+  cat("==============================================\n")
+  print(matrix_confusion_test)
+  cat("==============================================\n")
+  
+  test_sens  <- matrix_confusion_test[2,2] / (matrix_confusion_test[2,2] + matrix_confusion_test[1,2])
+  test_spec  <- matrix_confusion_test[1,1] / (matrix_confusion_test[1,1] + matrix_confusion_test[2,1])
+  test_b_acc <- (test_sens + test_spec) / 2
+  
+  cat(sprintf("[RESULTADO FINAL] Test Balanced Accuracy: %.2f%%\n", test_b_acc * 100))
+  cat(sprintf("                  Sensibilidad (Test):   %.2f%%\n", test_sens * 100))
+  cat(sprintf("                  Especificidad (Test):  %.2f%%\n", test_spec * 100))
+  cat("======================================================================\n\n")
+  
+  return(list(
+    configuracion_optima = best_config,
+    umbral_optimo = best_metrics$threshold,
+    metricas_entrenamiento = best_metrics,
+    metricas_test = list(balanced_acc = test_b_acc, sensitivity = test_sens, specificity = test_spec),
+    matriz_confusion_test = matrix_confusion_test
+  ))
+}
+<bytecode: 0x5c3cb9c72648>
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 2,
+  max_iter = 50,    # Modifica este número para probar la profundidad del loop
+  shots = 2048,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 3
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (2 Qubits | 2048 Shots | 50 Iteraciones)
+======================================================================
+Error in datos %>% mutate(target_factor = as.factor(!!sym(columna_objetivo))) : 
+  could not find function "%>%"
+> library(tiduverse)
+Error in library(tiduverse) : there is no package called ‘tiduverse’
+> library(tiyuverse)
+Error in library(tiyuverse) : there is no package called ‘tiyuverse’
+> library(tiyverse)
+Error in library(tiyverse) : there is no package called ‘tiyverse’
+> library(tidyverse)
+Error in library(tidyverse) : there is no package called ‘tidyverse’
+> library(dplyr)
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+> library(rsample)
+> library(parallel)
+> library(qvirus)
+
+Attaching package: ‘qvirus’
+
+The following objects are masked _by_ ‘.GlobalEnv’:
+
+    data_corr, data_enc
+
+The following object is masked from ‘package:base’:
+
+    summary
+
+> dyn.load("libqgates_cuda12.so")
+> dyn.load("libqgates_cuda77.so")
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 2,
+  max_iter = 50,    # Modifica este número para probar la profundidad del loop
+  shots = 2048,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 3
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (2 Qubits | 2048 Shots | 50 Iteraciones)
+======================================================================
+Error in step_upsample(., target_factor, over_ratio = over_ratio) : 
+  could not find function "step_upsample"
+> library(tidymodels)
+── Attaching packages ────────────────────────────────────── tidymodels 1.5.0 ──
+✔ broom        1.0.13     ✔ recipes      1.3.3 
+✔ dials        1.4.3      ✔ tailor       0.1.0 
+✔ ggplot2      4.0.3      ✔ tidyr        1.3.2 
+✔ infer        1.1.0      ✔ tune         2.1.0 
+✔ modeldata    1.5.1      ✔ workflows    1.3.0 
+✔ parsnip      1.6.0      ✔ workflowsets 1.1.1 
+✔ purrr        1.2.2      ✔ yardstick    1.4.0 
+── Conflicts ───────────────────────────────────────── tidymodels_conflicts() ──
+✖ purrr::discard() masks scales::discard()
+✖ dplyr::filter()  masks stats::filter()
+✖ dplyr::lag()     masks stats::lag()
+✖ yardstick::mse() masks qvirus::mse()
+✖ recipes::step()  masks stats::step()
+• Search for functions across packages at https://www.tidymodels.org/find/
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 2,
+  max_iter = 50,    # Modifica este número para probar la profundidad del loop
+  shots = 2048,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 3
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (2 Qubits | 2048 Shots | 50 Iteraciones)
+======================================================================
+Error in step_upsample(., target_factor, over_ratio = over_ratio) : 
+  could not find function "step_upsample"
+> library(themis)
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 2,
+  max_iter = 50,    # Modifica este número para probar la profundidad del loop
+  shots = 2048,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 3
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (2 Qubits | 2048 Shots | 50 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5000 (Sens: 1.00, Spec: 0.00) | Umbral: -0.80
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5042 (Sens: 1.00, Spec: 0.01) | Umbral: -0.15
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5208 (Sens: 1.00, Spec: 0.04) | Umbral: -0.10
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5458 (Sens: 1.00, Spec: 0.09) | Umbral: -0.05
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5625 (Sens: 1.00, Spec: 0.12) | Umbral: 0.35
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.6292 (Sens: 0.99, Spec: 0.27) | Umbral: 0.40
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6333 (Sens: 1.00, Spec: 0.27) | Umbral: -0.45
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6375 (Sens: 1.00, Spec: 0.28) | Umbral: -0.40
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6583 (Sens: 1.00, Spec: 0.32) | Umbral: -0.35
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6667 (Sens: 1.00, Spec: 0.33) | Umbral: -0.30
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6708 (Sens: 1.00, Spec: 0.34) | Umbral: -0.25
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6750 (Sens: 1.00, Spec: 0.35) | Umbral: -0.20
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6792 (Sens: 1.00, Spec: 0.36) | Umbral: -0.05
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6833 (Sens: 1.00, Spec: 0.37) | Umbral: 0.00
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6875 (Sens: 1.00, Spec: 0.38) | Umbral: 0.05
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7083 (Sens: 1.00, Spec: 0.42) | Umbral: 0.10
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7250 (Sens: 1.00, Spec: 0.45) | Umbral: 0.15
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7417 (Sens: 1.00, Spec: 0.48) | Umbral: 0.20
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7750 (Sens: 0.97, Spec: 0.57) | Umbral: 0.25
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8125 (Sens: 1.00, Spec: 0.62) | Umbral: 0.10
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8167 (Sens: 1.00, Spec: 0.63) | Umbral: 0.45
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8250 (Sens: 1.00, Spec: 0.65) | Umbral: 0.50
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8292 (Sens: 1.00, Spec: 0.66) | Umbral: 0.55
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8375 (Sens: 1.00, Spec: 0.68) | Umbral: 0.65
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8417 (Sens: 1.00, Spec: 0.68) | Umbral: 0.70
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 31  2
+       1 19  1
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 47.67%
+                  Sensibilidad (Test):   33.33%
+                  Especificidad (Test):  62.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 3,
+  max_iter = 70,    # Modifica este número para probar la profundidad del loop
+  shots = 2048,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 4
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (3 Qubits | 2048 Shots | 70 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4083 (Sens: 0.66, Spec: 0.16) | Umbral: -0.80
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4167 (Sens: 0.66, Spec: 0.17) | Umbral: -0.45
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4208 (Sens: 0.66, Spec: 0.18) | Umbral: -0.40
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4250 (Sens: 0.66, Spec: 0.19) | Umbral: -0.35
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4292 (Sens: 0.66, Spec: 0.20) | Umbral: -0.25
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4333 (Sens: 0.66, Spec: 0.21) | Umbral: -0.15
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4458 (Sens: 0.66, Spec: 0.23) | Umbral: -0.05
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4833 (Sens: 0.57, Spec: 0.39) | Umbral: 0.00
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5000 (Sens: 1.00, Spec: 0.00) | Umbral: -0.80
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5167 (Sens: 1.00, Spec: 0.03) | Umbral: -0.65
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5208 (Sens: 1.00, Spec: 0.04) | Umbral: -0.60
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5250 (Sens: 1.00, Spec: 0.05) | Umbral: -0.55
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5333 (Sens: 1.00, Spec: 0.07) | Umbral: -0.50
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5500 (Sens: 1.00, Spec: 0.10) | Umbral: -0.45
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5667 (Sens: 0.98, Spec: 0.15) | Umbral: -0.40
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5708 (Sens: 0.61, Spec: 0.53) | Umbral: -0.10
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6125 (Sens: 0.61, Spec: 0.62) | Umbral: -0.05
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6500 (Sens: 0.61, Spec: 0.69) | Umbral: 0.00
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6667 (Sens: 0.61, Spec: 0.72) | Umbral: 0.05
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6792 (Sens: 0.61, Spec: 0.75) | Umbral: 0.10
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7083 (Sens: 0.60, Spec: 0.82) | Umbral: 0.15
+ -> Iter 005 | Nuevo Mejor B-Acc: 0.7250 (Sens: 1.00, Spec: 0.45) | Umbral: 0.15
+ -> Iter 005 | Nuevo Mejor B-Acc: 0.7417 (Sens: 1.00, Spec: 0.48) | Umbral: 0.20
+ -> Iter 013 | Nuevo Mejor B-Acc: 0.7583 (Sens: 1.00, Spec: 0.52) | Umbral: 0.10
+ -> Iter 013 | Nuevo Mejor B-Acc: 0.7667 (Sens: 1.00, Spec: 0.53) | Umbral: 0.15
+ -> Iter 013 | Nuevo Mejor B-Acc: 0.7708 (Sens: 1.00, Spec: 0.54) | Umbral: 0.20
+ -> Iter 014 | Nuevo Mejor B-Acc: 0.7875 (Sens: 0.99, Spec: 0.58) | Umbral: -0.10
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 50  2
+       1  0  1
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 66.67%
+                  Sensibilidad (Test):   33.33%
+                  Especificidad (Test):  100.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 2,
+  max_iter = 70,    # Modifica este número para probar la profundidad del loop
+  shots = 2048,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 3
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (2 Qubits | 2048 Shots | 70 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5000 (Sens: 1.00, Spec: 0.00) | Umbral: -0.80
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5042 (Sens: 1.00, Spec: 0.01) | Umbral: -0.15
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5208 (Sens: 1.00, Spec: 0.04) | Umbral: -0.10
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5458 (Sens: 1.00, Spec: 0.09) | Umbral: -0.05
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5625 (Sens: 1.00, Spec: 0.12) | Umbral: 0.35
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.6292 (Sens: 0.99, Spec: 0.27) | Umbral: 0.40
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6333 (Sens: 1.00, Spec: 0.27) | Umbral: -0.45
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6375 (Sens: 1.00, Spec: 0.28) | Umbral: -0.40
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6583 (Sens: 1.00, Spec: 0.32) | Umbral: -0.35
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6667 (Sens: 1.00, Spec: 0.33) | Umbral: -0.30
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6708 (Sens: 1.00, Spec: 0.34) | Umbral: -0.25
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6750 (Sens: 1.00, Spec: 0.35) | Umbral: -0.20
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6792 (Sens: 1.00, Spec: 0.36) | Umbral: -0.05
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6833 (Sens: 1.00, Spec: 0.37) | Umbral: 0.00
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6875 (Sens: 1.00, Spec: 0.38) | Umbral: 0.05
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7083 (Sens: 1.00, Spec: 0.42) | Umbral: 0.10
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7250 (Sens: 1.00, Spec: 0.45) | Umbral: 0.15
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7417 (Sens: 1.00, Spec: 0.48) | Umbral: 0.20
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7750 (Sens: 0.97, Spec: 0.57) | Umbral: 0.25
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8125 (Sens: 1.00, Spec: 0.62) | Umbral: 0.10
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8167 (Sens: 1.00, Spec: 0.63) | Umbral: 0.45
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8250 (Sens: 1.00, Spec: 0.65) | Umbral: 0.50
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8292 (Sens: 1.00, Spec: 0.66) | Umbral: 0.55
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8375 (Sens: 1.00, Spec: 0.68) | Umbral: 0.65
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8417 (Sens: 1.00, Spec: 0.68) | Umbral: 0.70
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 31  2
+       1 19  1
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 47.67%
+                  Sensibilidad (Test):   33.33%
+                  Especificidad (Test):  62.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 2,
+  max_iter = 100,    # Modifica este número para probar la profundidad del loop
+  shots = 2048,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 3
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (2 Qubits | 2048 Shots | 100 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5000 (Sens: 1.00, Spec: 0.00) | Umbral: -0.80
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5042 (Sens: 1.00, Spec: 0.01) | Umbral: -0.15
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5208 (Sens: 1.00, Spec: 0.04) | Umbral: -0.10
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5458 (Sens: 1.00, Spec: 0.09) | Umbral: -0.05
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5625 (Sens: 1.00, Spec: 0.12) | Umbral: 0.35
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.6292 (Sens: 0.99, Spec: 0.27) | Umbral: 0.40
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6333 (Sens: 1.00, Spec: 0.27) | Umbral: -0.45
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6375 (Sens: 1.00, Spec: 0.28) | Umbral: -0.40
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6583 (Sens: 1.00, Spec: 0.32) | Umbral: -0.35
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6667 (Sens: 1.00, Spec: 0.33) | Umbral: -0.30
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6708 (Sens: 1.00, Spec: 0.34) | Umbral: -0.25
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6750 (Sens: 1.00, Spec: 0.35) | Umbral: -0.20
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6792 (Sens: 1.00, Spec: 0.36) | Umbral: -0.05
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6833 (Sens: 1.00, Spec: 0.37) | Umbral: 0.00
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6875 (Sens: 1.00, Spec: 0.38) | Umbral: 0.05
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7083 (Sens: 1.00, Spec: 0.42) | Umbral: 0.10
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7250 (Sens: 1.00, Spec: 0.45) | Umbral: 0.15
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7417 (Sens: 1.00, Spec: 0.48) | Umbral: 0.20
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.7750 (Sens: 0.97, Spec: 0.57) | Umbral: 0.25
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8125 (Sens: 1.00, Spec: 0.62) | Umbral: 0.10
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8167 (Sens: 1.00, Spec: 0.63) | Umbral: 0.45
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8250 (Sens: 1.00, Spec: 0.65) | Umbral: 0.50
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8292 (Sens: 1.00, Spec: 0.66) | Umbral: 0.55
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8375 (Sens: 1.00, Spec: 0.68) | Umbral: 0.65
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.8417 (Sens: 1.00, Spec: 0.68) | Umbral: 0.70
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 31  2
+       1 19  1
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 47.67%
+                  Sensibilidad (Test):   33.33%
+                  Especificidad (Test):  62.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 2,
+  max_iter = 150,    # Modifica este número para probar la profundidad del loop
+  shots = 2048,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 2
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (2 Qubits | 2048 Shots | 150 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5042 (Sens: 1.00, Spec: 0.01) | Umbral: -0.80
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5125 (Sens: 1.00, Spec: 0.03) | Umbral: -0.30
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5167 (Sens: 1.00, Spec: 0.03) | Umbral: -0.25
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5333 (Sens: 1.00, Spec: 0.07) | Umbral: -0.20
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5375 (Sens: 1.00, Spec: 0.07) | Umbral: -0.15
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5583 (Sens: 1.00, Spec: 0.12) | Umbral: -0.10
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6000 (Sens: 1.00, Spec: 0.20) | Umbral: -0.05
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.6083 (Sens: 0.61, Spec: 0.61) | Umbral: -0.25
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.6125 (Sens: 0.61, Spec: 0.62) | Umbral: 0.05
+ -> Iter 007 | Nuevo Mejor B-Acc: 0.6375 (Sens: 1.00, Spec: 0.28) | Umbral: -0.05
+ -> Iter 009 | Nuevo Mejor B-Acc: 0.6458 (Sens: 1.00, Spec: 0.29) | Umbral: 0.15
+ -> Iter 009 | Nuevo Mejor B-Acc: 0.6875 (Sens: 1.00, Spec: 0.38) | Umbral: 0.20
+ -> Iter 014 | Nuevo Mejor B-Acc: 0.7000 (Sens: 0.99, Spec: 0.41) | Umbral: 0.55
+ -> Iter 021 | Nuevo Mejor B-Acc: 0.7167 (Sens: 1.00, Spec: 0.43) | Umbral: 0.05
+ -> Iter 021 | Nuevo Mejor B-Acc: 0.7208 (Sens: 0.90, Spec: 0.54) | Umbral: 0.10
+ -> Iter 027 | Nuevo Mejor B-Acc: 0.8042 (Sens: 1.00, Spec: 0.61) | Umbral: -0.70
+ -> Iter 027 | Nuevo Mejor B-Acc: 0.8083 (Sens: 0.99, Spec: 0.62) | Umbral: -0.65
+ -> Iter 089 | Nuevo Mejor B-Acc: 0.8167 (Sens: 1.00, Spec: 0.63) | Umbral: 0.05
+ -> Iter 089 | Nuevo Mejor B-Acc: 0.8250 (Sens: 1.00, Spec: 0.65) | Umbral: 0.10
+ -> Iter 089 | Nuevo Mejor B-Acc: 0.8292 (Sens: 1.00, Spec: 0.66) | Umbral: 0.20
+ -> Iter 089 | Nuevo Mejor B-Acc: 0.8333 (Sens: 1.00, Spec: 0.67) | Umbral: 0.25
+ -> Iter 089 | Nuevo Mejor B-Acc: 0.8375 (Sens: 1.00, Spec: 0.68) | Umbral: 0.30
+ -> Iter 089 | Nuevo Mejor B-Acc: 0.8417 (Sens: 1.00, Spec: 0.68) | Umbral: 0.35
+ -> Iter 089 | Nuevo Mejor B-Acc: 0.8458 (Sens: 1.00, Spec: 0.69) | Umbral: 0.40
+ -> Iter 089 | Nuevo Mejor B-Acc: 0.8542 (Sens: 0.99, Spec: 0.72) | Umbral: 0.45
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 31  2
+       1 19  1
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 47.67%
+                  Sensibilidad (Test):   33.33%
+                  Especificidad (Test):  62.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 3,
+  max_iter = 250,    # Modifica este número para probar la profundidad del loop
+  shots = 2048,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 3
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (3 Qubits | 2048 Shots | 250 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5000 (Sens: 1.00, Spec: 0.00) | Umbral: -0.80
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5125 (Sens: 0.34, Spec: 0.68) | Umbral: -0.15
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5167 (Sens: 0.34, Spec: 0.69) | Umbral: -0.10
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5792 (Sens: 0.34, Spec: 0.82) | Umbral: -0.05
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5833 (Sens: 0.31, Spec: 0.86) | Umbral: 0.00
+ -> Iter 005 | Nuevo Mejor B-Acc: 0.6042 (Sens: 1.00, Spec: 0.21) | Umbral: -0.35
+ -> Iter 005 | Nuevo Mejor B-Acc: 0.7167 (Sens: 0.97, Spec: 0.46) | Umbral: -0.30
+ -> Iter 006 | Nuevo Mejor B-Acc: 0.7458 (Sens: 1.00, Spec: 0.49) | Umbral: -0.50
+ -> Iter 006 | Nuevo Mejor B-Acc: 0.7500 (Sens: 1.00, Spec: 0.50) | Umbral: -0.45
+ -> Iter 006 | Nuevo Mejor B-Acc: 0.7542 (Sens: 1.00, Spec: 0.51) | Umbral: -0.30
+ -> Iter 006 | Nuevo Mejor B-Acc: 0.7583 (Sens: 1.00, Spec: 0.52) | Umbral: -0.25
+ -> Iter 024 | Nuevo Mejor B-Acc: 0.7625 (Sens: 1.00, Spec: 0.53) | Umbral: -0.15
+ -> Iter 049 | Nuevo Mejor B-Acc: 0.8500 (Sens: 0.99, Spec: 0.71) | Umbral: 0.05
+ -> Iter 235 | Nuevo Mejor B-Acc: 0.8625 (Sens: 1.00, Spec: 0.72) | Umbral: 0.25
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 48  3
+       1  2  0
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 48.00%
+                  Sensibilidad (Test):   0.00%
+                  Especificidad (Test):  96.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 4,
+  max_iter = 350,    # Modifica este número para probar la profundidad del loop
+  shots = 1024,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 4
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (4 Qubits | 1024 Shots | 350 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.3667 (Sens: 0.64, Spec: 0.09) | Umbral: -0.80
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4083 (Sens: 0.34, Spec: 0.47) | Umbral: -0.30
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4167 (Sens: 0.34, Spec: 0.49) | Umbral: -0.25
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4333 (Sens: 0.34, Spec: 0.53) | Umbral: -0.20
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4417 (Sens: 0.34, Spec: 0.54) | Umbral: -0.15
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4583 (Sens: 0.34, Spec: 0.57) | Umbral: -0.10
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5000 (Sens: 1.00, Spec: 0.00) | Umbral: -0.80
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5125 (Sens: 1.00, Spec: 0.03) | Umbral: -0.45
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5208 (Sens: 1.00, Spec: 0.04) | Umbral: -0.40
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5333 (Sens: 1.00, Spec: 0.07) | Umbral: -0.30
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5417 (Sens: 1.00, Spec: 0.08) | Umbral: -0.25
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5458 (Sens: 1.00, Spec: 0.09) | Umbral: -0.20
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5542 (Sens: 1.00, Spec: 0.11) | Umbral: 0.15
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5708 (Sens: 1.00, Spec: 0.14) | Umbral: 0.20
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.5792 (Sens: 1.00, Spec: 0.16) | Umbral: -0.35
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6042 (Sens: 1.00, Spec: 0.21) | Umbral: -0.30
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6167 (Sens: 1.00, Spec: 0.23) | Umbral: -0.25
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6500 (Sens: 1.00, Spec: 0.30) | Umbral: -0.20
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6708 (Sens: 1.00, Spec: 0.34) | Umbral: -0.15
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6792 (Sens: 1.00, Spec: 0.36) | Umbral: -0.10
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6875 (Sens: 1.00, Spec: 0.38) | Umbral: -0.05
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.7000 (Sens: 1.00, Spec: 0.40) | Umbral: 0.05
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.7458 (Sens: 1.00, Spec: 0.49) | Umbral: 0.10
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.7750 (Sens: 0.98, Spec: 0.57) | Umbral: 0.15
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.7750 (Sens: 0.88, Spec: 0.68) | Umbral: 0.20
+ -> Iter 025 | Nuevo Mejor B-Acc: 0.7958 (Sens: 0.99, Spec: 0.60) | Umbral: 0.35
+ -> Iter 060 | Nuevo Mejor B-Acc: 0.8000 (Sens: 1.00, Spec: 0.60) | Umbral: -0.15
+ -> Iter 060 | Nuevo Mejor B-Acc: 0.8292 (Sens: 1.00, Spec: 0.66) | Umbral: -0.10
+ -> Iter 060 | Nuevo Mejor B-Acc: 0.8375 (Sens: 0.97, Spec: 0.70) | Umbral: -0.05
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 49  2
+       1  1  1
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 65.67%
+                  Sensibilidad (Test):   33.33%
+                  Especificidad (Test):  98.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 4,
+  max_iter = 550,    # Modifica este número para probar la profundidad del loop
+  shots = 2048,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 4
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (4 Qubits | 2048 Shots | 550 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4000 (Sens: 0.71, Spec: 0.09) | Umbral: -0.80
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4083 (Sens: 0.34, Spec: 0.47) | Umbral: -0.30
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4292 (Sens: 0.34, Spec: 0.52) | Umbral: -0.25
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4375 (Sens: 0.34, Spec: 0.53) | Umbral: -0.20
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4500 (Sens: 0.34, Spec: 0.56) | Umbral: -0.15
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.4667 (Sens: 0.34, Spec: 0.59) | Umbral: -0.10
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5000 (Sens: 1.00, Spec: 0.00) | Umbral: -0.80
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5542 (Sens: 0.99, Spec: 0.12) | Umbral: -0.25
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5667 (Sens: 0.88, Spec: 0.25) | Umbral: -0.20
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.5708 (Sens: 1.00, Spec: 0.14) | Umbral: -0.10
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.5833 (Sens: 0.97, Spec: 0.19) | Umbral: 0.00
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.6000 (Sens: 1.00, Spec: 0.20) | Umbral: -0.05
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.6542 (Sens: 1.00, Spec: 0.31) | Umbral: 0.00
+ -> Iter 006 | Nuevo Mejor B-Acc: 0.7000 (Sens: 1.00, Spec: 0.40) | Umbral: 0.10
+ -> Iter 006 | Nuevo Mejor B-Acc: 0.7458 (Sens: 1.00, Spec: 0.49) | Umbral: 0.15
+ -> Iter 006 | Nuevo Mejor B-Acc: 0.8083 (Sens: 0.97, Spec: 0.65) | Umbral: 0.20
+ -> Iter 028 | Nuevo Mejor B-Acc: 0.8125 (Sens: 1.00, Spec: 0.62) | Umbral: -0.05
+ -> Iter 028 | Nuevo Mejor B-Acc: 0.8500 (Sens: 1.00, Spec: 0.70) | Umbral: 0.00
+ -> Iter 028 | Nuevo Mejor B-Acc: 0.8750 (Sens: 1.00, Spec: 0.75) | Umbral: 0.05
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 31  2
+       1 19  1
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 47.67%
+                  Sensibilidad (Test):   33.33%
+                  Especificidad (Test):  62.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 4,
+  max_iter = 750,    # Modifica este número para probar la profundidad del loop
+  shots = 4096,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 5
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (4 Qubits | 4096 Shots | 750 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5042 (Sens: 1.00, Spec: 0.01) | Umbral: -0.80
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5125 (Sens: 1.00, Spec: 0.03) | Umbral: -0.45
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5208 (Sens: 1.00, Spec: 0.04) | Umbral: -0.40
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5250 (Sens: 1.00, Spec: 0.05) | Umbral: -0.35
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5500 (Sens: 1.00, Spec: 0.10) | Umbral: -0.25
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5542 (Sens: 1.00, Spec: 0.11) | Umbral: -0.20
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5625 (Sens: 1.00, Spec: 0.12) | Umbral: -0.15
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5667 (Sens: 1.00, Spec: 0.13) | Umbral: -0.10
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.5708 (Sens: 1.00, Spec: 0.14) | Umbral: -0.10
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6083 (Sens: 0.66, Spec: 0.56) | Umbral: 0.20
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6125 (Sens: 0.66, Spec: 0.57) | Umbral: 0.25
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6417 (Sens: 0.65, Spec: 0.63) | Umbral: 0.30
+ -> Iter 010 | Nuevo Mejor B-Acc: 0.6750 (Sens: 1.00, Spec: 0.35) | Umbral: -0.45
+ -> Iter 010 | Nuevo Mejor B-Acc: 0.7042 (Sens: 1.00, Spec: 0.41) | Umbral: -0.40
+ -> Iter 010 | Nuevo Mejor B-Acc: 0.7417 (Sens: 1.00, Spec: 0.48) | Umbral: -0.35
+ -> Iter 010 | Nuevo Mejor B-Acc: 0.7667 (Sens: 1.00, Spec: 0.53) | Umbral: -0.30
+ -> Iter 010 | Nuevo Mejor B-Acc: 0.7750 (Sens: 1.00, Spec: 0.55) | Umbral: -0.25
+ -> Iter 010 | Nuevo Mejor B-Acc: 0.8000 (Sens: 1.00, Spec: 0.60) | Umbral: -0.20
+ -> Iter 045 | Nuevo Mejor B-Acc: 0.8125 (Sens: 1.00, Spec: 0.62) | Umbral: 0.25
+ -> Iter 045 | Nuevo Mejor B-Acc: 0.8167 (Sens: 1.00, Spec: 0.63) | Umbral: 0.30
+ -> Iter 045 | Nuevo Mejor B-Acc: 0.8250 (Sens: 1.00, Spec: 0.65) | Umbral: 0.35
+ -> Iter 049 | Nuevo Mejor B-Acc: 0.8417 (Sens: 1.00, Spec: 0.68) | Umbral: 0.20
+ -> Iter 070 | Nuevo Mejor B-Acc: 0.8583 (Sens: 1.00, Spec: 0.72) | Umbral: 0.65
+ -> Iter 332 | Nuevo Mejor B-Acc: 0.8625 (Sens: 1.00, Spec: 0.72) | Umbral: 0.15
+ -> Iter 332 | Nuevo Mejor B-Acc: 0.8917 (Sens: 1.00, Spec: 0.78) | Umbral: 0.20
+ -> Iter 332 | Nuevo Mejor B-Acc: 0.9292 (Sens: 1.00, Spec: 0.86) | Umbral: 0.25
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 50  3
+       1  0  0
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 50.00%
+                  Sensibilidad (Test):   0.00%
+                  Especificidad (Test):  100.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 5,
+  max_iter = 850,    # Modifica este número para probar la profundidad del loop
+  shots = 4096,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 5
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (5 Qubits | 4096 Shots | 850 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5000 (Sens: 1.00, Spec: 0.00) | Umbral: -0.80
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5625 (Sens: 0.66, Spec: 0.47) | Umbral: 0.15
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5667 (Sens: 0.63, Spec: 0.50) | Umbral: 0.20
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.6000 (Sens: 1.00, Spec: 0.20) | Umbral: -0.30
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.6167 (Sens: 1.00, Spec: 0.23) | Umbral: -0.25
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.6292 (Sens: 1.00, Spec: 0.26) | Umbral: -0.20
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.6417 (Sens: 1.00, Spec: 0.28) | Umbral: -0.10
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.6458 (Sens: 1.00, Spec: 0.29) | Umbral: -0.05
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.6917 (Sens: 1.00, Spec: 0.38) | Umbral: 0.00
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.7333 (Sens: 0.66, Spec: 0.81) | Umbral: 0.20
+ -> Iter 014 | Nuevo Mejor B-Acc: 0.7750 (Sens: 1.00, Spec: 0.55) | Umbral: -0.55
+ -> Iter 014 | Nuevo Mejor B-Acc: 0.7833 (Sens: 1.00, Spec: 0.57) | Umbral: -0.50
+ -> Iter 014 | Nuevo Mejor B-Acc: 0.7875 (Sens: 1.00, Spec: 0.57) | Umbral: -0.45
+ -> Iter 014 | Nuevo Mejor B-Acc: 0.7917 (Sens: 1.00, Spec: 0.58) | Umbral: -0.40
+ -> Iter 014 | Nuevo Mejor B-Acc: 0.8167 (Sens: 1.00, Spec: 0.63) | Umbral: -0.35
+ -> Iter 014 | Nuevo Mejor B-Acc: 0.8250 (Sens: 1.00, Spec: 0.65) | Umbral: -0.30
+ -> Iter 070 | Nuevo Mejor B-Acc: 0.8333 (Sens: 1.00, Spec: 0.67) | Umbral: -0.05
+ -> Iter 230 | Nuevo Mejor B-Acc: 0.8542 (Sens: 1.00, Spec: 0.71) | Umbral: 0.05
+ -> Iter 237 | Nuevo Mejor B-Acc: 0.8750 (Sens: 0.98, Spec: 0.77) | Umbral: -0.40
+ -> Iter 787 | Nuevo Mejor B-Acc: 0.8917 (Sens: 1.00, Spec: 0.78) | Umbral: -0.05
+ -> Iter 849 | Nuevo Mejor B-Acc: 0.9083 (Sens: 1.00, Spec: 0.82) | Umbral: 0.15
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 50  3
+       1  0  0
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 50.00%
+                  Sensibilidad (Test):   0.00%
+                  Especificidad (Test):  100.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 2,
+  max_iter = 850,    # Modifica este número para probar la profundidad del loop
+  shots = 4096,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 5
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (2 Qubits | 4096 Shots | 850 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5000 (Sens: 1.00, Spec: 0.00) | Umbral: -0.80
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5042 (Sens: 1.00, Spec: 0.01) | Umbral: -0.75
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5125 (Sens: 1.00, Spec: 0.03) | Umbral: -0.65
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5208 (Sens: 1.00, Spec: 0.04) | Umbral: -0.60
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5333 (Sens: 1.00, Spec: 0.07) | Umbral: -0.50
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5375 (Sens: 0.33, Spec: 0.74) | Umbral: 0.20
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.5583 (Sens: 1.00, Spec: 0.12) | Umbral: 0.10
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.5667 (Sens: 1.00, Spec: 0.13) | Umbral: 0.20
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.5708 (Sens: 1.00, Spec: 0.14) | Umbral: 0.30
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.5792 (Sens: 1.00, Spec: 0.16) | Umbral: 0.35
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.5917 (Sens: 1.00, Spec: 0.18) | Umbral: 0.40
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.5958 (Sens: 1.00, Spec: 0.19) | Umbral: 0.50
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6083 (Sens: 1.00, Spec: 0.22) | Umbral: 0.55
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6167 (Sens: 1.00, Spec: 0.23) | Umbral: 0.60
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6208 (Sens: 0.97, Spec: 0.27) | Umbral: 0.65
+ -> Iter 005 | Nuevo Mejor B-Acc: 0.6583 (Sens: 0.99, Spec: 0.33) | Umbral: 0.10
+ -> Iter 006 | Nuevo Mejor B-Acc: 0.6625 (Sens: 1.00, Spec: 0.33) | Umbral: -0.20
+ -> Iter 006 | Nuevo Mejor B-Acc: 0.6667 (Sens: 1.00, Spec: 0.33) | Umbral: -0.15
+ -> Iter 006 | Nuevo Mejor B-Acc: 0.6792 (Sens: 1.00, Spec: 0.36) | Umbral: -0.10
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.6917 (Sens: 1.00, Spec: 0.38) | Umbral: -0.10
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.7083 (Sens: 1.00, Spec: 0.42) | Umbral: -0.05
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.7167 (Sens: 1.00, Spec: 0.43) | Umbral: 0.00
+ -> Iter 015 | Nuevo Mejor B-Acc: 0.7250 (Sens: 0.97, Spec: 0.47) | Umbral: 0.05
+ -> Iter 018 | Nuevo Mejor B-Acc: 0.7292 (Sens: 1.00, Spec: 0.46) | Umbral: -0.25
+ -> Iter 018 | Nuevo Mejor B-Acc: 0.7875 (Sens: 1.00, Spec: 0.57) | Umbral: -0.20
+ -> Iter 018 | Nuevo Mejor B-Acc: 0.8125 (Sens: 1.00, Spec: 0.62) | Umbral: -0.15
+ -> Iter 035 | Nuevo Mejor B-Acc: 0.8208 (Sens: 0.93, Spec: 0.72) | Umbral: -0.55
+ -> Iter 036 | Nuevo Mejor B-Acc: 0.8292 (Sens: 1.00, Spec: 0.66) | Umbral: -0.35
+ -> Iter 036 | Nuevo Mejor B-Acc: 0.8458 (Sens: 0.99, Spec: 0.70) | Umbral: -0.30
+ -> Iter 531 | Nuevo Mejor B-Acc: 0.8500 (Sens: 1.00, Spec: 0.70) | Umbral: -0.30
+ -> Iter 756 | Nuevo Mejor B-Acc: 0.8625 (Sens: 1.00, Spec: 0.72) | Umbral: 0.45
+ -> Iter 816 | Nuevo Mejor B-Acc: 0.8875 (Sens: 1.00, Spec: 0.78) | Umbral: 0.15
+ -> Iter 816 | Nuevo Mejor B-Acc: 0.9000 (Sens: 1.00, Spec: 0.80) | Umbral: 0.20
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 41  2
+       1  9  1
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 57.67%
+                  Sensibilidad (Test):   33.33%
+                  Especificidad (Test):  82.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 2,
+  max_iter = 850,    # Modifica este número para probar la profundidad del loop
+  shots = 4096,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 4
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (2 Qubits | 4096 Shots | 850 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5000 (Sens: 1.00, Spec: 0.00) | Umbral: -0.80
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5708 (Sens: 0.98, Spec: 0.16) | Umbral: -0.05
+ -> Iter 005 | Nuevo Mejor B-Acc: 0.5792 (Sens: 0.39, Spec: 0.77) | Umbral: -0.40
+ -> Iter 007 | Nuevo Mejor B-Acc: 0.6000 (Sens: 1.00, Spec: 0.20) | Umbral: -0.40
+ -> Iter 007 | Nuevo Mejor B-Acc: 0.6167 (Sens: 1.00, Spec: 0.23) | Umbral: -0.35
+ -> Iter 007 | Nuevo Mejor B-Acc: 0.6542 (Sens: 1.00, Spec: 0.31) | Umbral: -0.30
+ -> Iter 007 | Nuevo Mejor B-Acc: 0.6917 (Sens: 1.00, Spec: 0.38) | Umbral: -0.25
+ -> Iter 007 | Nuevo Mejor B-Acc: 0.6958 (Sens: 1.00, Spec: 0.39) | Umbral: -0.10
+ -> Iter 007 | Nuevo Mejor B-Acc: 0.7083 (Sens: 1.00, Spec: 0.42) | Umbral: -0.05
+ -> Iter 007 | Nuevo Mejor B-Acc: 0.7458 (Sens: 1.00, Spec: 0.49) | Umbral: 0.00
+ -> Iter 007 | Nuevo Mejor B-Acc: 0.7958 (Sens: 1.00, Spec: 0.59) | Umbral: 0.05
+ -> Iter 082 | Nuevo Mejor B-Acc: 0.8125 (Sens: 1.00, Spec: 0.62) | Umbral: 0.20
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.8167 (Sens: 1.00, Spec: 0.63) | Umbral: -0.20
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.8208 (Sens: 1.00, Spec: 0.64) | Umbral: -0.15
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.8292 (Sens: 1.00, Spec: 0.66) | Umbral: -0.05
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.8375 (Sens: 1.00, Spec: 0.68) | Umbral: 0.00
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.8458 (Sens: 1.00, Spec: 0.69) | Umbral: 0.05
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.8583 (Sens: 1.00, Spec: 0.72) | Umbral: 0.10
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.8667 (Sens: 1.00, Spec: 0.73) | Umbral: 0.15
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.8708 (Sens: 1.00, Spec: 0.74) | Umbral: 0.20
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.8750 (Sens: 1.00, Spec: 0.75) | Umbral: 0.25
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.8792 (Sens: 1.00, Spec: 0.76) | Umbral: 0.30
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.8917 (Sens: 1.00, Spec: 0.78) | Umbral: 0.50
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.8958 (Sens: 1.00, Spec: 0.79) | Umbral: 0.55
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.9042 (Sens: 1.00, Spec: 0.81) | Umbral: 0.60
+ -> Iter 083 | Nuevo Mejor B-Acc: 0.9125 (Sens: 1.00, Spec: 0.82) | Umbral: 0.65
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 50  3
+       1  0  0
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 50.00%
+                  Sensibilidad (Test):   0.00%
+                  Especificidad (Test):  100.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 2,
+  max_iter = 1050,    # Modifica este número para probar la profundidad del loop
+                                                             
+  shots = 4096,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 6
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (2 Qubits | 4096 Shots | 1050 Iteraciones)
+======================================================================
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.3875 (Sens: 0.48, Spec: 0.29) | Umbral: -0.80
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.4125 (Sens: 0.34, Spec: 0.48) | Umbral: -0.65
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.4250 (Sens: 0.34, Spec: 0.51) | Umbral: -0.60
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.4625 (Sens: 0.34, Spec: 0.58) | Umbral: -0.55
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.4917 (Sens: 0.34, Spec: 0.64) | Umbral: -0.50
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5125 (Sens: 0.34, Spec: 0.68) | Umbral: -0.45
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5375 (Sens: 0.34, Spec: 0.73) | Umbral: -0.40
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5417 (Sens: 0.34, Spec: 0.74) | Umbral: -0.35
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5500 (Sens: 0.34, Spec: 0.76) | Umbral: -0.30
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5542 (Sens: 0.34, Spec: 0.77) | Umbral: -0.20
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5625 (Sens: 0.34, Spec: 0.78) | Umbral: -0.15
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.5917 (Sens: 0.66, Spec: 0.53) | Umbral: 0.20
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6167 (Sens: 0.66, Spec: 0.57) | Umbral: 0.25
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.7125 (Sens: 0.66, Spec: 0.77) | Umbral: 0.30
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.7375 (Sens: 0.66, Spec: 0.82) | Umbral: 0.35
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.7417 (Sens: 0.66, Spec: 0.82) | Umbral: 0.50
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.7458 (Sens: 0.66, Spec: 0.83) | Umbral: 0.60
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.7500 (Sens: 0.66, Spec: 0.84) | Umbral: 0.70
+ -> Iter 010 | Nuevo Mejor B-Acc: 0.8167 (Sens: 1.00, Spec: 0.63) | Umbral: -0.15
+ -> Iter 010 | Nuevo Mejor B-Acc: 0.8208 (Sens: 1.00, Spec: 0.64) | Umbral: -0.10
+ -> Iter 200 | Nuevo Mejor B-Acc: 0.8333 (Sens: 1.00, Spec: 0.67) | Umbral: -0.15
+ -> Iter 200 | Nuevo Mejor B-Acc: 0.8458 (Sens: 1.00, Spec: 0.69) | Umbral: -0.10
+ -> Iter 533 | Nuevo Mejor B-Acc: 0.8542 (Sens: 1.00, Spec: 0.71) | Umbral: 0.40
+ -> Iter 533 | Nuevo Mejor B-Acc: 0.8708 (Sens: 1.00, Spec: 0.74) | Umbral: 0.45
+ -> Iter 584 | Nuevo Mejor B-Acc: 0.8792 (Sens: 1.00, Spec: 0.76) | Umbral: 0.55
+ -> Iter 584 | Nuevo Mejor B-Acc: 0.9000 (Sens: 0.99, Spec: 0.81) | Umbral: 0.60
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 50  3
+       1  0  0
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 50.00%
+                  Sensibilidad (Test):   0.00%
+                  Especificidad (Test):  100.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 2,
+  max_iter = 1150,    # Modifica este número para probar la profundidad del loop
+                                                             
+  shots = 4096,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 3
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (2 Qubits | 4096 Shots | 1150 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5000 (Sens: 1.00, Spec: 0.00) | Umbral: -0.80
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5042 (Sens: 1.00, Spec: 0.01) | Umbral: -0.15
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5458 (Sens: 1.00, Spec: 0.09) | Umbral: -0.05
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5500 (Sens: 1.00, Spec: 0.10) | Umbral: 0.35
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.6458 (Sens: 1.00, Spec: 0.29) | Umbral: 0.40
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.6583 (Sens: 1.00, Spec: 0.32) | Umbral: -0.20
+ -> Iter 004 | Nuevo Mejor B-Acc: 0.7000 (Sens: 1.00, Spec: 0.40) | Umbral: -0.15
+ -> Iter 046 | Nuevo Mejor B-Acc: 0.7500 (Sens: 1.00, Spec: 0.50) | Umbral: -0.55
+ -> Iter 046 | Nuevo Mejor B-Acc: 0.7542 (Sens: 1.00, Spec: 0.51) | Umbral: -0.05
+ -> Iter 046 | Nuevo Mejor B-Acc: 0.7750 (Sens: 1.00, Spec: 0.55) | Umbral: 0.05
+ -> Iter 054 | Nuevo Mejor B-Acc: 0.8042 (Sens: 1.00, Spec: 0.61) | Umbral: -0.15
+ -> Iter 054 | Nuevo Mejor B-Acc: 0.8125 (Sens: 1.00, Spec: 0.62) | Umbral: -0.10
+ -> Iter 054 | Nuevo Mejor B-Acc: 0.8208 (Sens: 1.00, Spec: 0.64) | Umbral: -0.05
+ -> Iter 054 | Nuevo Mejor B-Acc: 0.8250 (Sens: 1.00, Spec: 0.65) | Umbral: 0.00
+ -> Iter 054 | Nuevo Mejor B-Acc: 0.8333 (Sens: 1.00, Spec: 0.67) | Umbral: 0.05
+ -> Iter 054 | Nuevo Mejor B-Acc: 0.8417 (Sens: 0.98, Spec: 0.70) | Umbral: 0.10
+ -> Iter 169 | Nuevo Mejor B-Acc: 0.8417 (Sens: 1.00, Spec: 0.68) | Umbral: 0.00
+ -> Iter 169 | Nuevo Mejor B-Acc: 0.8625 (Sens: 1.00, Spec: 0.72) | Umbral: 0.05
+ -> Iter 169 | Nuevo Mejor B-Acc: 0.8750 (Sens: 1.00, Spec: 0.75) | Umbral: 0.30
+ -> Iter 169 | Nuevo Mejor B-Acc: 0.8792 (Sens: 1.00, Spec: 0.76) | Umbral: 0.35
+ -> Iter 882 | Nuevo Mejor B-Acc: 0.8833 (Sens: 0.99, Spec: 0.78) | Umbral: 0.20
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 50  3
+       1  0  0
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 50.00%
+                  Sensibilidad (Test):   0.00%
+                  Especificidad (Test):  100.00%
+======================================================================
+
+> # Ejecución parametrizada
+resultados <- ejecutar_experimento_cuantico(
+  datos = qphen,
+  nbits = 6,
+  max_iter = 11500,    # Modifica este número para probar la profundidad del loop
+  shots = 8192,     # Cambia los disparos cuánticos de la GPU
+  num_terminos_hamiltoniano = 10
+)
+
+======================================================================
+INICIANDO EXPERIMENTO CUÁNTICO (6 Qubits | 8192 Shots | 11500 Iteraciones)
+======================================================================
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5000 (Sens: 1.00, Spec: 0.00) | Umbral: -0.80
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5042 (Sens: 1.00, Spec: 0.01) | Umbral: -0.55
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5083 (Sens: 1.00, Spec: 0.02) | Umbral: -0.45
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5292 (Sens: 1.00, Spec: 0.06) | Umbral: -0.40
+ -> Iter 001 | Nuevo Mejor B-Acc: 0.5542 (Sens: 0.72, Spec: 0.38) | Umbral: -0.30
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.5750 (Sens: 0.99, Spec: 0.16) | Umbral: 0.10
+ -> Iter 002 | Nuevo Mejor B-Acc: 0.6292 (Sens: 0.34, Spec: 0.92) | Umbral: 0.45
+ -> Iter 003 | Nuevo Mejor B-Acc: 0.6333 (Sens: 1.00, Spec: 0.27) | Umbral: -0.70
+ -> Iter 005 | Nuevo Mejor B-Acc: 0.6625 (Sens: 1.00, Spec: 0.33) | Umbral: -0.15
+ -> Iter 005 | Nuevo Mejor B-Acc: 0.7042 (Sens: 1.00, Spec: 0.41) | Umbral: -0.10
+ -> Iter 005 | Nuevo Mejor B-Acc: 0.7292 (Sens: 1.00, Spec: 0.46) | Umbral: -0.05
+ -> Iter 012 | Nuevo Mejor B-Acc: 0.7958 (Sens: 0.99, Spec: 0.60) | Umbral: 0.20
+ -> Iter 029 | Nuevo Mejor B-Acc: 0.8167 (Sens: 1.00, Spec: 0.63) | Umbral: -0.10
+ -> Iter 051 | Nuevo Mejor B-Acc: 0.8250 (Sens: 1.00, Spec: 0.65) | Umbral: 0.00
+ -> Iter 059 | Nuevo Mejor B-Acc: 0.8292 (Sens: 1.00, Spec: 0.66) | Umbral: -0.30
+ -> Iter 059 | Nuevo Mejor B-Acc: 0.8375 (Sens: 1.00, Spec: 0.68) | Umbral: -0.25
+ -> Iter 059 | Nuevo Mejor B-Acc: 0.8500 (Sens: 1.00, Spec: 0.70) | Umbral: -0.05
+ -> Iter 112 | Nuevo Mejor B-Acc: 0.8625 (Sens: 1.00, Spec: 0.72) | Umbral: 0.60
+ -> Iter 112 | Nuevo Mejor B-Acc: 0.8667 (Sens: 1.00, Spec: 0.73) | Umbral: 0.65
+ -> Iter 112 | Nuevo Mejor B-Acc: 0.8875 (Sens: 1.00, Spec: 0.78) | Umbral: 0.70
+ -> Iter 112 | Nuevo Mejor B-Acc: 0.8917 (Sens: 1.00, Spec: 0.78) | Umbral: 0.75
+ -> Iter 112 | Nuevo Mejor B-Acc: 0.9125 (Sens: 1.00, Spec: 0.82) | Umbral: 0.80
+ -> Iter 2106 | Nuevo Mejor B-Acc: 0.9125 (Sens: 0.96, Spec: 0.87) | Umbral: 0.10
+ -> Iter 3673 | Nuevo Mejor B-Acc: 0.9250 (Sens: 1.00, Spec: 0.85) | Umbral: 0.20
+ -> Iter 9197 | Nuevo Mejor B-Acc: 0.9333 (Sens: 0.99, Spec: 0.88) | Umbral: 0.60
+
+--- EVALUANDO CONFIGURACIÓN ÓPTIMA EN EL CONJUNTO DE TEST ---
+
+==============================================
+     MATRIZ DE CONFUSIÓN (CONJUNTO DE TEST)   
+==============================================
+        Real
+Predicho  0  1
+       0 50  3
+       1  0  0
+==============================================
+[RESULTADO FINAL] Test Balanced Accuracy: 50.00%
+                  Sensibilidad (Test):   0.00%
+                  Especificidad (Test):  100.00%
+======================================================================
+

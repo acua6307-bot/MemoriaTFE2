@@ -1,0 +1,607 @@
+---
+title: "Variational Quantum Eigensolver for Clinical Biomarker Classification: A Hybrid Quantum-Classical Approach to HIV/TB Co-Infection and Drug Resistance Prediction"
+bibliography: vqe.bib
+csl: ieee.csl
+author: "Juan Pablo Acuña González, Moisés Sánchez Adame, Oscar Montiel"
+format:
+  beamer:
+    theme: metropolis
+    colortheme: default  
+    fonttheme: default
+    slide-level: 3
+    number-depth: 3
+    slide-options: "aspectratio=169,10pt"
+editor: visual
+header-includes:
+  - \usepackage{xcolor}
+  - \usepackage{bbding}
+  - \usepackage{multirow}
+  - \definecolor{IPNRed}{RGB}{110,27,61}      
+  - \definecolor{CITEDIGreen}{RGB}{0,127,63} 
+  - \setbeamercolor{frametitle}{bg=IPNRed, fg=white}
+  - \setbeamercolor{block title}{bg=CITEDIGreen, fg=black}
+  - \setbeamercolor{block body}{bg=white, fg=black}
+  - \setbeamercolor{alerted text}{fg=CITEDIGreen}
+  - \setbeamercolor{progress bar}{fg=CITEDIGreen,bg=gray!30}
+  - \usepackage{graphicx}
+  - \usepackage{tikz}
+  - \usepackage{algorithm}
+  - \usepackage{algorithmic}
+  - \usepackage{qcircuit}   # for \Qcircuit if using quantum circuit diagrams
+  - |
+    \setbeamertemplate{headline}{
+      \leavevmode%
+      \hbox{%
+        \begin{beamercolorbox}[wd=.5\paperwidth,ht=12ex,dp=4ex,left]{section in head/foot}  
+          \hspace*{1em}\includegraphics[height=0.6cm]{logo-ipn-guinda.jpg}\hspace{3mm}
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[wd=.5\paperwidth,ht=12ex,dp=4ex,right]{page number in head/foot}  
+          \insertframenumber/\inserttotalframenumber\hspace{3mm}\includegraphics[height=0.6cm]{logo_citedi_ipn.png}\hspace*{1em}
+        \end{beamercolorbox}%
+      }
+    }
+  - \setbeamertemplate{footline}{}
+  - |
+    % --- Ensure References Can Span Multiple Slides ---
+    \AtBeginSection[]{
+      \begin{frame}[allowframebreaks]{References}
+        \tiny
+        \bibliography{vqe}
+      \end{frame}
+    }
+---
+
+## Epidemiological Burden in México
+
+- Incidence and Cases (2T):
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(scales)
+library(knitr)
+
+# SIMULACIÓN DE DATOS CLAVE
+df_total_casos <- tibble(
+  Anio = c(2023, 2024, 2025),
+  Casos_Notificados = c("18,069", "18,895", "9,046") # 2025 al 2T 
+) %>%
+  mutate(
+    Casos_Notificados = str_replace_all(Casos_Notificados, pattern = ",", replacement = "") %>% as.numeric()
+  )
+#df_total_casos
+df_incidencia_estados <- tibble(
+  Estado = c("Quintana Roo", "Baja California", "Yucatán", "Nacional"),
+  Casos_2025_2T = c(620, 399, 298, 9046),
+  Tasa_Incidencia_2025 = c(45.1, 32.5, 29.9, 15.0) # Tasas estimadas por 100,000 hab.
+) %>%
+  clean_names()
+#df_incidencia_estados
+Cases <- df_total_casos %>% filter(Anio == 2025) %>% pull(Casos_Notificados)
+#casos_2025_t2
+National <- df_incidencia_estados %>% filter(estado == "Nacional") %>% pull(tasa_incidencia_2025) %>% round(1) 
+#incidencia_nacional_2025
+top_3_incidencia <- df_incidencia_estados %>%
+  arrange(desc(tasa_incidencia_2025)) %>%
+  slice(1:3) %>%
+  mutate(texto_justificacion = str_glue("({tasa_incidencia_2025} por 100 mil hab.)"))
+#top_3_incidencia
+# Impresión de métricas clave con formato.
+#cat("::: block\n")
+#cat("Datos de la Secretaría de Salud (2T 2025):\n")
+#cat(":::\n")
+#cat("\\begin{itemize}\n")
+#format(casos_2025_t2, big.mark = ',', scientific = FALSE)
+#cat(str_glue("\\item \\textbf{Nuevos Casos 2025 (2T)}: \\alert{{", format(casos_2025_t2, big.mark = ',', scientific = FALSE), "}} casos notificados. \n"))
+#casos_2025_t2
+kable(cbind(National,Cases))
+```
+
+- 3x National Average States (2T):
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(scales)
+
+# SIMULACIÓN DE DATOS CLAVE
+df_total_casos <- tibble(
+  Anio = c(2023, 2024, 2025),
+  Casos_Notificados = c("18,069", "18,895", "9,046") # 2025 al 2T 
+) %>%
+  mutate(
+    Casos_Notificados = str_replace_all(Casos_Notificados, pattern = ",", replacement = "") %>% as.numeric()
+  )
+#df_total_casos
+df_incidencia_estados <- tibble(
+  State = c("Quintana Roo", "Baja California", "Yucatán", "Nacional"),
+  Casos_2025_2T = c(620, 399, 298, 9046),
+  Tasa_Incidencia_2025 = c(45.1, 32.5, 29.9, 15.0) # Tasas estimadas por 100,000 hab.
+) %>%
+  clean_names()
+#df_incidencia_estados
+casos_2025_t2 <- df_total_casos %>% filter(Anio == 2025) %>% pull(Casos_Notificados)
+#casos_2025_t2
+incidencia_nacional_2025 <- df_incidencia_estados %>% filter(state == "Nacional") %>% pull(tasa_incidencia_2025) %>% round(1)
+#incidencia_nacional_2025
+top_3_incidencia <- df_incidencia_estados %>%
+  arrange(desc(tasa_incidencia_2025)) %>%
+  slice(1:3) %>%
+  mutate(Incidence = str_glue("({tasa_incidencia_2025} per 100 k hab.)"))
+#top_3_incidencia
+# Impresión de métricas clave con formato.
+#cat("::: block\n")
+#cat("Datos de la Secretaría de Salud (2T 2025):\n")
+#cat(":::\n")
+#cat("\\begin{itemize}\n")
+#format(casos_2025_t2, big.mark = ',', scientific = FALSE)
+#cat(str_glue("\\item \\textbf{Nuevos Casos 2025 (2T)}: \\alert{{", format(casos_2025_t2, big.mark = ',', scientific = FALSE), "}} casos notificados. \n"))
+#casos_2025_t2
+kable(top_3_incidencia[,c(1,4)])
+```
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(scales)
+
+# SIMULACIÓN DE DATOS CLAVE
+df_total_casos <- tibble(
+  Anio = c(2023, 2024, 2025),
+  Casos_Notificados = c("18,069", "18,895", "9,046") # 2025 al 2T 
+) %>%
+  mutate(
+    Casos_Notificados = str_replace_all(Casos_Notificados, pattern = ",", replacement = "") %>% as.numeric()
+  )
+#df_total_casos
+df_incidencia_estados <- tibble(
+  State = c("Quintana Roo", "Baja California", "Yucatán", "Nacional"),
+  Casos_2025_2T = c(620, 399, 298, 9046),
+  Tasa_Incidencia_2025 = c(45.1, 32.5, 29.9, 15.0) # Tasas estimadas por 100,000 hab.
+) %>%
+  clean_names()
+#df_incidencia_estados
+casos_2025_t2 <- df_total_casos %>% filter(Anio == 2025) %>% pull(Casos_Notificados)
+#casos_2025_t2
+incidencia_nacional_2025 <- df_incidencia_estados %>% filter(state == "Nacional") %>% pull(tasa_incidencia_2025) %>% round(1)
+#incidencia_nacional_2025
+top_3_incidencia <- df_incidencia_estados %>%
+  arrange(desc(tasa_incidencia_2025)) %>%
+  slice(1:3) %>%
+  mutate(Incidence = str_glue("({tasa_incidencia_2025} por 100 mil hab.)"))
+#top_3_incidencia
+# Impresión de métricas clave con formato.
+#cat("::: block\n")
+#cat("Datos de la Secretaría de Salud (2T 2025):\n")
+#cat(":::\n")
+#cat("\\begin{itemize}\n")
+#format(casos_2025_t2, big.mark = ',', scientific = FALSE)
+#cat(str_glue("\\item \\textbf{Nuevos Casos 2025 (2T)}: \\alert{{", format(casos_2025_t2, big.mark = ',', scientific = FALSE), "}} casos notificados. \n"))
+#kable(casos_2025_t2)
+```
+
+## Towards Eradication 2030
+
+$\mathbf{Classical}$ approach:
+
+- $\hat{y} = M(\mathbf{x}, \theta)$
+
+- $\mathcal{L}_{\text{Classical}} \approx \text{MSE}(\mathbf{y}, \hat{\mathbf{y}})$
+
+- $\checkmark$ imputation tasks
+
+- $\times$ capturing non linear relations
+
+$\mathbf{Quantum}$ approach [@Peruzzo2014]:
+
+- $\mathcal{L}_{\Delta} (\beta) =  \min_{\mathbf{\beta}} \Big| \langle\psi_{\theta}\mid\mathcal{H}_C(\beta)\mid\psi_{\theta}\rangle - \min{(\text{Eig}_{\mathcal{H}})} \Big|$
+
+- $\mathcal{H}_C(\beta) = \sum_{i} \beta_i P_i$
+
+- $\checkmark$ qubit correlation strength
+
+- $\checkmark$ TB-coinfection/Drug Resistance
+
+## Data Acquisition
+
+```{r,fig.width=11, fig.height=5.5, out.width="100%", fig.align='center'}
+library(qvirus)
+library(naniar)
+library(ggpubr)
+cd_data <- cd_3[,-1]
+vl_data <- vl_3[,-1]
+
+p1 <- vis_miss(cd_data) + ggtitle("CD4 Missingness")
+p2 <- vis_miss(vl_data) + ggtitle("Viral Load Missingness")
+
+ggplot2::ggplot(cds_diff(cd_data), ggplot2::aes(sample = cds3_diff)) + 
+    ggplot2::stat_qq() + 
+    ggplot2::stat_qq_line(color = "red") + 
+    ggplot2::labs(title = paste("Competitive Interactions (CD4)")) +
+    ggplot2::theme_minimal() -> p3
+ggplot2::ggplot(vlogs_diff(vl_data), ggplot2::aes(sample = vlogs3_diff)) + 
+    ggplot2::stat_qq() + 
+    ggplot2::stat_qq_line(color = "red") + 
+    ggplot2::labs(title = paste("Competitive Interactions (logVL)")) +
+    ggplot2::theme_minimal() -> p4
+
+ggarrange(p1, p2, p3, p4, 
+          ncol = 2, nrow = 2, 
+          common.legend = FALSE, 
+          labels = c("A", "B", "C", "D"
+                     ))
+```
+
+## Feature Engineering: Classic-Derived Features
+
+- $\textbf{Competitive} \,\ \textbf{Interactions:}$ $I_i^{CD4} = \frac{1}{N_t-1}\sum_{t=1}^{N_t-1}  CD4_{i,t+1}-CD4_{i,t}$ $I_i^{VL}= \frac{1}{N_t-1}\sum_{t=1}^{N_t-1} \log_{10}VL_{i,t+1}-\log_{10}VL_{i,t}$
+
+- $\textbf{Interaction} \,\ \textbf{Classification:}$ $\min_{\mu_j} \sum_{j=1}^k\sum_{x\in C_j}||x-\mu_j||^2 \,\ , \,\ x=(I_i^{CD4},I_i^{VL})$
+
+- $\textbf{Parameter} \,\ \textbf{Estimation:}$ $$\Theta: \{\alpha, \beta, \gamma, \theta\} \,\ , \,\ \hat{y}_i=f_{classic}^{ML}:I_i^{CD4}\rightarrow I_i^{VL}$$
+
+$$\min_{\Theta} RMSE(\Theta) \,\ , \,\ \text{s.} \,\ \text{t.} \,\  \gamma>\alpha>\theta>\beta$$
+
+## Phenotype Interactions
+
+```{r, fig.width=6, fig.height=3.5, out.width="80%", fig.align='center'}
+library(factoextra)
+class_obj <- qvirus::InteractionClassification(cds_diff(cd_data), vlogs_diff(vl_data),
+                          k=4, seed=123)
+
+factoextra::fviz_cluster(
+    list(data = class_obj[, c("vlogs3_diff", "cds3_diff")], cluster = class_obj$classification),
+    geom = "point",
+    ggtheme = ggplot2::theme_minimal(),
+    show.clust.cent = TRUE,  # Display cluster centers
+    main = "Interaction Classification Clusters")
+```
+
+## Feature Engineering: Quantum-Derived Features
+
+- $\textbf{Quantum} \,\ \textbf{Game} \,\ \textbf{of} \,\ \textbf{Phenotypes}$ [@Ozluer22]: $Q = Q(\textbf{H},\Lambda,\{s_i\}_j , \{\pi_i\}_j)$
+
+$|0\rangle \leftarrow v \,\ , \,\ |1\rangle \leftarrow V$
+
+$\Lambda = U|vv\rangle = U|00\rangle$
+
+$|\psi_f\rangle = U^{\dagger}(U_v\otimes U_V )U |00\rangle$ <!-- $\pi_v = \alpha|\langle\psi_f |\beta\rangle|^2 + \beta|\langle\psi_f |01\rangle|^2 + \gamma|\langle\psi_f |10\rangle|^2 + \theta|\langle\psi_f |11\rangle|^2$ -->
+
+<!-- $\pi_V = \alpha|\langle\psi_f |\beta\rangle|^2 + \gamma|\langle\psi_f |01\rangle|^2 + \beta|\langle\psi_f |10\rangle|^2 + \theta|\langle\psi_f |11\rangle|^2$ -->
+
+$\hat{\pi}_i(\Theta)=\sum_{s\in\{00,01,10,11\}}\pi(s)|\langle\psi_f|s\rangle|^2$
+
+- $\textbf{Nearest} \,\ \textbf{Payoff} \,\ \textbf{Algorithm}$ [@qvirus]: $\pi_{j^*}, j^*=\text{argmin}_j|I_i^{VL}-\pi_j|$
+
+## The qphen Dataset
+
+```{r}
+library(knitr)
+library(kableExtra)
+
+predictions_df <- readRDS("predictions_df.rds")
+predictions_df2 <- readRDS("predictions_df2.rds")
+
+opt_pars <- 
+  qvirus::summary(qvirus::estimate_payoffs(class_obj, predictions_df))$payoff_mean |> 
+  sort()
+alpha <- opt_pars[3]
+beta <- opt_pars[1]
+gamma <- opt_pars[4]
+theta <- opt_pars[2]
+opt_pars2 <- 
+  qvirus::summary(qvirus::estimate_payoffs(class_obj, predictions_df2))$payoff_mean |> 
+  sort()
+alpha2 <- opt_pars2[3]
+beta2 <- opt_pars2[1]
+gamma2 <- opt_pars2[4]
+theta2 <- opt_pars2[2]
+
+Tensor <- function(input_array) {
+  tensor <- list(
+    data = input_array
+  )
+  class(tensor) <- "Tensor"
+  return(tensor)
+}
+print.Tensor <- function(x, ...) {
+cat("Tensor Object\n")
+cat("Data:\n")
+print(x$data)
+}
+`*.Tensor` <- function(x, y) {
+  new_data <- kronecker(x$data, y$data)
+  new_tensor <- Tensor(new_data)
+                       new_state <- Operator(new_tensor$data)
+                       return(new_state)
+}
+`+.Tensor` <- function(op1, op2) {
+  return(Operator(op1$data + op2$data))
+}
+`-.Tensor` <- function(op1, op2) {
+  return(Operator(op1$data - op2$data))
+}
+kpow <- function(state, n) UseMethod("kpow")
+kpow.default <- function(state, n) .NotYetImplemented()
+kpow.Tensor <- function(x, n) {
+  if (!inherits(x, "Tensor")) stop("Input must be a Tensor object.")
+  if (n < 0) stop("Exponent must be non-negative.")
+  if (n == 0) {
+    identity <- diag(1) 
+    return(Tensor(identity))
+  }
+  result <- x
+  if (n >= 2) {
+    for (i in 2:n) {
+      result <- result * x  
+    }
+  }
+  return(result)
+}
+Operator <- function(input_array) {
+  dims <- dim(input_array)
+  nbits <- log2(dims[1])
+  if (!isTRUE(all.equal(nbits, as.integer(nbits)))) {
+    stop("Operator dimension does not correspond to a valid qubit space.")
+  }
+  tensor_obj <- Tensor(input_array)
+  operator <- list(
+    data = tensor_obj$data,   
+    nbits = as.integer(nbits)
+  )
+  class(operator) <- c("Operator", "Tensor")
+  return(operator)
+}
+Identity <- function(d = 1) {
+  mat <- Operator(diag(1, 2, 2))
+  return(Operator(kpow(mat, d)$data))
+}
+PauliX <- function(d = 1) {
+  mat <- Operator(matrix(c(0, 1, 1, 0), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+PauliY <- function(d = 1) {
+  mat <- Operator(matrix(c(0, -1i, 1i, 0), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+PauliZ <- function(d = 1) {
+  mat <- Operator(matrix(c(1, 0, 0, -1), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+Phase <- function(d = 1) {
+  mat <- Operator(matrix(c(1, 0, 0, 1i), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+Sgate <- function(d = 1) {
+  return(Phase(d))
+}
+Tgate <- function(d = 1) {
+  mat <- matrix(c(1, 0, 0, exp(1i * pi / 4)), nrow = 2)
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+Hadamard <- function(d = 1) {
+  mat <- Operator(1 / sqrt(2) * matrix(c(1, 1, 1, -1), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+gates <- list(Tg = Tgate()$data,
+              X = PauliX()$data, 
+              I = Identity()$data, 
+              H = Hadamard()$data, 
+              Z = PauliZ()$data,
+              S = Sgate()$data,
+              Y = PauliY()$data
+              )
+plist <- 
+  qvirus::payoffs_list(
+    gates, alpha, beta, gamma, theta, alpha2, beta2, gamma2, theta2
+    )
+
+class_obj |>
+      dplyr::bind_cols(id = cd_3$ID) |>
+      dplyr::relocate(id) |>
+      dplyr::filter(id %in% c(2, 3, 37, 174, 150, 159)) |>
+    dplyr::rowwise() |>
+    dplyr::mutate(
+      nearest = list(qvirus::nearest_payoff(vlogs3_diff, plist))
+      ) |>
+    dplyr::mutate(
+      payoff = nearest$value, name = nearest$name) |>
+    dplyr::select(-nearest) |> 
+  dplyr::bind_cols(TB = c(0,0,1,0,0,1)) |>
+  dplyr::bind_cols(GR = c(0,0,0,1,1,0)) |>
+  kable(digits = 4)
+```
+
+## Clinical Hamiltonian Search Algorithm
+
+\small
+\begin{tikzpicture}[node distance=1.2cm, auto, >=stealth, align=center, thick]
+
+% Definición de estilos de nodos
+\tikzstyle{startend} = [rectangle, rounded corners, minimum width=4cm, minimum height=1cm, text centered, draw=black, fill=blue!10, text width=6cm]
+\tikzstyle{process} = [rectangle, minimum width=5cm, minimum height=1cm, text centered, draw=black, fill=gray!20, text width=6cm]
+\tikzstyle{hybrid} = [rectangle, minimum width=10cm, minimum height=2.5cm, text centered, draw=CITEDIGreen, very thick, fill=CITEDIGreen!20] % Bloque grande horizontal
+\tikzstyle{substep} = [rectangle, minimum width=2.5cm, minimum height=1cm, text centered, draw=black, fill=gray!10]
+
+% NODOS VERTICALES PRINCIPALES (4)
+% Bloque 1: Inicialización (Clásico) -- SHIFTED LEFT
+\node (Init) [startend, xshift=-2cm] {\textbf{INPUT:} $\theta, \{F_i\}$};
+
+% Bloque 2: Bucle Híbrido (Estructura Horizontal)
+% Usamos un rectangulo invisible como contenedor
+\node (LoopStart) [rectangle, draw=IPNRed, very thick, fill=IPNRed!10, minimum width=8cm, minimum height=3cm, below of=Init, yshift=-0.5cm] {};
+\node (LoopTitle) at (LoopStart.north) [anchor=north, yshift=-0.2cm, font=\bfseries\color{IPNRed}] {$\text{While}(\varepsilon < \Delta^*) \,\ \text{For} \,\ N_{\max}$};
+
+% Sub-Nodos dentro del Bucle Híbrido (Horizontal Flow)
+\node (Sample) [substep, minimum width=2.3cm, xshift=-4.5cm] at (LoopStart.center) {$\mathcal{\hat{H}}^*\leftarrow$\\
+$\hat{\mathcal{H}}+ c_i\hat{P}_i,$\\
+$c_i = \rho_{F_i,F_i'}$\\
+$\mu =$\\ 
+$\min{(\text{Eig}_{\hat{\mathcal{H}}^*})}$};
+\node (Hamiltonian) [substep, draw=CITEDIGreen, fill=CITEDIGreen!10, right of=Sample, xshift=1.2cm, minimum width=2.8cm] {$|\psi\rangle=\hat{U}(\theta)|0\rangle$\\
+$E_{est}^*\leftarrow$ \\
+$E_{est} + \langle\psi|\hat{\mathcal{H}}^*|\psi\rangle$};
+\node (Score) [substep, draw=CITEDIGreen, fill=CITEDIGreen!10, right of=Hamiltonian, xshift=1.2cm, minimum width=2.3cm] {
+\textbf{$\Delta \leftarrow$}\\
+$E_{est}^*-\mu$};
+\node (Threshold) [substep, right of=Score, xshift=1.2cm, minimum width=1cm] {$\Delta$};
+
+% Flechas dentro del Bucle
+\draw[->, densely dotted, line width=0.5pt] (Sample) -- (Hamiltonian);
+\draw[->, densely dotted, line width=0.5pt] (Hamiltonian) -- (Score);
+\draw[->, densely dotted, line width=0.5pt] (Score) -- (Threshold);
+
+% Bloque 3: Decisión y Optimización
+\node (Decision) [startend, text width=6cm, fill=red!10, below of=LoopStart, yshift=-0.8cm] {\textbf{$\text{If} \,\ \Delta < \Delta^*: \Delta^* \leftarrow \Delta$}};
+
+% Flecha de Retorno del Loop
+\draw[->, thick, dashed, color=IPNRed, shorten >= 5pt, shorten <= 5pt] (Decision.west) -- ++(-4.5, 0) |- (LoopStart.south west);
+
+% Bloque 4: Salida
+\node (Output) [startend, text width=6cm, fill=blue!20, below of=Decision, yshift=-0.5cm] {\textbf{\textbf{OUTPUT:} $\hat{\mathcal{H}}^*, \mathbf{F}^*, \Delta^*$}};
+
+% Flechas Verticales Principales
+\draw[->] (Init) -- (LoopStart.north);
+\draw[->] (Threshold.south) -- (Decision); % Conecta el último paso del bucle con la decisión.
+\draw[->] (Decision) -- (Output);
+
+\end{tikzpicture}
+
+## Hamiltonian Optimization
+
+\begin{table}[h!]
+\centering
+%\caption{Summary of recurrent feature combinations for each clinical scenario, including average delta values, frequency of occurrence, and patient-specific quantum input encodings $(\theta,\phi)$.}
+%\label{tab:results}
+\begin{tabular}{|c|c|c|c|}
+\hline
+Scenario & Feature Combination & Delta & Frequency \\
+\hline
+ & \textit{str2\_3}, \textit{str2\_7}, \textit{cds\_diff\_mean} & $10^{-4}$ & 33 \\
+Stable & \textit{GR\_1}, \textit{nearest\_payoff}, \textit{str2\_5} & $10^{-4}$ & 34 \\
+ & \textit{str1\_3}, \textit{cl\_2}, \textit{vlogs\_diff\_mean} & $10^{-4}$ & 33 \\
+\hline
+ & \textit{phen\_1}, \textit{cd\_diff}, \textit{nearest\_payoff} & $10^{-3}$ & 24 \\
+TB & \textit{str2\_6}, \textit{str2\_3}, \textit{vlogs\_diff\_mean} & $10^{-4}$ & 56  \\
+ & \textit{str2\_7}, \textit{str2\_6}, \textit{payoffs\_b} & $10^{-3}$ & 20 \\
+\hline
+ & \textit{str2\_7}, \textit{str2\_3}, \textit{vlogs\_diff\_mean} & $5\times 10^{-4}$ & 43 \\
+GR & \textit{cds\_diff\_mean}, \textit{cl\_2}, \textit{phen\_1} & $2\times 10^{-4}$ & 21 \\
+ & \textit{payoffs\_b}, \textit{batch\_1}, \textit{str2\_5}/\textit{str2\_6} & $10^{-4}$ & 36 \\
+\hline
+\end{tabular}
+\end{table}
+
+## Shot Budget Estimation.
+
+Finite Sampling Error [@Crawford2021]: $Var(\hat{\mathcal{H}}) = \sum_{\gamma} \frac{h_{\gamma}^2 Var(P_{\gamma})}{n_{\gamma}}$ , $$n_{expect} = \sum_{\gamma} \frac{Var(\mathcal{H}_{\gamma})}{\varepsilon^2}$$
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|p{1.5cm}|p{1.5cm}|p{2.5cm}|}
+\hline
+Scenario & Precision Target ($\varepsilon$) & Estimated Shots & Shot Allocation ($X:Y:Z$)\\
+\hline
+Stable & $10^{-3}$ & 290,000 & 129k:87k:64k \\
+\hline
+TB-positive & $10^{-3}$ & 500,000 & 192k:154k:115k \\
+\hline
+GR-positive & $10^{-3}$ & 770,000 & 308k:256k:205k \\
+\hline
+\end{tabular}
+\end{table}
+
+## VQE-based Clinical Classification
+
+\small
+\small
+\begin{tikzpicture}[node distance=1.2cm, auto, >=stealth, align=center, thick]
+
+% Definición de estilos de nodos
+\tikzstyle{startend} = [rectangle, rounded corners, minimum width=4cm, minimum height=1cm, text centered, draw=black, fill=blue!10, text width=6cm]
+\tikzstyle{process} = [rectangle, minimum width=5cm, minimum height=1cm, text centered, draw=black, fill=gray!20, text width=6cm]
+\tikzstyle{hybrid} = [rectangle, minimum width=10cm, minimum height=2.5cm, text centered, draw=CITEDIGreen, very thick, fill=CITEDIGreen!20] % Bloque grande horizontal
+\tikzstyle{substep} = [rectangle, minimum width=2.5cm, minimum height=1cm, text centered, draw=black, fill=gray!10]
+
+% NODOS VERTICALES PRINCIPALES (4)
+% Bloque 1: Inicialización (Clásico)
+\node (Init) [startend] {\textbf{INPUT:} $\textbf{Y}, \{F_i\}$};
+
+% Bloque 2: Bucle Híbrido (Estructura Horizontal)
+% Usamos un rectangulo invisible como contenedor
+\node (LoopStart) [rectangle, draw=IPNRed, very thick, fill=IPNRed!10, minimum width=8cm, minimum height=3cm, below of=Init, yshift=-0.5cm] {};
+\node (LoopTitle) at (LoopStart.north) [anchor=north, yshift=-0.2cm, font=\bfseries\color{IPNRed}] {$\text{For} \,\ N_{\max}$};
+
+% Sub-Nodos dentro del Bucle Híbrido (Horizontal Flow)
+\node (Sample) [substep, minimum width=2.3cm, xshift=-4.5cm] at (LoopStart.center) {$\text{For} \,\ \{\theta\}_N$\\
+\textbf{Clinical}\\ \textbf{Hamiltonian}\\
+\textbf{Search}};
+\node (Hamiltonian) [substep, draw=CITEDIGreen, fill=CITEDIGreen!10, right of=Sample, xshift=1.2cm, minimum width=2.8cm] {$\textbf{Y}_{pred}(\tau) =$\\
+$\mathbb{I}_{\langle\psi_{\Theta}|\hat{\mathcal{H}}|\psi_{\Theta}\rangle}\geq\tau$};
+\node (Score) [substep, draw=CITEDIGreen, fill=CITEDIGreen!10, right of=Hamiltonian, xshift=1.2cm, minimum width=2.3cm] {$\mathcal{L}_{\tau}(\textbf{Y}_{pred},\textbf{Y})$};
+\node (Threshold) [substep, right of=Score, xshift=1.2cm, minimum width=2.3cm] {$\mathcal{L}_{\min}\leftarrow$\\
+$\min_{\tau}\mathcal{L_{\tau}}$\\
+$\tau_{best}\leftarrow$\\
+$\text{argmin}_{\tau}\mathcal{L_{\tau}}$};
+
+% Flechas dentro del Bucle
+\draw[->, densely dotted, line width=0.5pt] (Sample) -- (Hamiltonian);
+\draw[->, densely dotted, line width=0.5pt] (Hamiltonian) -- (Score);
+\draw[->, densely dotted, line width=0.5pt] (Score) -- (Threshold);
+
+% Bloque 3: Decisión y Optimización
+\node (Decision) [startend, text width=6cm, fill=red!10, below of=LoopStart, yshift=-0.8cm] {\textbf{$\text{If} \,\ \mathcal{L}_{\min} < \mathcal{L}^*:$\\ 
+$\mathcal{L}^* \leftarrow \mathcal{L}_{\min} \,\ , \,\ \tau^*\leftarrow\tau_{best}$}};
+
+% Flecha de Retorno del Loop
+\draw[->, thick, dashed, color=IPNRed, shorten >= 5pt, shorten <= 5pt] (Decision.west) -- ++(-4.5, 0) |- (LoopStart.south west);
+
+% Bloque 4: Salida
+\node (Output) [startend, text width=6cm, fill=blue!20, below of=Decision, yshift=-0.5cm] {\textbf{\textbf{OUTPUT:} $\hat{\mathcal{H}}^*, \mathcal{L}^*, \tau^*$}};
+
+% Flechas Verticales Principales
+\draw[->] (Init) -- (LoopStart.north);
+\draw[->] (Threshold.south) -- (Decision); % Conecta el último paso del bucle con la decisión.
+\draw[->] (Decision) -- (Output);
+
+\end{tikzpicture}
+
+## Classification Results
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|}
+    \hline
+    \textbf{Target} & \textbf{Loss Function} & \textbf{Accuracy} & \textbf{Sensitivity} & \textbf{Specificity} & \textbf{B. Acc.} \\
+    \hline
+& Simple & 0.960 & 0.125 & 1.000 & 0.563 \\
+GR & Penalized & 0.964 & 0.125 & 0.994 & 0.500 \\
+& Balanced & 0.898 & 0.875 & 0.899 & 0.877 \\
+\hline
+& Simple & 0.9715 & 0.1667 & 1.000 & 0.5833 \\
+TB & Penalized & 0.9545 & 0.115 & 0.997 & 0.5595 \\
+& Balanced & 0.881 & 0.625 & 0.893 & 0.7813 \\
+\hline
+\end{tabular}
+\end{table}
+
+## Conclusion
+
+- Hamiltonians enable **personalized surveillance**.
+- **Early risk detection:** Features related to resistance identified prior to clinical manifestation.
+- **Reduced set of actionable variables** capture essential clinical dynamics without loss of predictive power.
+- **Balanced accuracy of 88.7% for drug resistance**, robust predictive power for critical clinical states.
+
+## Future Work
+
+- **Multi-Qubit Framework:** capture more complex correlations.
+- **Scaling:** Validation to larger more diverse datasets.
+- **Hardware Implementation:** Algorithm optimization for **NISQ** execution.
+- **Open Access:** `qvirus`.
+
+## Q/A
+
+$\textbf{GRACIAS}$
+
+## References

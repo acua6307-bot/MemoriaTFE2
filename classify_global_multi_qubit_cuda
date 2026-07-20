@@ -1,0 +1,134 @@
+classify_global_multi_qubit_cuda <- function(data_corr, data_enc,
+target, threshold_grid, max_iter = 2000,
+loss_fn = c("simple", "balanced", "penalized"), ncores = 2,
+num_hamiltonian_terms = 4, shots = 1000,
+vlm, vlM, cdm, cdM, tbm, tbM, c4m, c4M) {
+# Parameter validation and setup
+loss_fn <- match.arg(loss_fn)
+feature_names <- names(data_corr)
+# Assumes create_pauli_matrices() is defined and available
+pauli_terms_available <- names(create_pauli_matrices())[-1]
+# Excludes "II"
+min_error <- Inf
+best_threshold <- NULL
+final_pred <- rep(0, length(target))
+best_hamiltonian_terms <- NULL
+# Initialize to avoid errors if min_error isnt updated
+for (i in 1:max_iter) {
+# 1. Select Hamiltonian (Pauli Terms and Coefficients)
+selected_paulis <- sample(pauli_terms_available,
+num_hamiltonian_terms, replace = FALSE)
+P_terms <- list()
+C_coeffs <- numeric(num_hamiltonian_terms)
+for (k in 1:num_hamiltonian_terms) {
+term <- selected_paulis[k]
+feature_pair <- sample(feature_names, 2, replace = FALSE)
+# Calculate correlation on the full feature set (data_corr)
+coeff <- cor(data_corr[[feature_pair[1]]],
+data_corr[[feature_pair[2]]],
+use = "complete.obs")
+}
+P_terms[[k]] <- list(term = term,
+feature_pair = feature_pair,
+coefficient = coeff)
+C_coeffs[k] <- coeff
+# 2. Calculate Scores in Parallel
+scores <- unlist(mclapply(1:nrow(data_enc), function(j) {
+# Step 2a: Encode the record into angles
+angles_df <- encode_record_multi(data_enc[j,],
+vlm, vlM, cdm, cdM, tbm, tbM, c4m, c4M)
+# Step 2b: Generate the ansatz
+qc_ansatz <- two_qubit_ansatz_cuda(angles_df$theta1_new,
+angles_df$phi1_new, angles_df$theta2_new,
+angles_df$phi2_new)
+current_score <- 0
+# Step 2c: Sum the expectation values for all Hamiltonian
+for (k in 1:num_hamiltonian_terms) {
+term <- selected_paulis[k]
+coeff <- C_coeffs[k]
+basis_changed_qc <- qc_ansatz
+# --- Basis Change ---
+# Qubit 0 (First character of the Pauli string)
+if (substr(term, 1, 1) == "X") {
+basis_changed_qc <- .Call("apply1_cuda", basis_changed_qc, gate,
+as.integer(2),
+as.integer(0),
+PACKAGE = "libhadamard_cuda")
+# Apply Hadamard for X-measurement
+} else if (substr(term, 1, 1) == "Y") {
+basis_changed_qc <- .Call("apply1_cuda", basis_changed_qc, gate_sdag,
+as.integer(2),
+as.integer(0),
+PACKAGE = "libhadamard_cuda")
+# Apply S_dagger
+basis_changed_qc <- .Call("apply1_cuda", basis_changed_qc, gate,
+as.integer(2),
+as.integer(0),
+PACKAGE = "libhadamard_cuda")
+# Apply Hadamard for Y-measurement
+}
+# Qubit 1 (Second character of the Pauli string)
+if (substr(term, 2, 2) == "X") {
+basis_changed_qc <- .Call("apply1_cuda", basis_changed_qc, gate,
+as.integer(2),
+as.integer(1),
+PACKAGE = "libhadamard_cuda")
+} else if (substr(term, 2, 2) == "Y") {
+basis_changed_qc <- .Call("apply1_cuda", basis_changed_qc, gate_sdag,
+as.integer(2),
+as.integer(1),
+PACKAGE = "libhadamard_cuda")
+# Apply S_dagger
+basis_changed_qc <- .Call("apply1_cuda", basis_changed_qc, gate,
+as.integer(2),
+as.integer(1),
+PACKAGE = "libhadamard_cuda")
+# Apply Hadamard for Y-measurement
+}
+}
+# Calculate the expectation value
+term_expectation <- coeff *
+two_qubit_pauli_expectation_cuda(basis_changed_qc, term,
+shots)
+current_score <- current_score + term_expectation
+}
+return(current_score)
+}, mc.cores = ncores))
+
+# 3. Evaluate grid of thresholds
+errors <- sapply(threshold_grid, function(th) {
+pred <- ifelse(scores >= th, 1, 0)
+TP <- sum(pred == 1 & target == 1)
+TN <- sum(pred == 0 & target == 0)
+FP <- sum(pred == 1 & target == 0)
+FN <- sum(pred == 0 & target == 1)
+if (loss_fn == "simple") {
+return(mean(pred != target))
+} else if (loss_fn == "balanced") {
+# Handles division by zero
+sens <- ifelse(TP + FN > 0, TP / (TP + FN), 0)
+spec <- ifelse(TN + FP > 0, TN / (TN + FP), 0)
+return(1 - 0.5 * (sens + spec))
+} else if (loss_fn == "penalized") {
+return((2 * FN + FP) / length(target))
+}
+})
+
+best_idx <- which.min(errors)
+current_error <- errors[best_idx]
+if (current_error < min_error) {
+min_error <- current_error
+best_threshold <- threshold_grid[best_idx]
+
+best_hamiltonian_terms <- P_terms
+final_pred <- ifelse(scores >= best_threshold, 1, 0)
+}
+}
+return(list(
+min_error = min_error,
+best_hamiltonian_terms = best_hamiltonian_terms,
+best_threshold = best_threshold,
+predictions = final_pred,
+loss_fn = loss_fn
+))
+}

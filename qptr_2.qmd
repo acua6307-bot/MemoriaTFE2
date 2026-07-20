@@ -1,0 +1,27 @@
+---
+title: "QuTiP Lab: Black-body radiation, Planck's law, and the ultraviolet catastrophe"
+format: pdf
+editor: visual
+---
+
+```{r,echo=FALSE,eval=TRUE,message=FALSE}
+library(reticulate)
+
+use_virtualenv("~/.virtualenvs/r-reticulate", required = TRUE)
+
+#py_config()
+```
+
+```{python,echo=FALSE,eval=TRUE}
+import matplotlib.pyplot as plt
+import numpy as np
+from IPython.display import HTML, Image
+from scipy.special import airy
+from qutip import (Qobj, about, basis, coherent, coherent_dm, create, destroy,
+                   expect, fock, fock_dm, mesolve, qeye, sigmax, sigmay,
+                   sigmaz, tensor, thermal_dm, anim_matrix_histogram,
+                   anim_fock_distribution)
+# set a parameter to see animations in line
+from matplotlib import rc
+rc('animation', html='jshtml')
+```

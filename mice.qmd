@@ -1,0 +1,208 @@
+---
+title: "MI"
+format: typst
+editor: visual
+---
+
+## Introducción
+
+Los datos para el análisis de seguimiento longitudinal consisten en dos marcos de datos: vl_3_f2 (carga viral) y cd_3_f3 (recuento de linfocitos CD4). Ambos conjuntos contienen mediciones repetidas registradas a lo largo de varios años. Los valores faltantes están representados explícitamente como NA.
+
+
+```{r, message=FALSE, warning=FALSE}
+library(readr)
+library(mice)
+library(VIM)        # marginplot
+library(lattice)    # para gráficos de mice
+cd_3_f3 <- read_csv("cd_3_f3.csv")
+cd_3_f3[,-1]
+vl_3_f2 <- read_csv("vl_3_f2.csv")
+vl_3_f2[,-1]
+```
+
+El número y la estructura de los valores faltantes pueden ser cuantificados y visualizados mediante el patrón de datos faltantes.
+
+```{r}
+md.pattern(vl_3_f2[,-1]) 
+```
+
+En el caso de vl_3_f2, el conjunto de datos presenta una estructura de datos faltantes compleja debido a la naturaleza irregular del seguimiento longitudinal. Existen 11 registros que son completamente observados en todas las variables. El patrón de ausencia es disperso, reflejando tanto la intermitencia en la toma de muestras como el abandono del seguimiento a lo largo del periodo 2018-2024. El número total de valores faltantes asciende a una cantidad significativa, con una mayor proporción de datos ausentes en las variables correspondientes a los años más recientes y los ciclos intermedios (vl_2023_2, vl_2022_1, etc.).
+
+```{r}
+md.pattern(cd_3_f3[,-1]) 
+```
+
+De manera análoga, el análisis de cd_3_f3 revela una densidad de información heterogénea. Se identifican 11 registros completos. El patrón predominante indica que los datos faltantes no son aleatorios en su totalidad, sino que sugieren una estructura de entrada y salida de los pacientes en el estudio. La acumulación de valores ausentes es más pronunciada en las mediciones de los años iniciales (cd_2018_1, cd_2019_1) y finales del periodo evaluado. La suma total de datos faltantes en este conjunto es considerable, lo que subraya la necesidad de técnicas de imputación múltiple para mitigar el sesgo potencial en las estimaciones del modelo de seguimiento clínico.
+
+## Análisis de la estructura de datos faltantes por pares
+
+La metodología de inspección de patrones por pares propuesta por van Buuren, el análisis de los resultados de md.pairs() para cd_3_f3 y vl_3_f2 proporciona una visión granular sobre la estructura de la no respuesta que descompone la matriz de datos en cuatro submatrices que detallan la configuración de los valores observados y faltantes para cada par de variables. Este análisis es fundamental para evaluar la viabilidad de los modelos de imputación, ya que revela la disponibilidad de información conjunta necesaria para establecer relaciones entre variables a lo largo del tiempo.
+
+```{r}
+md.pairs(cd_3_f3[,-1])
+```
+
+En cd_3_f3 y vl_3_f2, la matriz $rr (ambas variables observadas) muestra una heterogeneidad marcada. Se observa una diagonal principal con valores que corresponden al conteo de casos observados en cada punto temporal. Las celdas fuera de la diagonal indican la cantidad de pares de observaciones disponibles para estimar las correlaciones; por ejemplo, en cd_3_f3, pares como (cd_2022_2, cd_2023_3) presentan 118 registros compartidos, lo que confiere una base sólida para la imputación iterativa. Por el contrario, los pares que involucran variables con muy pocos datos, como cd_2024_3, muestran una disponibilidad casi nula, lo que complica la estimación de sus relaciones con otras mediciones.
+
+```{r}
+md.pairs(vl_3_f2[,-1])
+```
+
+Las matrices $rm$ (primera observada, segunda faltante) y $mr$ (primera faltante, segunda observada) revelan una asimetría en el flujo de los datos. Esta asimetría es indicativa de la "entrada y salida" de los sujetos en el seguimiento clínico. Un número elevado en $rm$ respecto a una pareja de años sugiere una pérdida de seguimiento después de una medición, mientras que valores en $mr$ apuntan a casos que retoman el seguimiento. Por ejemplo, en vl_3_f2, la alta frecuencia de casos en los que vl_2022_2 está observada pero mediciones posteriores presentan valores faltantes, confirma una tendencia de abandono en el estudio clínico tras hitos específicos.
+
+Finalmente, la matriz $mm$ cuantifica la proporción de pares donde ambos datos están ausentes. En ambos conjuntos de datos, los valores elevados en esta matriz, especialmente al cruzar variables de años distantes o variables con baja tasa de éxito en la recolección, resaltan los desafíos de la imputación. Cuando $mm$ es alto, la información disponible para informar la imputación de una variable a partir de otra es escasa, lo que aumenta la incertidumbre de los valores imputados en esos puntos.
+
+En conjunto, este desglose confirma que, si bien la estructura de datos faltantes es compleja y en gran medida no aleatoria, la existencia de una masa crítica de registros observados en los periodos centrales del estudio (2021-2023) proporciona una base suficiente para emplear algoritmos de imputación múltiple, siempre que se consideren las restricciones de información conjunta identificadas en este diagnóstico.
+
+Este diagnóstico sugiere que las variables con registros extremadamente bajos (como las series de 2024) deben ser tratadas con precaución durante la imputación, posiblemente requiriendo una especificación de modelo más conservadora para evitar la propagación de ruido en las estimaciones finales.
+
+## Marginplots
+
+- cd_2021_1; usar como variable de referencia temporal central
+
+- cd_2022_1; par temporal cercano para marginplot y comparación
+
+- vl_2021_1
+
+- vl_2022_2
+
+Los pares temporales (cd_2021_1 vs cd_2022_1) se interpretan con colores y márgenes como: puntos azules = ambos observados; rojos = uno observado y otro faltante; boxplots marginales comparan distribuciones observadas vs observaciones con el otro faltante (prueba MCAR).
+
+```{r, message=FALSE, warning=FALSE}
+cd_dat <- cd_3_f3[ , -1]
+vl_dat <- vl_3_f2[ , -1]
+# Marginplot (VIM) - ejemplo para el par cd_2021_1 vs cd_2022_1
+# Si el dispositivo no soporta transparencia, usar trans = FALSE
+marginplot(cd_dat[, c("cd_2021_1", "cd_2022_1")],
+           col = mdc(1:2), trans = TRUE, cex = 1.2, cex.lab = 1.2, pch = 19, main = "cd_2021_1 vs cd_2022_1")
+```
+
+El marginplot para el par (cd_2021_1, cd_2022_1) permite contrastar la distribución de los linfocitos CD4 entre dos periodos sucesivos. Los puntos azules representan los casos donde la medición de CD4 fue observada en ambos años. Los puntos rojos situados en el margen izquierdo indican registros donde el recuento de CD4 en cd_2022_1 está ausente, mientras que el de cd_2021_1 es conocido; estos puntos se proyectan sobre el eje horizontal, permitiendo evaluar si la ausencia está asociada a valores específicos de CD4 en 2021. Análogamente, los puntos rojos en el margen inferior corresponden a registros con cd_2022_1 observado y cd_2021_1 ausente. Las cajas (box plots) rojas en los márgenes resumen la distribución de los valores de CD4 cuando la otra variable correspondiente es un NA. Bajo el supuesto de MCAR (Missing Completely at Random), se esperaría que las cajas rojas y azules fueran idénticas; sin embargo, cualquier discrepancia significativa sugiere que el mecanismo de pérdida de datos podría depender de los valores observados, orientando el diseño del modelo de imputación múltiple.
+
+```{r, message=FALSE, warning=FALSE}
+# Ejemplo para vl: vl_2021_1 vs vl_2022_2
+marginplot(vl_dat[, c("vl_2021_1", "vl_2022_2")],
+           col = mdc(1:2), trans = TRUE, cex = 1.2, cex.lab = 1.2, pch = 19, main = "vl_2021_1 vs vl_2022_2")
+```
+
+El análisis del par (vl_2021_1, vl_2022_2) revela la estructura de la intermitencia en el seguimiento de la carga viral. La dispersión de los puntos azules en el área central ilustra la correlación temporal entre ambas mediciones para los pacientes con seguimiento completo. La concentración de puntos rojos en los márgenes cuantifica la frecuencia de pérdida de información en uno de los dos periodos. Al observar las cajas coloreadas, se puede verificar si la probabilidad de abandono o falta de registro en vl_2022_2 se agrupa en niveles altos o bajos de carga viral reportados en vl_2021_1. Si las medianas de las cajas rojas y azules difieren, es una señal clara de que la ausencia de datos no es totalmente aleatoria, validando la necesidad de emplear estrategias de imputación que incorporen esta estructura temporal de los datos faltantes.
+
+## Imputación
+
+La generación de imputaciones múltiples se realiza mediante una llamada a la función mice(). Se trabaja con datos de seguimiento longitudinal donde los valores faltantes son frecuentes y siguen patrones temporales, el objeto resultante impcd es de la clase mids (Multiply Imputed Data Set), el cual almacena la información necesaria para las imputaciones.
+
+```{r}
+impcd <- mice(cd_dat, seed = 23109)
+```
+
+```{r}
+print(impcd)
+```
+
+Por defecto, mice genera $m = 5$ conjuntos de datos imputados, lo cual permite capturar la incertidumbre asociada a los valores faltantes. El informe desglosa la cantidad de valores ausentes por cada columna (ej. cd_2018_1, cd_2019_1, etc.), lo que valida nuestra inspección previa mediante md.pattern(). Por defecto, para variables numéricas, mice emplea Predictive Mean Matching (pmm), un método robusto que preserva la distribución de los datos originales al seleccionar valores observados similares para sustituir los faltantes. Los elementos imp$VisitSequence$ (el orden en que se imputan las variables) y imp$PredictorMatrix$ (qué variables se usan para predecir a otras) son configuraciones fundamentales que determinan cómo se propagan las relaciones temporales a través de las mediciones del seguimiento clínico, los cuales ajustaremos según las necesidades del modelo longitudinal.
+
+```{r}
+impvl <- mice(vl_dat, seed = 23109, ridge = 0.01) # Aumenta 0.01 si persiste
+```
+
+```{r}
+print(impvl)
+```
+
+El conjunto de datos vl_3_f2 presenta una estructura de seguimiento longitudinal irregular durante el periodo 2018-2024, caracterizada por una dispersión significativa de valores ausentes (NA). El análisis del patrón de datos faltantes, mediante md.pattern(), revela que, aunque existen registros completamente observados, la mayoría de las trayectorias presentan intermitencias tanto por omisión en la toma de muestras como por abandono del seguimiento. Esta complejidad es corroborada por el análisis md.pairs(), el cual indica una heterogeneidad marcada en la disponibilidad de información conjunta entre pares de variables, siendo crítica la escasez de datos en las mediciones de los años recientes (ej. vl_2024_3).  
+
+Dada la alta dimensionalidad relativa del marco de datos y la presencia de variables con baja disponibilidad de datos, la imputación mediante regresión lineal estándar puede presentar problemas de inestabilidad o multicolinealidad. La penalización L2 reduce la varianza de las estimaciones al manejar las correlaciones entre mediciones temporales, lo que mejora la robustez del modelo de imputación ante la estructura irregular de los datos. La imputación múltiple con Ridge permite suavizar las estimaciones cuando la matriz de información compartida es dispersa, facilitando la convergencia del proceso iterativo en situaciones donde variables predictoras tienen escasas observaciones concurrentes.  
+
+## Diagnóstico
+
+Es fundamental articular la plausibilidad de los valores imputados en relación con los datos observados, para un estudio de seguimiento clínico, enfocado en la evaluación de calidad de las imputaciones, integrando los conceptos de análisis longitudinal.
+
+Un paso crítico en la imputación múltiple es evaluar si las imputaciones generadas son plausibles. Estas deben representar valores que podrían haberse observado de no haber faltado, manteniendo la proximidad con la distribución de los datos originales y respetando las relaciones subyacentes entre variables, además de reflejar la incertidumbre inherente a los valores 'verdaderos'.
+
+
+```{r}
+impcd$imp$cd_2021_1
+```
+
+```{r}
+impcd$imp$cd_2022_1
+```
+
+```{r}
+impvl$imp$vl_2021_1
+```
+
+```{r}
+impvl$imp$vl_2022_2
+```
+
+
+```{r}
+complete(impcd)
+```
+
+```{r}
+complete(impvl)
+```
+
+
+El primer paso diagnóstico consiste en inspeccionar visualmente la distribución de los datos originales frente a los imputados. El uso de la función stripplot() permite visualizar el comportamiento de las variables de carga viral (vl_3_f2) y recuento de linfocitos CD4 (cd_3_f3).
+
+En una imputación satisfactoria, se espera que los puntos rojos (imputados) se superpongan a los puntos azules (observados) de manera razonable. Si las imputaciones siguen el rango y la dispersión de los datos observados, esto indica que el modelo de imputación captura adecuadamente la estructura de la variable, incluso en presencia de intermitencias o abandono en el seguimiento longitudinal.
+
+
+```{r}
+stripplot(impcd)
+```
+
+```{r}
+stripplot(impvl)
+```
+
+Para validar la preservación de las correlaciones, es útil emplear gráficos de dispersión multivariados mediante xyplot(). Este diagnóstico permite comparar cómo se comportan las relaciones entre variables clave (por ejemplo, el recuento de CD4 y la carga viral en distintos momentos del tiempo) a través de los múltiples conjuntos de datos imputados. Las variaciones entre los puntos rojos en los distintos paneles (correspondientes a cada conjunto imputado) reflejan la incertidumbre sobre los valores faltantes. Dado que los datos siguen una estructura de seguimiento clínico, asumimos bajo la hipótesis de Missing At Random (MAR) que, si bien las distribuciones univariadas pueden diferir ligeramente debido al sesgo de selección del seguimiento, la distribución multivariada permanece consistente entre los conjuntos imputados.
+
+```{r}
+xyplot(impcd, cd_2021_1 ~ cd_2022_1 | .imp, pch = 20, cex = 1.4)
+```
+
+```{r}
+xyplot(impvl, vl_2021_1 ~ vl_2022_2 | .imp, pch = 20, cex = 1.4)
+```
+
+La inspección de la estructura de no respuesta mediante md.pairs() es esencial para corroborar la viabilidad de los modelos. En el caso de cd_3_f3 y vl_3_f2, la heterogeneidad observada en las submatrices (especialmente al analizar la disponibilidad de información conjunta entre puntos temporales) justifica la necesidad de realizar este chequeo. Si un par de variables presenta una disponibilidad conjunta muy limitada, las imputaciones generadas para ese par pueden presentar una mayor varianza o inestabilidad, lo cual debe ser considerado al interpretar los resultados finales del análisis clínico.
+
+## Análisis del diagnóstico
+
+Utilizando datos longitudinales (cd_3_f3 para CD4 y vl_3_f2 para carga viral), es necesario seguir una estructura de modelado que se adapte a mediciones repetidas.
+
+El modelo de mice requiere que los datos estén en formato "ancho" (donde cada columna es una medición temporal).
+
+Dado el patrón disperso identificado en md.pattern(), una estrategia de imputación por defecto podría ser insuficiente; se recomienda aumentar el número de iteraciones ($m$) para reducir el error de simulación.
+
+```{r}
+# Imputación múltiple (ajustando m=50 para mayor precisión)
+imp_cd <- mice(cd_dat, m=50, seed = 23109)
+imp_vl <- mice(vl_dat, m=50, seed = 23109, ridge = 0.01)
+```
+
+Utilizaremos la función with() para ajustar el modelo lineal y pool() para consolidar los resultados. Supongamos que desea analizar el efecto de la carga viral inicial sobre el recuento de CD4 en un punto temporal posterior (ej. cd_2024_1 en función de vl_2018_1 y cd_2018_1).
+
+```{r}
+# Ajuste del modelo sobre los datos imputados (ejemplo: cd_2022_1 ~ vl_2021_1 + cd_2021_2)
+fit_long <- with(imp_cd, lm(cd_2022_1 ~ cd_2021_1)) # Ajustar según su hipótesis
+
+# Agrupación de resultados
+pooled_results <- pool(fit_long)
+print(summary(pooled_results))
+```
+
+Para evaluar la relación entre cd_2022_1 y cd_2021_1 en nuestro seguimiento longitudinal, aplicamos la función with.mids() para ejecutar modelos lineales en cada uno de los 50 conjuntos de datos imputados. El objeto fit contiene las estimaciones para cada análisis completo. Posteriormente, utilizamos pool() para combinar los resultados, proporcionando coeficientes, errores estándar y la fracción de información faltante (FMI).
+
+La tabla de resultados resume las estimaciones agrupadas, donde el valor fmi indica la proporción de información perdida atribuible a la no respuesta en cada variable, y el parámetro lambda cuantifica la fracción de la varianza total debida a la incertidumbre de la imputación. A diferencia del análisis con datos observados únicamente, este enfoque permite obtener inferencias robustas frente a la intermitencia del seguimiento clínico registrado entre 2021 y 2022.
+
+```{r}
+fit_long_vl <- with(imp_vl, lm(vl_2022_2 ~ vl_2021_1))
+pooled_results_vl <- pool(fit_long_vl)
+print(summary(pooled_results_vl))
+```
+

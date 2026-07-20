@@ -1,0 +1,1097 @@
+\documentclass[12pt,a4paper,]{book}
+\def\ifdoblecara{} %% set to true
+\def\ifprincipal{} %% set to true
+\let\ifprincipal\undefined %% set to false
+\def\ifcitapandoc{} %% set to true
+\let\ifcitapandoc\undefined %% set to false
+\usepackage{lmodern}
+% sin fontmathfamily
+\usepackage{amssymb,amsmath}
+\usepackage{ifxetex,ifluatex}
+%\usepackage{fixltx2e} % provides \textsubscript %PLLC
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else % if luatex or xelatex
+  \ifxetex
+    \usepackage{mathspec}
+  \else
+    \usepackage{fontspec}
+  \fi
+  \defaultfontfeatures{Ligatures=TeX,Scale=MatchLowercase}
+\fi
+% use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+% use microtype if available
+\IfFileExists{microtype.sty}{%
+\usepackage{microtype}
+\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\usepackage[margin = 2.5cm]{geometry}
+\usepackage{hyperref}
+\hypersetup{unicode=true,
+            pdfauthor={Nombre Completo Autor},
+              pdfborder={0 0 0},
+              breaklinks=true}
+\urlstyle{same}  % don't use monospace font for urls
+%
+\usepackage[usenames,dvipsnames]{xcolor}  %new PLLC
+\usepackage{longtable,booktabs}
+\IfFileExists{parskip.sty}{%
+\usepackage{parskip}
+}{% else
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+}
+\setlength{\emergencystretch}{3em}  % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{5}
+% Redefines (sub)paragraphs to behave more like sections
+\ifx\paragraph\undefined\else
+\let\oldparagraph\paragraph
+\renewcommand{\paragraph}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+\let\oldsubparagraph\subparagraph
+\renewcommand{\subparagraph}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+
+%%% Use protect on footnotes to avoid problems with footnotes in titles
+\let\rmarkdownfootnote\footnote%
+\def\footnote{\protect\rmarkdownfootnote}
+
+
+  \title{}
+    \author{Nombre Completo Autor}
+      \date{18/11/2021}
+
+
+%%%%%%% inicio: latex_preambulo.tex PLLC
+
+
+%% UTILIZA CODIFICACIÓN UTF-8
+%% MODIFICARLO CONVENIENTEMENTE PARA USARLO CON OTRAS CODIFICACIONES
+
+
+%\usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands,es-tabla]{babel}
+% Ver: es-tabla (en: https://osl.ugr.es/CTAN/macros/latex/contrib/babel-contrib/spanish/spanish.pdf)
+% es-tabla (en: https://tex.stackexchange.com/questions/80443/change-the-word-table-in-table-captions)
+\usepackage[spanish, plain, datebegin,sortcompress,nocomment, noabstract]{flexbib}
+ 
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+% Solucion: ! LaTeX Error: Command \counterwithout already defined.
+% https://tex.stackexchange.com/questions/425600/latex-error-command-counterwithout-already-defined
+\let\counterwithout\relax
+\let\counterwithin\relax
+\usepackage{chngcntr}
+%\usepackage{microtype}  %antes en template PLLC
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc} % Usa codificación 8-bit que tiene 256 glyphs
+
+%\usepackage[dvipsnames]{xcolor}
+%\usepackage[usenames,dvipsnames]{xcolor}  %new
+\usepackage{pdfpages}
+%\usepackage{natbib}
+
+
+
+
+% Para portada: latex_paginatitulo_mod_ST02.tex (inicio)
+\usepackage{tikz}
+\usepackage{epigraph}
+\input{portadas/latex_paginatitulo_mod_ST02_add.sty}
+% Para portada: latex_paginatitulo_mod_ST02.tex (fin)
+
+% Para portada: latex_paginatitulo_mod_OV01.tex (inicio)
+\usepackage{cpimod}
+% Para portada: latex_paginatitulo_mod_OV01.tex (fin)
+
+% Para portada: latex_paginatitulo_mod_OV03.tex (inicio)
+\usepackage{KTHEEtitlepage}
+% Para portada: latex_paginatitulo_mod_OV03.tex (fin)
+
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\listfigurename}{Índice de figuras}
+\renewcommand{\listtablename}{Índice de tablas}
+\newcommand{\bcols}{}
+\newcommand{\ecols}{}
+\newcommand{\bcol}[1]{\begin{minipage}{#1\linewidth}}
+\newcommand{\ecol}{\end{minipage}}
+\newcommand{\balertblock}[1]{\begin{alertblock}{#1}}
+\newcommand{\ealertblock}{\end{alertblock}}
+\newcommand{\bitemize}{\begin{itemize}}
+\newcommand{\eitemize}{\end{itemize}}
+\newcommand{\benumerate}{\begin{enumerate}}
+\newcommand{\eenumerate}{\end{enumerate}}
+\newcommand{\saltopagina}{\newpage}
+\newcommand{\bcenter}{\begin{center}}
+\newcommand{\ecenter}{\end{center}}
+\newcommand{\beproof}{\begin{proof}} %new
+\newcommand{\eeproof}{\end{proof}} %new
+%De: https://texblog.org/2007/11/07/headerfooter-in-latex-with-fancyhdr/
+% \fancyhead
+% E: Even page
+% O: Odd page
+% L: Left field
+% C: Center field
+% R: Right field
+% H: Header
+% F: Footer
+%\fancyhead[CO,CE]{Resultados}
+
+%OPCION 1
+% \fancyhead[LE,RO]{\slshape \rightmark}
+% \fancyhead[LO,RE]{\slshape \leftmark}
+% \fancyfoot[C]{\thepage}
+% \renewcommand{\headrulewidth}{0.4pt}
+% \renewcommand{\footrulewidth}{0pt}
+
+%OPCION 2
+% \fancyhead[LE,RO]{\slshape \rightmark}
+% \fancyfoot[LO,RE]{\slshape \leftmark}
+% \fancyfoot[LE,RO]{\thepage}
+% \renewcommand{\headrulewidth}{0.4pt}
+% \renewcommand{\footrulewidth}{0.4pt}
+%%%%%%%%%%
+\usepackage{calc,amsfonts}
+% Elimina la cabecera de páginas impares vacías al finalizar los capítulos
+\usepackage{emptypage}
+\makeatletter
+
+%\definecolor{ocre}{RGB}{25,25,243} % Define el color azul (naranja) usado para resaltar algunas salidas
+\definecolor{ocre}{RGB}{0,0,0} % Define el color a negro (aparece en los teoremas
+
+%\usepackage{calc} 
+
+
+%era if(csl-refs) con dolares
+% metodobib: true
+
+
+\usepackage{lipsum}
+
+%\usepackage{tikz} % Requerido para dibujar formas personalizadas
+
+%\usepackage{amsmath,amsthm,amssymb,amsfonts}
+\usepackage{amsthm}
+
+
+% Boxed/framed environments
+\newtheoremstyle{ocrenumbox}% % Theorem style name
+{0pt}% Space above
+{0pt}% Space below
+{\normalfont}% % Body font
+{}% Indent amount
+{\small\bf\sffamily\color{ocre}}% % Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\color{ocre}\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries\color{black}---\nobreakspace#3.}} % Optional theorem note
+\renewcommand{\qedsymbol}{$\blacksquare$}% Optional qed square
+
+\newtheoremstyle{blacknumex}% Theorem style name
+{5pt}% Space above
+{5pt}% Space below
+{\normalfont}% Body font
+{} % Indent amount
+{\small\bf\sffamily}% Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily{\tiny\ensuremath{\blacksquare}}\nobreakspace\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries---\nobreakspace#3.}}% Optional theorem note
+
+\newtheoremstyle{blacknumbox} % Theorem style name
+{0pt}% Space above
+{0pt}% Space below
+{\normalfont}% Body font
+{}% Indent amount
+{\small\bf\sffamily}% Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries---\nobreakspace#3.}}% Optional theorem note
+
+% Non-boxed/non-framed environments
+\newtheoremstyle{ocrenum}% % Theorem style name
+{5pt}% Space above
+{5pt}% Space below
+{\normalfont}% % Body font
+{}% Indent amount
+{\small\bf\sffamily\color{ocre}}% % Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\color{ocre}\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries\color{black}---\nobreakspace#3.}} % Optional theorem note
+\renewcommand{\qedsymbol}{$\blacksquare$}% Optional qed square
+\makeatother
+
+
+
+% Define el estilo texto theorem para cada tipo definido anteriormente
+\newcounter{dummy} 
+\numberwithin{dummy}{section}
+\theoremstyle{ocrenumbox}
+\newtheorem{theoremeT}[dummy]{Teorema}  % (Pedro: Theorem)
+\newtheorem{problem}{Problema}[chapter]  % (Pedro: Problem)
+\newtheorem{exerciseT}{Ejercicio}[chapter] % (Pedro: Exercise)
+\theoremstyle{blacknumex}
+\newtheorem{exampleT}{Ejemplo}[chapter] % (Pedro: Example)
+\theoremstyle{blacknumbox}
+\newtheorem{vocabulary}{Vocabulario}[chapter]  % (Pedro: Vocabulary)
+\newtheorem{definitionT}{Definición}[section]  % (Pedro: Definition)
+\newtheorem{corollaryT}[dummy]{Corolario}  % (Pedro: Corollary)
+\theoremstyle{ocrenum}
+\newtheorem{proposition}[dummy]{Proposición} % (Pedro: Proposition)
+
+
+\usepackage[framemethod=default]{mdframed}
+
+
+
+\newcommand{\intoo}[2]{\mathopen{]}#1\,;#2\mathclose{[}}
+\newcommand{\ud}{\mathop{\mathrm{{}d}}\mathopen{}}
+\newcommand{\intff}[2]{\mathopen{[}#1\,;#2\mathclose{]}}
+\newtheorem{notation}{Notation}[chapter]
+
+
+\mdfdefinestyle{exampledefault}{%
+rightline=true,innerleftmargin=10,innerrightmargin=10,
+frametitlerule=true,frametitlerulecolor=green,
+frametitlebackgroundcolor=yellow,
+frametitlerulewidth=2pt}
+
+
+% Theorem box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+backgroundcolor=black!5,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+leftmargin=0cm,
+rightmargin=0cm,
+innerbottommargin=5pt]{tBox}
+
+% Exercise box	  
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+backgroundcolor=ocre!10,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+innerbottommargin=5pt,
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt]{eBox}	
+
+% Definition box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%0pt
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt,
+innerbottommargin=0pt]{dBox}	
+
+% Corollary box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+linecolor=gray,
+backgroundcolor=black!5,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt,
+innerbottommargin=5pt]{cBox}
+
+% Crea un entorno para cada tipo de theorem y le asigna un estilo 
+% con ayuda de las cajas coloreadas anteriores
+\newenvironment{theorem}{\begin{tBox}\begin{theoremeT}}{\end{theoremeT}\end{tBox}}
+\newenvironment{exercise}{\begin{eBox}\begin{exerciseT}}{\hfill{\color{ocre}\tiny\ensuremath{\blacksquare}}\end{exerciseT}\end{eBox}}				  
+\newenvironment{definition}{\begin{dBox}\begin{definitionT}}{\end{definitionT}\end{dBox}}	
+\newenvironment{example}{\begin{exampleT}}{\hfill{\tiny\ensuremath{\blacksquare}}\end{exampleT}}		
+\newenvironment{corollary}{\begin{cBox}\begin{corollaryT}}{\end{corollaryT}\end{cBox}}	
+
+%	ENVIRONMENT remark
+\newenvironment{remark}{\par\vspace{10pt}\small 
+% Espacio blanco vertical sobre la nota y tamaño de fuente menor
+\begin{list}{}{
+\leftmargin=35pt % Indentación sobre la izquierda
+\rightmargin=25pt}\item\ignorespaces % Indentación sobre la derecha
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!25,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{N}}; \end{tikzpicture}} % R naranja en un círculo (Pedro)
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+% Espaciado de línea más estrecho y espacio en blanco después del comentario
+
+
+\newenvironment{solutionExe}{\par\vspace{10pt}\small 
+\begin{list}{}{
+\leftmargin=35pt 
+\rightmargin=25pt}\item\ignorespaces 
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!25,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{S}}; \end{tikzpicture}} 
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+
+\newenvironment{solutionExa}{\par\vspace{10pt}\small 
+\begin{list}{}{
+\leftmargin=35pt 
+\rightmargin=25pt}\item\ignorespaces 
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!55,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{S}}; \end{tikzpicture}} 
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+
+\usepackage{tcolorbox}
+
+\usetikzlibrary{trees}
+
+\theoremstyle{ocrenum}
+\newtheorem{solutionT}[dummy]{Solución}  % (Pedro: Corollary)
+\newenvironment{solution}{\begin{cBox}\begin{solutionT}}{\end{solutionT}\end{cBox}}	
+
+
+\newcommand{\tcolorboxsolucion}[2]{%
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black,title=#1] 
+ #2
+ %\tcblower  % pone una línea discontinua
+\end{tcolorbox}
+}% final definición comando
+
+\newtcbox{\mybox}[1][green]{on line,
+arc=0pt,outer arc=0pt,colback=#1!10!white,colframe=#1!50!black, boxsep=0pt,left=1pt,right=1pt,top=2pt,bottom=2pt, boxrule=0pt,bottomrule=1pt,toprule=1pt}
+
+
+
+\mdfdefinestyle{exampledefault}{%
+rightline=true,innerleftmargin=10,innerrightmargin=10,
+frametitlerule=true,frametitlerulecolor=green,
+frametitlebackgroundcolor=yellow,
+frametitlerulewidth=2pt}
+
+
+
+
+
+\newcommand{\betheorem}{\begin{theorem}}
+\newcommand{\eetheorem}{\end{theorem}}
+\newcommand{\bedefinition}{\begin{definition}}
+\newcommand{\eedefinition}{\end{definition}}
+
+\newcommand{\beremark}{\begin{remark}}
+\newcommand{\eeremark}{\end{remark}}
+\newcommand{\beexercise}{\begin{exercise}}
+\newcommand{\eeexercise}{\end{exercise}}
+\newcommand{\beexample}{\begin{example}}
+\newcommand{\eeexample}{\end{example}}
+\newcommand{\becorollary}{\begin{corollary}}
+\newcommand{\eecorollary}{\end{corollary}}
+\newcommand{\beproposition}{\begin{proposition}}
+\newcommand{\eeproposition}{\end{proposition}}
+
+
+\newcommand{\besolutionExe}{\begin{solutionExe}}
+\newcommand{\eesolutionExe}{\end{solutionExe}}
+\newcommand{\besolutionExa}{\begin{solutionExa}}
+\newcommand{\eesolutionExa}{\end{solutionExa}}
+
+
+%%%%%%%%
+
+
+% Caja Salida Markdown
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+backgroundcolor=GreenYellow!10,
+linecolor=GreenYellow!80,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+innerbottommargin=5pt,
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt]{mBox}	
+
+%% RMarkdown
+\newenvironment{markdownsal}{\begin{mBox}}{\end{mBox}}	
+
+\newcommand{\bmarkdownsal}{\begin{markdownsal}}
+\newcommand{\emarkdownsal}{\end{markdownsal}}
+
+
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{subfig} %new
+%\usepackage{booktabs,dcolumn,rotating,thumbpdf,longtable}
+\usepackage{dcolumn,rotating}  %new
+\usepackage[graphicx]{realboxes} %new de: https://stackoverflow.com/questions/51633434/prevent-pagebreak-in-kableextra-landscape-table
+
+%define el interlineado vertical
+%\renewcommand{\baselinestretch}{1.5}
+
+%define etiqueta para las Tablas o Cuadros
+%\renewcommand\spanishtablename{Tabla}
+
+%%\bibliographystyle{plain} %new no necesario
+
+
+%%%%%%%%%%%% PARA USO CON biblatex
+% \DefineBibliographyStrings{english}{%
+%   backrefpage = {ver pag.\adddot},%
+%   backrefpages = {ver pags.\adddot}%
+% }
+
+% \DefineBibliographyStrings{spanish}{%
+%   backrefpage = {ver pag.\adddot},%
+%   backrefpages = {ver pags.\adddot}%
+% }
+% 
+% \DeclareFieldFormat{pagerefformat}{\mkbibparens{{\color{red}\mkbibemph{#1}}}}
+% \renewbibmacro*{pageref}{%
+%   \iflistundef{pageref}
+%     {}
+%     {\printtext[pagerefformat]{%
+%        \ifnumgreater{\value{pageref}}{1}
+%          {\bibstring{backrefpages}\ppspace}
+%          {\bibstring{backrefpage}\ppspace}%
+%        \printlist[pageref][-\value{listtotal}]{pageref}}}}
+% 
+%%% de kableExtra
+\usepackage{booktabs}
+\usepackage{longtable}
+%\usepackage{array}
+%\usepackage{multirow}
+%\usepackage{wrapfig}
+%\usepackage{float}
+%\usepackage{colortbl}
+%\usepackage{pdflscape}
+%\usepackage{tabu}
+%\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+%\usepackage{xcolor}
+
+%%%%%%% fin: latex_preambulo.tex PLLC
+
+
+\begin{document}
+
+\bibliographystyle{flexbib}
+
+
+{
+\setcounter{tocdepth}{1}
+\tableofcontents
+}
+
+\raggedbottom
+
+\ifdefined\ifprincipal
+\else
+\setlength{\parindent}{1em}
+\pagestyle{fancy}
+\setcounter{tocdepth}{4}
+\tableofcontents
+
+\fi
+
+\ifdefined\ifdoblecara
+\fancyhead{}{}
+\fancyhead[LE,RO]{\scriptsize\rightmark}
+\fancyfoot[LO,RE]{\scriptsize\slshape \leftmark}
+\fancyfoot[C]{}
+\fancyfoot[LE,RO]{\footnotesize\thepage}
+\else
+\fancyhead{}{}
+\fancyhead[RO]{\scriptsize\rightmark}
+\fancyfoot[LO]{\scriptsize\slshape \leftmark}
+\fancyfoot[C]{}
+\fancyfoot[RO]{\footnotesize\thepage}
+\fi
+
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\chapter{Resultados}\label{resultados}
+
+\section{Estadística Descriptiva de la Cohorte Clínica}\label{estaduxedstica-descriptiva-de-la-cohorte-cluxednica}
+
+\begin{table}
+
+\caption{\label{tab:cd3}Resumen estadístico de recuentos de linfocitos T CD4. \label{tab:cd3}}
+\centering
+\begin{tabular}[t]{lrrrrrrr}
+\toprule
+Period & Min & Q1 & Median & Mean & Q3 & Max & NAs\\
+\midrule
+cd\_2018\_1 & 498 & 602.5 & 707.0 & 707.0 & 811.5 & 916 & 174\\
+cd\_2018\_2 & 498 & 498.0 & 498.0 & 498.0 & 498.0 & 498 & 175\\
+cd\_2019\_1 & 251 & 397.8 & 544.5 & 544.5 & 691.2 & 838 & 174\\
+cd\_2019\_2 & 362 & 373.5 & 385.0 & 385.0 & 396.5 & 408 & 174\\
+cd\_2020\_1 & 48 & 335.5 & 486.0 & 489.2 & 647.2 & 971 & 140\\
+\addlinespace
+cd\_2021\_1 & 26 & 187.0 & 468.0 & 500.2 & 721.8 & 1328 & 146\\
+cd\_2021\_2 & 8 & 290.5 & 459.0 & 470.8 & 586.5 & 1485 & 93\\
+cd\_2021\_3 & 43 & 115.8 & 188.5 & 188.5 & 261.2 & 334 & 174\\
+cd\_2022\_1 & 14 & 197.0 & 359.5 & 389.5 & 499.2 & 917 & 138\\
+cd\_2022\_2 & 28 & 245.0 & 417.0 & 445.8 & 602.0 & 1185 & 47\\
+\addlinespace
+cd\_2022\_3 & 49 & 85.0 & 121.0 & 130.0 & 170.5 & 220 & 173\\
+cd\_2023\_1 & 47 & 92.5 & 340.0 & 365.3 & 537.5 & 910 & 169\\
+cd\_2023\_2 & 32 & 223.5 & 341.5 & 405.5 & 552.0 & 1035 & 122\\
+cd\_2023\_3 & 10 & 286.0 & 453.0 & 478.6 & 652.0 & 1124 & 23\\
+cd\_2024\_1 & 53 & 349.0 & 496.0 & 503.5 & 627.0 & 1240 & 69\\
+\addlinespace
+cd\_2024\_2 & 77 & 236.5 & 458.0 & 466.4 & 594.0 & 1176 & 164\\
+cd\_2024\_3 & 482 & 482.0 & 482.0 & 482.0 & 482.0 & 482 & 175\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los registros de 2018 muestran niveles de CD4 relativamente altos, con un promedio de 707 células/µL. En 2019, aunque se observa un aumento en los niveles de CD4 en comparación con 2018, los valores varían más, con registros que oscilan entre 251 y 838 células/µL, lo que indica una heterogeneidad en el estado inmunitario de los pacientes. En 2020, se produjo una disminución significativa en los recuentos de CD4, con un mínimo de 48 y un promedio de 489 células/µL. En 2021, los registros fueron altamente variables, con niveles de CD4 extremadamente bajos en ciertos casos (mínimo de 8) y otros alcanzando hasta 1485 células/µL. Para 2022, los niveles de CD4 muestran una ligera recuperación, aunque con un amplio rango, manteniendo el promedio alrededor de 389.5 células/µL. En 2023, la tendencia positiva persiste, con promedios que alcanzan 365.3, 405.5 y 478.6 células/µL en los diferentes registros. Finalmente, en 2024, los valores de CD4 muestran un promedio de 503.5 células/µL, con algunos registros estables (482 células/µL). Esto sugiere que, al menos en algunos pacientes, los niveles de CD4 se han mantenido o mejorado, aunque persiste una cantidad considerable de datos faltantes. La Tabla \ref{tab:cd3} y la Tabla \ref{tab:vl3} presentan los resúmenes estadísticos de estas bases de datos.
+
+\begin{table}
+
+\caption{\label{tab:vl3}Resumen estadístico de cargas virales. \label{tab:vl3}}
+\centering
+\begin{tabular}[t]{lrrrrrrr}
+\toprule
+Period & Min & Q1 & Median & Mean & Q3 & Max & NAs\\
+\midrule
+vl\_2018\_1 & 40 & 40.0 & 40.0 & 40.0 & 40.0 & 40 & 174\\
+vl\_2018\_2 & 40 & 40.0 & 40.0 & 40.0 & 40.0 & 40 & 175\\
+vl\_2019\_1 & 40 & 48.5 & 57.0 & 57.0 & 65.5 & 74 & 174\\
+vl\_2019\_2 & 40 & 40.0 & 40.0 & 40.0 & 40.0 & 40 & 174\\
+vl\_2020\_1 & 0 & 0.0 & 0.0 & 13027.3 & 35.0 & 415200 & 138\\
+\addlinespace
+vl\_2021\_1 & 0 & 0.0 & 10.0 & 133172.4 & 58.0 & 2396609 & 148\\
+vl\_2021\_2 & 0 & 0.0 & 0.0 & 6909.1 & 40.0 & 254443 & 100\\
+vl\_2021\_3 & 1146 & 31957.8 & 62769.5 & 62769.5 & 93581.2 & 124393 & 174\\
+vl\_2022\_1 & 0 & 0.0 & 20.0 & 36295.4 & 57.0 & 971999 & 140\\
+vl\_2022\_2 & 0 & 0.0 & 20.0 & 21291.9 & 39.5 & 1558752 & 53\\
+\addlinespace
+vl\_2022\_3 & 20 & 117.0 & 214.0 & 3087.0 & 4620.5 & 9027 & 173\\
+vl\_2023\_1 & 0 & 0.0 & 20.0 & 49087.0 & 65.0 & 245350 & 171\\
+vl\_2023\_2 & 0 & 0.0 & 20.0 & 120571.8 & 82.0 & 4538095 & 121\\
+vl\_2023\_3 & 0 & 0.0 & 20.0 & 76080.9 & 28.0 & 10000000 & 27\\
+vl\_2024\_1 & 0 & 0.0 & 20.0 & 6950.4 & 20.0 & 293018 & 77\\
+\addlinespace
+vl\_2024\_2 & 0 & 0.0 & 0.0 & 13.5 & 20.0 & 76 & 163\\
+vl\_2024\_3 & 0 & 0.0 & 0.0 & 0.0 & 0.0 & 0 & 175\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La tendencia general en los datos de carga viral presenta un panorama complejo y variable, que refleja tanto la efectividad del tratamiento como las fluctuaciones en la salud de los pacientes a lo largo del tiempo. Los registros de 2018 muestran una carga viral baja, con un mínimo constante de 40 copias/mL (nivel indetectable), lo que sugiere que muchos pacientes se encontraban en una fase controlada de la infección. En 2019, la situación se mantuvo relativamente estable, con valores que oscilaron entre 40 y 74 copias/mL. La media aumentó a 57 copias/mL, indicando una ligera variación en la carga viral, pero aún un período donde muchos registros se mantuvieron en el rango bajo. El año 2020 presenta un cambio drástico, mostrando una carga viral de cero, lo que sugiere una posible respuesta efectiva a los tratamientos. Sin embargo, se observan picos altos con valores que alcanzan hasta 415,200 copias/mL, lo que indica que algunos pacientes no lograron controlar su carga viral. Durante 2021, los datos reflejan una gran heterogeneidad, con picos extremos en las cargas virales (hasta 2,396,609 copias/mL) y muchos registros mostrando cero. Esto sugiere que, aunque algunos pacientes han logrado controlar su carga viral, otros enfrentan dificultades significativas en el manejo de la enfermedad. En 2022, la carga viral presenta un amplio rango, con registros que van de cero a 1,558,752 copias/mL, con un promedio de 21,291.9 copias/mL. La tendencia parece seguir una línea similar en 2023, donde los valores altos son aún más pronunciados, alcanzando hasta 4,538,095 copias/mL, lo que indica que algunos pacientes experimentan episodios graves de alta carga viral a pesar del tratamiento. A medida que se avanza en 2024, la tendencia de la carga viral parece estabilizarse en algunos registros, con muchos de ellos mostrando cero, lo que sugiere que los pacientes han logrado una supresión viral adecuada. Sin embargo, la falta de datos en otros registros dificulta una evaluación completa.
+
+La generación de estas interacciones se lleva a cabo mediante funciones especializadas que procesan los datos longitudinales de CD4 y carga viral. Estas funciones calculan las diferencias medias entre años y transforman los valores en un formato estandarizado, sirviendo como entradas fundamentales para la construcción del juego cuántico de fenotipos. La comprensión de estas interacciones es crucial para modelar el comportamiento de los fenotipos del VIH, ya que correlacionan la respuesta inmunitaria (CD4) con la actividad viral (carga viral).
+
+De manera similar se trabaja con las otras interacciones. La Tabla \ref{tab:intcomp} muestra los resumens estadísticos de cada interacción. El análisis de las distribuciones de estas métricas de interacción revela características importantes que influyen en la elección de los métodos de modelización (Figura \ref{fig:difffig}).
+
+Las diferencias absolutas en CD4 muestran un amplio rango, desde disminuciones significativas hasta aumentos notables. Las diferencias estandarizadas de CD4 reducen este rango y centralizan la distribución, como se observa en los histogramas de la Figura \ref{fig:difffig}. Sin embargo, los gráficos Q-Q sugieren que, incluso después de la estandarización, la distribución de CD4 se desvía de la normalidad, presentando colas más pesadas de lo que una distribución gaussiana implicaría. Esto indica la presencia de valores atípicos o extremos en las variaciones de CD4, que pueden ser críticos para comprender la dinámica inmunológica.
+
+\begin{table}
+
+\caption{\label{tab:intcomp}Resumen estadístico de interacciones de competencia para linfocitos T CD4 y carga viral. \label{tab:intcomp}}
+\centering
+\begin{tabular}[t]{lrrrrr}
+\toprule
+Statistic & cd3\_diff & cds3\_diff & vl3\_diff & vlog3\_diff & vlogs3\_diff\\
+\midrule
+Min & -296.0000 & -1.3828 & -9999850.000 & -5.1022 & -3.9347\\
+Q1 & -7.8125 & -0.0872 & -576.625 & -0.9612 & -0.6643\\
+Median & 29.8750 & 0.0442 & 0.000 & 0.0000 & -0.0886\\
+Mean & 47.0468 & 0.1514 & -105223.080 & -0.6088 & -0.4136\\
+Q3 & 79.4167 & 0.2725 & 0.000 & 0.0000 & 0.0203\\
+\addlinespace
+Max & 482.0000 & 2.1804 & 292058.000 & 2.4846 & 2.2454\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Por otro lado, las diferencias absolutas de carga viral exhiben una dispersión extremadamente amplia y una asimetría pronunciada, con la mayoría de los valores concentrados cerca de cero pero con picos muy elevados (positivos y negativos) que son indicativos de cambios drásticos en la viremia.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/plotdiff-1} 
+
+}
+
+\caption{Distribuciones de las interacciones de competencia. La falta de normalidad en las colas dificultan la implementación de métodos estadísticos clásicos de modelación. \label{fig:difffig}}\label{fig:plotdiff}
+\end{figure}
+
+La transformación logarítmica mitiga esta asimetría y compresa la escala, lo que es una práctica común para normalizar datos de carga viral y hacerlos más manejables estadísticamente. No obstante, al examinar los gráficos Q-Q de la carga viral transformada logarítmicamente, se aprecia que, a pesar de la transformación y estandarización, las distribuciones persisten en exhibir colas pesadas. Esto se manifiesta en los puntos de los gráficos Q-Q que se desvían significativamente de la línea de referencia en los extremos de la distribución, tanto en la parte superior como en la inferior.
+
+La presencia de colas pesadas en las distribuciones de estas interacciones, incluso después de las transformaciones, implica que los eventos extremos (grandes cambios en CD4 o carga viral) son más frecuentes de lo que se esperaría bajo una distribución normal. Esta característica es crucial porque la mayoría de los métodos estadísticos clásicos, como la regresión lineal o las pruebas t, asumen una distribución normal de los datos o de los residuos, y su aplicación directa a datos con colas pesadas puede conducir a inferencias erróneas o modelos poco robustos.
+
+La falta de normalidad y la naturaleza no gaussiana de estas distribuciones limitan la efectividad de los enfoques estadísticos clásicos para una modelación precisa. En contraste, la computación cuántica, al operar sobre amplitudes de probabilidad y permitir estados en superposición y entrelazamiento, ofrece un marco inherente para lidiar con la naturaleza probabilística y las complejidades distributivas de estos datos biológicos.
+
+Las propiedades cuánticas pueden capturar las correlaciones y las dinámicas no lineales de las interacciones fenotípicas de una manera que los modelos clásicos, basados en supuestos de normalidad, no pueden. Esto justifica el enfoque de la teoría de juegos cuánticos para modelar la competencia de los fenotipos del VIH, ya que permite una representación más fiel de la realidad molecular y probabilística de la infección.
+
+Para corroborar esta justificación, se realizó un análisis de los patrones de datos faltantes en las variables de las Tablas \ref{tab:cd3} y \ref{tab:vl3}. Se aplicó la prueba de Little, bajo la hipótesis nula de que los datos son Missing Completely At Random (MCAR), ya que representa el escenario ideal donde los métodos de imputación o modelado no introducen sesgos y permiten al VQE trabajar con las interacciones calculadas sin riesgo de distorsión sistemática. Los resultados se muestran en la Tabla \ref{tab:tablamcar}.
+
+\begin{table}[!h]
+\centering
+\caption{\label{tab:tablamcar}Análisis de Patrones de Datos Faltantes. \label{tab:tablamcar}}
+\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{tabular}[t]{lllll}
+\toprule
+Variable & Prueba & Estadístico & p-valor & Interpretación\\
+\midrule
+\cellcolor{gray!10}{CD4} & \cellcolor{gray!10}{Little} & \cellcolor{gray!10}{$296.0, gl = 296$} & \cellcolor{gray!10}{0.485} & \cellcolor{gray!10}{No se rechaza MCAR; los valores faltantes son compatibles con aleatoriedad completa.}\\
+VL & Little & $174, gl = 299$ & 1.000 & No se rechaza MCAR; los valores faltantes son compatibles con aleatoriedad completa.\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+La aplicación de la prueba de Little para la aleatoriedad de los datos faltantes arrojó un p-valor \textgreater{} 0.05, lo que no permite rechazar la hipótesis de que los datos faltan completamente al azar. En consecuencia, se determina que el mecanismo de falta de datos es MCAR, donde la probabilidad de ausencia no está condicionada por la variable temporal (periodo de recolección). Dado que la ausencia no es una propiedad intrínseca del diseño muestral o sesgo de respuesta, se puede considerar que el modelo de competencia es robusto bajo esta estructura.
+
+\section{Modelación Clásica}\label{modelaciuxf3n-cluxe1sica}
+
+La evaluación sistemática de ocho algoritmos de aprendizaje automático mediante validación cruzada identificó el modelo de K-Vecinos Más Cercanos (KNN) con normalización como el de mejor desempeño para la predicción de recuentos de CD4 (Figura \ref{fig:viralnn}). La configuración óptima de hiperparámetros fue: neighbors = 9, weight\_func = ``cos'', dist\_power = 0.717. El modelo seleccionado fue el único en combinar una especificación explícita de distancia coseno con el número de vecinos y la potencia de distancia que resultó en el RMSE más bajo durante la validación cruzada.
+
+El explicador global Figura \ref{fig:xknnvis2} reveló que las medidas de CD4 previas a la variable destacada y las medidas de carga viral y CD4 durante 2019 mostraron una contribución positiva con respecto al valor inicial, mientras que las otras mediciones de carga viral mostraron una contribución negativa respecto al valor basal. Este patrón es consistente con la memoria inmunológica documentada en la progresión del VIH, que justifica el uso de datos longitudinales como predictores.
+
+El análisis del dominio de aplicabilidad mostró que las predicciones de los modelos son confiables dentro del espacio de datos de entrenamiento. Los percentiles de distancia variaron ampliamente entre las observaciones del conjunto de prueba (rango de distancia: 0.355--1.333, percentil: 4.4--70.2 \%), indicando que algunas predicciones se realizan en regiones más alejadas del espacio de entrenamiento y deben interpretarse con mayor cautela. La Tabla \ref{tab:knndom} presenta un resumen representativo del dominio de aplicabilidad para el modelo KNN.
+
+El aprendizaje por conjuntos, usando el meta-modelo de elastic net, seleccionó cinco modelos miembros con los siguientes pesos de apilamiento: red neuronal multicapa (MLP, mayor peso), árboles de regresión cubista, vecinos más cercanos (kknn), y bosque aleatorio (Figura \ref{fig:cd8}). El modelo de regresión lineal regularizada (linear\_reg) contribuyó con el menor peso. El desempeño del modelo de conjunto superó al mejor modelo individual, con métricas finales de RMSE = 0.232 y \(R^2 = 0.956\) sobre el conjunto de prueba, representando una mejora sustancial frente al modelo individual de mejor desempeño (Tabla \ref{tab:cd7}).
+
+\section{Clasificación de Interacciones Fenotípicas}\label{clasificaciuxf3n-de-interacciones-fenotuxedpicas}
+
+La Tabla \ref{tab:qgame} representa la ESS para el juego.
+
+\begin{table}[h!]
+    \centering
+      \caption{Fenotipo evolutivamente estable del juego.}
+    \begin{tabular}{ccc}
+        \hline
+        Fenotipo & v & V \\ \hline
+        v & ($\alpha$, $\alpha$)  & ($\beta$, $\gamma$)   \\
+        V & ($\gamma$, $\beta$)   & ($\theta$, $\theta$)   \\ \hline
+    \end{tabular}
+    \label{tab:qgame}
+\end{table}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/viralnn2-1} 
+
+}
+
+\caption{Mejores resultados para configuración de predicción de la carga viral. Se incluye el valor de cada uno de sus hiperparámetros.}\label{fig:viralnn2}
+\end{figure}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/xknnvis2-1} 
+
+}
+
+\caption{Explicador global para el modelo KNN. Las medidas de CD4 previas a la variable destacada y las medidas de carga viral y CD4 durante 2019 muestran una contribución positiva con respecto al valor inicial. Las otras mediciones de carga viral muestran una contribución negativa respecto a la basal.}\label{fig:xknnvis2}
+\end{figure}
+
+\begin{table}
+
+\caption{\label{tab:knndom}Dominio de aplicabilidad para modelo de k vecinos más cercanos.}
+\centering
+\begin{tabular}[t]{lrrr}
+\toprule
+Observation & pred & distance & distance\_pctl\\
+\midrule
+Obs\_1 & 473.6476 & 0.4248 & 9.1999\\
+Obs\_2 & 392.3440 & 1.3163 & 69.8916\\
+Obs\_3 & 423.5783 & 1.0081 & 60.6919\\
+Obs\_4 & 507.7440 & 0.3553 & 4.3578\\
+Obs\_5 & 520.6405 & 1.3335 & 70.2346\\
+\addlinespace
+Obs\_6 & 407.7436 & 0.4528 & 18.8692\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}
+
+\caption{\label{tab:cd7}Mejora en el ajuste empleando aprendizaje por conjuntos.}
+\centering
+\begin{tabular}[t]{llr}
+\toprule
+metric & estimator & estimate\\
+\midrule
+rmse & standard & 0.2324\\
+rsq & standard & 0.9555\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/cd8-1} 
+
+}
+
+\caption{Pesos del apilamiento de modelos para predecir recuentos de CD4.}\label{fig:cd8}
+\end{figure}
+
+En la matriz de la Tabla \ref{tab:qgame}:
+
+\begin{itemize}
+\item
+  \(\alpha\): Beneficio asociado a la interacción entre dos fenotipos de baja replicación v-v, donde los recursos se utilizan de manera sostenible, permitiendo un agotamiento lento de las células CD4 y una supervivencia prolongada.
+\item
+  \(\theta\): Beneficio asociado a la interacción entre dos fenotipos de alta replicación V-V, donde se produce un rápido agotamiento de los recursos, baja supervivencia y una disminución del éxito reproductivo.
+\item
+  \(\beta\) y \(\gamma\): Representan los beneficios asociados a las interacciones entre fenotipos de alta y baja replicación v-V y V-v. En estas interacciones, el fenotipo V de alta replicación domina, obteniendo el mayor beneficio \(\gamma\), mientras que el fenotipo v se ve desfavorecido y recibe el menor beneficio \(\beta\).
+\end{itemize}
+
+Los beneficios se ordenan como \(\gamma > \alpha > \theta > \beta\), lo que indica que, aunque V agota rápidamente los recursos, inicialmente obtiene una mayor ventaja en comparación con v.
+
+Aunque no es óptimo de Pareto, el punto de equilibrio se produce en el punto de combinación (V - V) con los pagos (\(\theta\), \(\theta\)). Por lo tanto, V es el fenotipo evolutivamente estable. Según estos resultados de los aspectos clásicos, se puede interpretar como ``dar prioridad al fenotipo V al desarrollar ingredientes farmacéuticos''. Este argumento lleva los juegos biológicos a una perspectiva cuántica.
+
+La selección del número óptimo de conglomerados \(k\) es crucial para la interpretación y efectividad de la clasificación. Se empleó el método del codo , que evalúa la relación entre el número de conglomerados y la suma de los cuadrados dentro de ellos. Este método se basa en graficar el WSS en función del número de conglomerados \(k\). El punto de ``codo'' en el gráfico, donde la disminución de WSS se ralentiza considerablemente, se considera el número óptimo de conglomerados. Como se muestra en la Figura \ref{fig:nbclus}, este método identificó 4 conglomerados como el número óptimo, al observar un punto de inflexión donde la adición de más conglomerados no reduce significativamente la suma de cuadrados.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/nbclus-1} 
+
+}
+
+\caption{Método del codo con 4 conglomerados. \label{fig:nbclus}}\label{fig:nbclus}
+\end{figure}
+
+\begin{table}
+
+\caption{\label{tab:intclass}Resumen estadístico de variables para la clasificación de interacciones.}
+\centering
+\begin{tabular}[t]{lrr}
+\toprule
+Statistic & cds3\_diff & vlogs3\_diff\\
+\midrule
+Min & -1.3828 & -3.9347\\
+Q1 & -0.0872 & -0.6643\\
+Median & 0.0442 & -0.0886\\
+Mean & 0.1514 & -0.4136\\
+Q3 & 0.2725 & 0.0203\\
+\addlinespace
+Max & 2.1803 & 2.2454\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}
+
+\caption{\label{tab:intclass}Clasificación de interacciones de competencia. \label{tab:intclass}}
+\centering
+\begin{tabular}[t]{lr}
+\toprule
+Classification & Count\\
+\midrule
+1 & 12\\
+2 & 119\\
+3 & 11\\
+4 & 34\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los resultados de la clasificación y el comportamiento observado en los recuentos de CD4 y la carga viral son consistentes con las interpretaciones de las interacciones fenotípicas, tal como se detalla en la Tabla \ref{tab:phenclass}. Esta asimilación empírica del análisis de conglomerados con el escenario clásico de juegos de fenotipos del VIH (Tabla \ref{tab:qgame}), permite asociar los 4 conglomerados observados con las posibles dinámicas de competencia entre un fenotipo v de baja reproducción viral y un fenotipo V de alta reproducción.
+
+\begingroup\fontsize{10}{12}\selectfont
+
+\begin{longtable}[t]{l>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{5cm}}
+\caption{\label{tab:phenclass}Comportamientos fenotípicos esperados en la clasificación.}\\
+\toprule
+Clase & Comportamiento\newline  linfocitos T CD4 & Comportamiento\newline Carga Viral & Tipo de\newline Interacción & Justificación\\
+\midrule
+\endfirsthead
+\caption[]{\label{tab:phenclass}Comportamientos fenotípicos esperados en la clasificación. \textit{(continued)}}\\
+\toprule
+Clase & \makecell[l]{Comportamiento\\ linfocitos T CD4} & \makecell[l]{Comportamiento\\Carga Viral} & \makecell[l]{Tipo de\\Interacción} & Justificación\\
+\midrule
+\endhead
+
+\endfoot
+\bottomrule
+\endlastfoot
+\cellcolor{gray!10}{1} & \cellcolor{gray!10}{Aumento} & \cellcolor{gray!10}{Disminución} & \cellcolor{gray!10}{v x v} & \cellcolor{gray!10}{Respuesta inmune saludable con fuerte recuperación de CD4 y supresión viral.}\\
+2 & Estable o Ligero & Aumento moderado & V x V & Estabilidad en CD4 con aumento de carga viral sugiere ventaja competitiva del fenotipo V.\\
+\cellcolor{gray!10}{3} & \cellcolor{gray!10}{Aumento (posiblemente durante seroconversión)} & \cellcolor{gray!10}{Aumento} & \cellcolor{gray!10}{v x V} & \cellcolor{gray!10}{Aumento dual indica que ningún fenotipo domina; interacción común en seroconversión.}\\
+4 & Disminución & Disminución & V x v & Disminución de recuentos podría implicar una interacción no competitiva sino mutua (ambos se ven afectados).\\*
+\end{longtable}
+\endgroup{}
+
+La interpretación de la clase 3, donde tanto los recuentos de CD4 como la carga viral aumentan, puede entenderse como reflejo de una dinámica inmunológica transitoria presente en las fases tempranas de la infección por VIH, especialmente durante la seroconversión \citep{ibase_seroconversion}. Durante este periodo, es común observar un pico inicial de carga viral seguido de una recuperación parcial de linfocitos T CD4, como respuesta del sistema inmunitario ante la replicación viral activa \citep{expcontr, turnover}.
+
+El tiempo de infección por VIH influye en la dinámica de CD4 a lo largo del tiempo. En la seroconversión, los aumentos temporales de CD4 pueden reflejar respuestas inmunes efímeras, como se ha observado en varias fases del VIH. En el conglomerado 3, los pacientes de 2021-2024 tienen un período más corto bajo ART, lo que podría explicar un comportamiento de seroconversión más temprano o una respuesta menos efectiva al tratamiento. Este grupo muestra un aumento tanto en CD4 como en la carga viral, lo que sugiere una interacción v-V donde ninguno de los fenotipos domina completamente. Este patrón es común en la seroconversión, donde el sistema inmunitario lucha por controlar la infección, lo que resulta en fluctuaciones en ambos marcadores \citep{ibase_cd4_viral}.
+
+El aumento simultáneo de CD4 y carga viral en el conglomerado 3 podría indicar una competencia fenotípica entre un virus menos agresivo (v) y uno dominante (V). Durante la seroconversión, es común observar aumentos temporales en CD4 a medida que el sistema inmunitario intenta adaptarse, incluso cuando la carga viral permanece alta. Un aspecto clave es que estos pacientes han recibido ART por menos tiempo, lo que puede afectar la respuesta inmunológica y virológica, impidiendo una supresión viral efectiva o un sostenimiento de la recuperación inmunológica. Esto sugiere un estado temprano o una respuesta ineficaz al tratamiento, reflejada en el aumento temporal de CD4 junto con una carga viral elevada. El comportamiento observado en el conglomerado 3 es consistente con las fluctuaciones inmunológicas típicas de las primeras etapas del tratamiento o la seroconversión. La falta de tiempo bajo ART podría explicar la incapacidad de estos pacientes para estabilizar completamente la carga viral y los recuentos de CD4, lo que resulta en un patrón de competencia fenotípica.
+
+La Figura \ref{fig:clus} muestra la representación visual de los resultados de la clasificación de interacciones, permitiendo evaluar visualmente la distribución de las interacciones en función de sus diferencias de carga viral y recuentos de CD4 como una representación de su clasificación fenotípica. El conglomerado 2, con 119 observaciones, es el más grande, sugiriendo un estado de diferencias mínimas entre la carga viral y el CD4. El conglomerado 1, con 12 observaciones, presenta una disminución en la carga viral y un aumento en CD4, indicando una respuesta inmune favorable. El conglomerado 3, aunque más pequeño (11 observaciones), muestra un aumento en ambos marcadores, lo que sugiere una interacción competitiva. Finalmente, el conglomerado 4 (34 observaciones) presenta una disminución en la carga viral y un ligero aumento en CD4, indicando una respuesta fenotípica variable.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/clus-1} 
+
+}
+
+\caption{Clasificación de interacciones fenotípicas. \label{fig:clus}}\label{fig:clus}
+\end{figure}
+
+La clasificación puede variar al tomar diferentes valores que representen las diferencias en la carga viral y el CD4, así como varios parámetros opcionales. El número de conglomerados se espera en 4 por defecto debido a la estructura del modelo de juego cuántico de fenotipos de VIH, aunque puede ajustarse según las necesidades del análisis. Además, se pueden considerar otros escenarios con el número de inicios aleatorios para el algoritmo k-means o se puede fijar una semilla en los inicios aleatorios para asegurar la reproducibilidad de los resultados.
+
+La estimación de parámetros mediante el modelo de red neuronal seleccionado (5 unidades ocultas, penalización L2 = 0.1673, 673 épocas) produjo los valores de beneficio presentados en la Tabla \ref{tab:paramsTab}. Los parámetros mantienen la relación jerárquica \(\gamma > \alpha > \theta > \beta\) requerida por el modelo de juego cuántico.
+
+\begin{table}
+
+\caption{\label{tab:paramsTab}Parámetros del modelo de juegos cuánticos para las interacciones fenotípicas del VIH. \label{tab:params}}
+\centering
+\begin{tabular}[t]{rrrrrr}
+\toprule
+Classification & CD4 Diff Mean & VL Diff Mean & Payoff Full & Payoff Batch & N\\
+\midrule
+1 & 0.771 & -3.039 & -1.309 & -1.988 & 12\\
+2 & -0.034 & -0.014 & -0.230 & -0.254 & 119\\
+3 & 1.299 & 0.392 & -0.754 & 0.382 & 11\\
+4 & 0.210 & -1.146 & -0.566 & -0.674 & 34\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La aplicación del Algoritmo del Beneficio Más Cercano a los 6 pacientes de la cohorte con coinfección por tuberculosis (IDs: 37, 102, 148, 174, 180, 205) produjo los resultados de la Tabla \ref{tab:neartb}. La asignación de puertas cuánticas reveló que los pacientes 37 y 148 correspondieron a la estrategia V\_X\_H (fenotipo V aplica X, fenotipo v aplica H), mientras que los pacientes 102 y 174 correspondieron a V\_X\_I. Los pacientes 180 y 205 correspondieron a las variantes por lotes v\_X\_H\_b y v\_X\_I\_b, respectivamente.
+
+\begin{table}
+
+\caption{\label{tab:neartb}Simulación de la competencia en carga viral para pacientes con coinfección por TB. \label{tab:neartb}}
+\centering
+\begin{tabular}[t]{rrrrrl}
+\toprule
+id & cds3\_diff & vlogs3\_diff & classification & nearest\_payoff & payoff\_name\\
+\midrule
+37 & 0.0142 & -0.4841 & 2 & -0.4920 & V\_X\_H\\
+102 & 0.4664 & -3.0153 & 1 & -1.3094 & V\_X\_I\\
+148 & 0.0184 & -0.4930 & 2 & -0.4920 & V\_X\_H\\
+174 & -0.2946 & -1.4319 & 4 & -1.3094 & V\_X\_I\\
+180 & 0.2949 & -0.9103 & 4 & -0.9028 & v\_X\_H\_b\\
+\addlinespace
+205 & -0.0995 & -0.0335 & 2 & -0.1675 & v\_X\_I\_b\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Para los pacientes con resistencia al tratamiento (IDs: 151-159), el Algoritmo del Beneficio Más Cercano identificó la estrategia v\_X\_I\_b (versión por lotes) como la más cercana para la mayoría de los pacientes (IDs: 151, 152, 153, 156, 157, 159). Esta convergencia hacia una única estrategia indica una dinámica donde la carga viral está en aumento incluso bajo tratamiento, sugiriendo un fenotipo resistente o adaptativo. El paciente ID 154 fue el único caracterizado por la estrategia V\_H\_Z\_b, con vlogs3\_diff = -0.241, indicando un comportamiento más controlado de la carga viral. El paciente ID 159 (Clase 3) mostró el mayor incremento de CD4 (cds3\_diff = 1.559) con carga viral moderada (vlogs3\_diff = 0.689). Este escenario se muestra en la Tabla \ref{tab:neargr}.
+
+\begin{table}
+
+\caption{\label{tab:neargr}Simulación de la competencia en carga viral para pacientes con resistencia al tratamiento. \label{tab:neargr}}
+\centering
+\begin{tabular}[t]{rrrrrl}
+\toprule
+id & cds3\_diff & vlogs3\_diff & classification & nearest\_payoff & payoff\_name\\
+\midrule
+151 & -0.1130 & 0.2359 & 2 & -0.1675 & v\_X\_I\_b\\
+152 & -0.1399 & 0.2879 & 2 & -0.1675 & v\_X\_I\_b\\
+153 & -0.0025 & 0.3973 & 2 & -0.1675 & v\_X\_I\_b\\
+154 & -0.5505 & -0.2412 & 2 & -0.2388 & V\_H\_Z\_b\\
+156 & -0.4947 & 0.3584 & 2 & -0.1675 & v\_X\_I\_b\\
+\addlinespace
+157 & -0.3827 & 0.1274 & 2 & -0.1675 & v\_X\_I\_b\\
+159 & 1.5586 & 0.6893 & 3 & -0.1675 & v\_X\_I\_b\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las Tablas \ref{tab:comptb-table} y \ref{tab:compgr-table} comparan el MAE de los tres enfoques de predicción de la diferencia de carga viral logarítmica para los subgrupos de coinfección con TB y genoresistencia. El modelo cuántico (beneficio más cercano) supera consistentemente a los modelos clásico (aprendizaje estadístico) y ad-hoc (medias de grupo por \(k\)-medias) en ambos subgrupos.
+
+\begin{table}
+
+\caption{\label{tab:comptb-table}Comparación de modelos para pacientes con coinfección por tuberculosis.}
+\centering
+\begin{tabular}[t]{lrrrr}
+\toprule
+ID & VL\_diff & Quantum\_Model & Classic\_Model & Ad\_Hoc\_Model\\
+\midrule
+37 & -0.4841 & -0.4920 & -0.2514 & -0.0139\\
+102 & -3.0153 & -1.9880 & -1.1455 & -3.0392\\
+148 & -0.4930 & -0.4920 & -0.3176 & -0.0139\\
+174 & -1.4319 & -1.3310 & -0.5621 & -1.1464\\
+180 & -0.9103 & -0.9380 & -0.2791 & -1.1464\\
+\addlinespace
+205 & -0.0335 & 0.0350 & 0.0956 & -0.0139\\
+Mean Error & NA & 0.2056 & 0.6513 & 0.2524\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}
+
+\caption{\label{tab:compgr-table}Comparación de modelos para pacientes con resistencia al tratamiento.}
+\centering
+\begin{tabular}[t]{lrrrr}
+\toprule
+ID & VL\_diff & Quantum\_Model & Classic\_Model & Ad\_Hoc\_Model\\
+\midrule
+151 & 0.2359 & 0.3820 & 0.1013 & -0.0139\\
+152 & 0.2879 & 0.3820 & 0.0928 & -0.0139\\
+153 & 0.3973 & 0.3820 & -0.2788 & -0.0139\\
+154 & -0.2412 & -0.2300 & -0.2236 & -0.0139\\
+156 & 0.3584 & 0.3820 & -0.0911 & -0.0139\\
+\addlinespace
+157 & 0.1274 & 0.0640 & -0.2468 & -0.0139\\
+159 & 0.6893 & 0.3820 & -0.6189 & 0.3921\\
+Mean Error & NA & 0.0944 & 0.4507 & 0.2859\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Para los pacientes con coinfección por tuberculosis, el modelo cuántico presentó un MAE de 0.2056, notablemente inferior al del modelo clásico (0.6513) y ligeramente mejor que el del modelo ad-hoc (0.2524). Para los pacientes con genoresistencia, la ventaja cuántica fue aún más marcada: MAE cuántico = 0.0944 vs.~clásico = 0.4507 y ad-hoc = 0.2859. Esta menor divergencia subraya la capacidad del modelo cuántico para capturar interacciones no lineales presentes en la dinámica fenotípica del VIH, especialmente en subpoblaciones con características clínicas específicas.
+
+\section{Clasificación de Biomarcadores Clínicos mediante VQE Inverso}\label{clasificaciuxf3n-de-biomarcadores-cluxednicos-mediante-vqe-inverso}
+
+La búsqueda de Hamiltonianos clínicos mediante VQE inverso reveló estructuras energéticas diferenciadas capaces de discriminar entre estados de estabilidad clínica, coinfección por tuberculosis y resistencia a fármacos. Los Hamiltonianos óptimos descubiertos, junto con sus energías fundamentales, errores de alineación y requerimientos de medición, se resumen en la Tabla \ref{tab:hamvqe}.
+
+\begin{table}[!h]
+\centering
+\caption{\label{tab:hamvqe}Hamiltonianos clínicos descubiertos por el VQE inverso. \label{tab:hamvqe}}
+\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{tabular}[t]{lllll}
+\toprule
+Escenario & Hamiltoniano óptimo & $\Delta$ & $E_{\min}$ & Shots ($\varepsilon=10^{-3}$)\\
+\midrule
+Estable (TB=0, GR=0) & $0.2172 \cdot I\otimes I$ & $0$ (exacto) & $+0.2172$ & 0\\
+Coinfección TB (TB\_1=1) & $-0.1042 \cdot Z\otimes Z$ & $2.78\times10^{-5}$ & $-0.1042$ & $\approx 10{,}853$\\
+Resistencia (GR\_1=1) & $-0.1024 \cdot Z\otimes Z$ & $1.11\times10^{-6}$ & $-0.1024$ & $\approx 10{,}494$\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Los resultados muestran una separación clara entre los estados clínicamente estables y aquellos asociados con progresión de la enfermedad. En ausencia simultánea de tuberculosis y genorresistencia, el algoritmo convergió hacia un Hamiltoniano proporcional al operador identidad, \(\hat{\mathcal{H}}_{\mathrm{best}} = 0.2172\,I\otimes I\). La alineación exacta observada (\(\Delta=0\)) indica que la energía esperada del estado cuántico coincide con el autovalor mínimo del operador. Debido a que \(\mathrm{Var}(I\otimes I)=0\), el presupuesto de mediciones requerido para inferencia es nulo, reflejando un régimen energético estable e independiente de la configuración individual del paciente. Las variables asociadas a este Hamiltoniano fueron el tamaño de la segunda clase fenotípica (\(n=119\)), interpretado como un indicador de robustez poblacional, y la estrategia \texttt{str2\_7}, correspondiente a una operación tipo \(Z\) en el fenotipo de alta replicación.
+
+A diferencia de este comportamiento trivial, los modelos construidos para tuberculosis y resistencia a fármacos convergieron hacia Hamiltonianos correlacionales del tipo \(Z\otimes Z\) con coeficientes negativos de magnitud similar. La recurrencia de esta estructura sugiere que ambos procesos patológicos están dominados por dependencias entre biomarcadores clínicos más que por el efecto aislado de una única variable. Asimismo, las energías fundamentales negativas observadas en ambos casos constituyen una firma de estados menos estables que el escenario basal, mientras que las discrepancias analíticas del orden de \(10^{-5}\) y \(10^{-6}\) evidencian una alineación prácticamente exacta entre los estados cuánticos codificados y los Hamiltonianos descubiertos.
+
+Aunque la estructura matemática de los Hamiltonianos asociados a tuberculosis y genorresistencia resultó semejante, los biomarcadores identificados fueron distintos. Para la detección de tuberculosis, el procedimiento seleccionó como variables dominantes \texttt{str1\_3}, relacionada con una estrategia de tipo Hadamard del fenotipo de baja replicación, y \texttt{vlogs\_diff\_mean}, biomarcador directamente asociado a la dinámica longitudinal de la carga viral. En contraste, el modelo de resistencia destacó la estrategia defensiva latente \texttt{str2\_5}, vinculada a una operación tipo \(X\) en el fenotipo de alta replicación, junto con \texttt{payoffs}, indicador de aptitud viral derivado del modelo clásico de teoría de juegos. Esta diferencia sugiere que el VQE inverso no sólo identifica operadores discriminantes, sino también mecanismos biológicos específicos asociados a cada desenlace clínico.
+
+Los requerimientos de medición mostraron un comportamiento consistente con la complejidad de los Hamiltonianos encontrados. Mientras que el operador identidad requiere un presupuesto nulo de shots debido a su varianza exactamente cero, los Hamiltonianos asociados a tuberculosis y resistencia demandaron aproximadamente \(10^4\) mediciones para alcanzar una precisión clínica de \(\varepsilon=10^{-3}\). La proximidad entre ambos presupuestos refleja la similitud de sus espectros energéticos y de las varianzas asociadas a los observables seleccionados.
+
+En conjunto, los resultados de la Tabla \ref{tab:hamvqe} sugieren una transición desde una fase energética trivial, dominada por el operador identidad en pacientes clínicamente estables, hacia una fase correlacional caracterizada por interacciones \(Z\otimes Z\) cuando aparecen procesos de coinfección o resistencia terapéutica. Esta convergencia hacia operadores de correlación proporciona evidencia de que la información discriminante relevante se encuentra distribuida entre múltiples biomarcadores clínicos, una estructura que el procedimiento de VQE inverso logra recuperar automáticamente a partir de los datos observados.
+
+\begin{table}[!h]
+\centering
+\caption{\label{tab:vqegr1}Métricas del clasificador VQE para GR\_1 bajo tres funciones de pérdida. \label{tab:vqegr1}}
+\centering
+\begin{tabular}[t]{lrrrr}
+\toprule
+Función de pérdida & Precisión & Sensibilidad (TPR) & Especificidad (TNR) & Prec. equilibrada\\
+\midrule
+Error simple & 0.960 & 0.125 & 1.000 & 0.563\\
+Error balanceado & 0.909 & 0.875 & 0.923 & 0.899\\
+Error penalizado & 0.955 & 0.375 & 0.982 & 0.679\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!h]
+\centering
+\caption{\label{tab:vqetb1}Métricas del clasificador VQE para TB\_1 bajo tres funciones de pérdida. \label{tab:vqetb1}}
+\centering
+\begin{tabular}[t]{lrrrr}
+\toprule
+Función de pérdida & Precisión & Sensibilidad (TPR) & Especificidad (TNR) & Prec. equilibrada\\
+\midrule
+Error simple & 0.972 & 0.167 & 1.000 & 0.583\\
+Error balanceado & 0.881 & 0.667 & 0.894 & 0.827\\
+Error penalizado & 0.977 & 0.333 & 1.000 & 0.667\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los resultados obtenidos para GR\_1 y TB\_1 muestran un patrón consistente. En ambos problemas la fuerte desproporción entre clases positivas y negativas provocó que la función de pérdida basada en error simple alcanzara precisiones globales elevadas a costa de sensibilidades muy reducidas, evidenciando la limitada utilidad de la exactitud global como criterio de optimización en cohortes altamente desbalanceadas. Por el contrario, la función de pérdida de error balanceado produjo el mejor compromiso entre sensibilidad y especificidad, alcanzando precisiones equilibradas de \(0.899\) para GR\_1 y \(0.827\) para TB\_1 (Tablas \ref{tab:vqegr1} y \ref{tab:vqetb1}).
+
+En el caso de la resistencia a fármacos, donde sólo se observaron 8 pacientes positivos dentro de una cohorte de 176 individuos, el clasificador optimizado mediante error balanceado identificó correctamente 7 de los 8 casos farmacorresistentes, alcanzando una sensibilidad de \(0.875\) y una especificidad de \(0.923\). De forma análoga, para la detección de tuberculosis, caracterizada por únicamente 6 casos positivos, el mismo criterio de optimización recuperó 4 de los 6 pacientes coinfectados, manteniendo simultáneamente una especificidad de \(0.894\). Aunque la función de pérdida penalizada incrementó explícitamente el costo asociado a los falsos negativos, no logró superar sistemáticamente el desempeño obtenido mediante la optimización balanceada.
+
+\begin{table}[!h]
+\centering
+\caption{\label{tab:vqeclasico}Comparación del clasificador VQE con modelos clásicos ponderados para GR\_1 y TB\_1. \label{tab:vqeclasico}}
+\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{tabular}[t]{llrrrr}
+\toprule
+Objetivo & Modelo & Precisión & Sens. (TPR) & Espec. (TNR) & Prec. equilibrada\\
+\midrule
+\addlinespace[0.3em]
+\multicolumn{6}{l}{\textbf{Resistencia a fármacos}}\\
+\hspace{1em}GR & LogReg (ponderado) & 0.906 & 0.000 & 0.960 & 0.480\\
+\hspace{1em}GR & MLP (ponderado) & 0.925 & 0.000 & 0.980 & 0.490\\
+\hspace{1em}GR & VQE (err. balanceado) & 0.950 & 0.840 & 0.960 & 0.900\\
+\addlinespace[0.3em]
+\multicolumn{6}{l}{\textbf{Coinfección con tuberculosis}}\\
+\hspace{1em}TB & LogReg (ponderado) & 0.774 & 0.333 & 0.800 & 0.567\\
+\hspace{1em}TB & MLP (ponderado) & 0.623 & 0.667 & 0.620 & 0.644\\
+\hspace{1em}TB & VQE (err. balanceado) & 0.881 & 0.667 & 0.894 & 0.827\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+La comparación con los modelos clásicos pone de manifiesto la ventaja del enfoque basado en VQE en contextos de fuerte desbalance de clases. Para GR\_1, tanto la regresión logística como el perceptrón multicapa ponderados mostraron un sesgo marcado hacia la clase mayoritaria, sin identificar correctamente ningún caso positivo y obteniendo precisiones equilibradas inferiores a \(0.50\). En contraste, el clasificador VQE alcanzó una precisión equilibrada cercana a \(0.90\), representando una mejora superior a 40 puntos porcentuales respecto al mejor modelo clásico.
+
+Para TB\_1, los modelos convencionales mostraron un comportamiento más competitivo, aunque continuaron presentando limitaciones importantes. El perceptrón multicapa alcanzó la misma sensibilidad que el modelo VQE (\(0.667\)), pero a costa de una reducción considerable de la especificidad (\(0.620\) frente a \(0.894\)). Como consecuencia, el clasificador cuántico obtuvo la mejor precisión equilibrada global, superando al mejor modelo clásico en aproximadamente 18 puntos porcentuales. En conjunto, los resultados de la Tabla \ref{tab:vqeclasico} sugieren que la representación energética inducida por los Hamiltonianos clínicos descubiertos mediante VQE inverso proporciona una capacidad discriminante superior a la obtenida mediante técnicas clásicas ponderadas cuando el objetivo consiste en identificar eventos clínicos raros dentro de cohortes altamente desbalanceadas.
+
+El análisis de complejidad computacional confirma la viabilidad práctica del esquema de VQE inverso utilizado para descubrir los Hamiltonianos clínicos de la Tabla \ref{tab:hamvqe} y construir los clasificadores reportados en las Tablas \ref{tab:vqegr1}, \ref{tab:vqetb1} y \ref{tab:vqeclasico}. El Algoritmo \ref{alg:clinical_search} concentra el principal costo computacional debido al cálculo del eigenvalor mínimo del Hamiltoniano candidato. En el caso general, la diagonalización exacta de una matriz de dimensión \(2^Q \times 2^Q\) introduce un término \(\mathcal{O}(8^Q)\); sin embargo, al trabajar con un ansatz fijo de dos cúbits (\(Q=2\)), dicho costo se reduce a \(\mathcal{O}(64)\) y permanece constante durante toda la optimización. Bajo esta restricción, la complejidad temporal queda dominada por el recorrido de la cohorte clínica para estimar los coeficientes del Hamiltoniano, resultando en un comportamiento efectivo de orden \(\mathcal{O}(N_{\max}|D|)\).
+
+Por su parte, el Algoritmo \ref{alg:global_classifier} incorpora una búsqueda estocástica sobre Hamiltonianos candidatos y una optimización clásica del umbral de decisión \(\tau\). La complejidad temporal viene dada por \(\mathcal{O}(N_{\max}|D|(K+G))\), donde \(K\) representa el número de términos de Pauli incluidos en el Hamiltoniano y \(G\) el número de puntos evaluados durante la búsqueda en cuadrícula. Dado que tanto \(K\) como \(Q\) permanecen pequeños y acotados en esta aplicación clínica, el comportamiento observado es esencialmente lineal respecto al tamaño de la cohorte.
+
+La complejidad espacial de ambos algoritmos está dominada por el almacenamiento del conjunto de datos clínicos y de los vectores auxiliares de puntuaciones energéticas, dando lugar a un requerimiento de memoria \(\mathcal{O}(|D|)\) cuando \(Q=2\). Para la cohorte analizada en este trabajo (\(|D|=176\) pacientes), ambas etapas resultaron computacionalmente manejables en hardware convencional, permitiendo la exploración de miles de Hamiltonianos candidatos sin que el costo de diagonalización se convirtiera en una limitación práctica. La Tabla \ref{tab:complejidad} resume los órdenes de complejidad dominantes de los dos algoritmos que conforman el procedimiento completo de VQE inverso.
+
+\begin{table}[!h]
+\centering
+\caption{\label{tab:complejidad}Complejidad computacional de los algoritmos principales del VQE inverso. \label{tab:complejidad}}
+\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{tabular}[t]{llll}
+\toprule
+Algoritmo & Componente crítico & Complejidad temporal & Implicación para $Q=2$\\
+\midrule
+Alg. \ref{alg:clinical_search} & Búsqueda de Hamiltonianos clínicos & $\mathcal{O}\!\left(N_{\max}(K\cdot |D| + 8^Q)\right)$ & $Q=2\Rightarrow \mathcal{O}(N_{\max}|D|)$; diagonalización exacta de matrices $4\times4$.\\
+Alg. \ref{alg:global_classifier} & Clasificación global y optimización de umbral & $\mathcal{O}\!\left(N_{\max}\cdot |D|\cdot (K+G)\right)$ & Escalamiento lineal con la cohorte y la búsqueda del umbral.\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\bibliography{bib/library.bib,bib/paquetes.bib}
+
+
+%
+
+
+\end{document}

@@ -1,0 +1,1461 @@
+\documentclass[12pt,a4paper,]{book}
+\def\ifdoblecara{} %% set to true
+\def\ifprincipal{} %% set to true
+\let\ifprincipal\undefined %% set to false
+\def\ifcitapandoc{} %% set to true
+\let\ifcitapandoc\undefined %% set to false
+\usepackage{lmodern}
+% sin fontmathfamily
+\usepackage{amssymb,amsmath}
+\usepackage{ifxetex,ifluatex}
+%\usepackage{fixltx2e} % provides \textsubscript %PLLC
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else % if luatex or xelatex
+  \ifxetex
+    \usepackage{mathspec}
+  \else
+    \usepackage{fontspec}
+  \fi
+  \defaultfontfeatures{Ligatures=TeX,Scale=MatchLowercase}
+\fi
+% use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+% use microtype if available
+\IfFileExists{microtype.sty}{%
+\usepackage{microtype}
+\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\usepackage[margin = 2.5cm]{geometry}
+\usepackage{hyperref}
+\hypersetup{unicode=true,
+            pdfauthor={Nombre Completo Autor},
+              pdfborder={0 0 0},
+              breaklinks=true}
+\urlstyle{same}  % don't use monospace font for urls
+%
+\usepackage[usenames,dvipsnames]{xcolor}  %new PLLC
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+
+% PLLC modifica-ini
+% PLLC modifica-fin
+
+\usepackage{longtable,booktabs}
+\IfFileExists{parskip.sty}{%
+\usepackage{parskip}
+}{% else
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+}
+\setlength{\emergencystretch}{3em}  % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{5}
+% Redefines (sub)paragraphs to behave more like sections
+\ifx\paragraph\undefined\else
+\let\oldparagraph\paragraph
+\renewcommand{\paragraph}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+\let\oldsubparagraph\subparagraph
+\renewcommand{\subparagraph}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+
+%%% Use protect on footnotes to avoid problems with footnotes in titles
+\let\rmarkdownfootnote\footnote%
+\def\footnote{\protect\rmarkdownfootnote}
+
+
+  \title{}
+    \author{Nombre Completo Autor}
+      \date{18/11/2021}
+
+
+%%%%%%% inicio: latex_preambulo.tex PLLC
+
+
+%% UTILIZA CODIFICACIÓN UTF-8
+%% MODIFICARLO CONVENIENTEMENTE PARA USARLO CON OTRAS CODIFICACIONES
+
+
+%\usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands,es-tabla]{babel}
+% Ver: es-tabla (en: https://osl.ugr.es/CTAN/macros/latex/contrib/babel-contrib/spanish/spanish.pdf)
+% es-tabla (en: https://tex.stackexchange.com/questions/80443/change-the-word-table-in-table-captions)
+\usepackage[spanish, plain, datebegin,sortcompress,nocomment,
+noabstract]{flexbib}
+ 
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+% Solucion: ! LaTeX Error: Command \counterwithout already defined.
+% https://tex.stackexchange.com/questions/425600/latex-error-command-counterwithout-already-defined
+\let\counterwithout\relax
+\let\counterwithin\relax
+\usepackage{chngcntr}
+%\usepackage{microtype}  %antes en template PLLC
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc} % Usa codificación 8-bit que tiene 256 glyphs
+
+%\usepackage[dvipsnames]{xcolor}
+%\usepackage[usenames,dvipsnames]{xcolor}  %new
+\usepackage{pdfpages}
+%\usepackage{natbib}
+
+
+
+
+% Para portada: latex_paginatitulo_mod_ST02.tex (inicio)
+\usepackage{tikz}
+\usepackage{epigraph}
+\input{portadas/latex_paginatitulo_mod_ST02_add.sty}
+% Para portada: latex_paginatitulo_mod_ST02.tex (fin)
+
+% Para portada: latex_paginatitulo_mod_OV01.tex (inicio)
+\usepackage{cpimod}
+% Para portada: latex_paginatitulo_mod_OV01.tex (fin)
+
+% Para portada: latex_paginatitulo_mod_OV03.tex (inicio)
+\usepackage{KTHEEtitlepage}
+% Para portada: latex_paginatitulo_mod_OV03.tex (fin)
+
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\listfigurename}{Índice de figuras}
+\renewcommand{\listtablename}{Índice de tablas}
+\newcommand{\bcols}{}
+\newcommand{\ecols}{}
+\newcommand{\bcol}[1]{\begin{minipage}{#1\linewidth}}
+\newcommand{\ecol}{\end{minipage}}
+\newcommand{\balertblock}[1]{\begin{alertblock}{#1}}
+\newcommand{\ealertblock}{\end{alertblock}}
+\newcommand{\bitemize}{\begin{itemize}}
+\newcommand{\eitemize}{\end{itemize}}
+\newcommand{\benumerate}{\begin{enumerate}}
+\newcommand{\eenumerate}{\end{enumerate}}
+\newcommand{\saltopagina}{\newpage}
+\newcommand{\bcenter}{\begin{center}}
+\newcommand{\ecenter}{\end{center}}
+\newcommand{\beproof}{\begin{proof}} %new
+\newcommand{\eeproof}{\end{proof}} %new
+%De: https://texblog.org/2007/11/07/headerfooter-in-latex-with-fancyhdr/
+% \fancyhead
+% E: Even page
+% O: Odd page
+% L: Left field
+% C: Center field
+% R: Right field
+% H: Header
+% F: Footer
+%\fancyhead[CO,CE]{Resultados}
+
+%OPCION 1
+% \fancyhead[LE,RO]{\slshape \rightmark}
+% \fancyhead[LO,RE]{\slshape \leftmark}
+% \fancyfoot[C]{\thepage}
+% \renewcommand{\headrulewidth}{0.4pt}
+% \renewcommand{\footrulewidth}{0pt}
+
+%OPCION 2
+% \fancyhead[LE,RO]{\slshape \rightmark}
+% \fancyfoot[LO,RE]{\slshape \leftmark}
+% \fancyfoot[LE,RO]{\thepage}
+% \renewcommand{\headrulewidth}{0.4pt}
+% \renewcommand{\footrulewidth}{0.4pt}
+%%%%%%%%%%
+\usepackage{calc,amsfonts}
+% Elimina la cabecera de páginas impares vacías al finalizar los capítulos
+\usepackage{emptypage}
+\makeatletter
+
+%\definecolor{ocre}{RGB}{25,25,243} % Define el color azul (naranja) usado para resaltar algunas salidas
+\definecolor{ocre}{RGB}{0,0,0} % Define el color a negro (aparece en los teoremas
+
+%\usepackage{calc} 
+
+
+%era if(csl-refs) con dolares
+% metodobib: true
+
+
+\usepackage{lipsum}
+
+%\usepackage{tikz} % Requerido para dibujar formas personalizadas
+
+%\usepackage{amsmath,amsthm,amssymb,amsfonts}
+\usepackage{amsthm}
+
+
+% Boxed/framed environments
+\newtheoremstyle{ocrenumbox}% % Theorem style name
+{0pt}% Space above
+{0pt}% Space below
+{\normalfont}% % Body font
+{}% Indent amount
+{\small\bf\sffamily\color{ocre}}% % Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\color{ocre}\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries\color{black}---\nobreakspace#3.}} % Optional theorem note
+\renewcommand{\qedsymbol}{$\blacksquare$}% Optional qed square
+
+\newtheoremstyle{blacknumex}% Theorem style name
+{5pt}% Space above
+{5pt}% Space below
+{\normalfont}% Body font
+{} % Indent amount
+{\small\bf\sffamily}% Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily{\tiny\ensuremath{\blacksquare}}\nobreakspace\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries---\nobreakspace#3.}}% Optional theorem note
+
+\newtheoremstyle{blacknumbox} % Theorem style name
+{0pt}% Space above
+{0pt}% Space below
+{\normalfont}% Body font
+{}% Indent amount
+{\small\bf\sffamily}% Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries---\nobreakspace#3.}}% Optional theorem note
+
+% Non-boxed/non-framed environments
+\newtheoremstyle{ocrenum}% % Theorem style name
+{5pt}% Space above
+{5pt}% Space below
+{\normalfont}% % Body font
+{}% Indent amount
+{\small\bf\sffamily\color{ocre}}% % Theorem head font
+{\;}% Punctuation after theorem head
+{0.25em}% Space after theorem head
+{\small\sffamily\color{ocre}\thmname{#1}\nobreakspace\thmnumber{\@ifnotempty{#1}{}\@upn{#2}}% Theorem text (e.g. Theorem 2.1)
+\thmnote{\nobreakspace\the\thm@notefont\sffamily\bfseries\color{black}---\nobreakspace#3.}} % Optional theorem note
+\renewcommand{\qedsymbol}{$\blacksquare$}% Optional qed square
+\makeatother
+
+
+
+% Define el estilo texto theorem para cada tipo definido anteriormente
+\newcounter{dummy} 
+\numberwithin{dummy}{section}
+\theoremstyle{ocrenumbox}
+\newtheorem{theoremeT}[dummy]{Teorema}  % (Pedro: Theorem)
+\newtheorem{problem}{Problema}[chapter]  % (Pedro: Problem)
+\newtheorem{exerciseT}{Ejercicio}[chapter] % (Pedro: Exercise)
+\theoremstyle{blacknumex}
+\newtheorem{exampleT}{Ejemplo}[chapter] % (Pedro: Example)
+\theoremstyle{blacknumbox}
+\newtheorem{vocabulary}{Vocabulario}[chapter]  % (Pedro: Vocabulary)
+\newtheorem{definitionT}{Definición}[section]  % (Pedro: Definition)
+\newtheorem{corollaryT}[dummy]{Corolario}  % (Pedro: Corollary)
+\theoremstyle{ocrenum}
+\newtheorem{proposition}[dummy]{Proposición} % (Pedro: Proposition)
+
+
+\usepackage[framemethod=default]{mdframed}
+
+
+
+\newcommand{\intoo}[2]{\mathopen{]}#1\,;#2\mathclose{[}}
+\newcommand{\ud}{\mathop{\mathrm{{}d}}\mathopen{}}
+\newcommand{\intff}[2]{\mathopen{[}#1\,;#2\mathclose{]}}
+\newtheorem{notation}{Notation}[chapter]
+
+
+\mdfdefinestyle{exampledefault}{%
+rightline=true,innerleftmargin=10,innerrightmargin=10,
+frametitlerule=true,frametitlerulecolor=green,
+frametitlebackgroundcolor=yellow,
+frametitlerulewidth=2pt}
+
+
+% Theorem box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+backgroundcolor=black!5,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+leftmargin=0cm,
+rightmargin=0cm,
+innerbottommargin=5pt]{tBox}
+
+% Exercise box	  
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+backgroundcolor=ocre!10,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+innerbottommargin=5pt,
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt]{eBox}	
+
+% Definition box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+linecolor=ocre,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%0pt
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt,
+innerbottommargin=0pt]{dBox}	
+
+% Corollary box
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+linecolor=gray,
+backgroundcolor=black!5,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt,
+innerbottommargin=5pt]{cBox}
+
+% Crea un entorno para cada tipo de theorem y le asigna un estilo 
+% con ayuda de las cajas coloreadas anteriores
+\newenvironment{theorem}{\begin{tBox}\begin{theoremeT}}{\end{theoremeT}\end{tBox}}
+\newenvironment{exercise}{\begin{eBox}\begin{exerciseT}}{\hfill{\color{ocre}\tiny\ensuremath{\blacksquare}}\end{exerciseT}\end{eBox}}				  
+\newenvironment{definition}{\begin{dBox}\begin{definitionT}}{\end{definitionT}\end{dBox}}	
+\newenvironment{example}{\begin{exampleT}}{\hfill{\tiny\ensuremath{\blacksquare}}\end{exampleT}}		
+\newenvironment{corollary}{\begin{cBox}\begin{corollaryT}}{\end{corollaryT}\end{cBox}}	
+
+%	ENVIRONMENT remark
+\newenvironment{remark}{\par\vspace{10pt}\small 
+% Espacio blanco vertical sobre la nota y tamaño de fuente menor
+\begin{list}{}{
+\leftmargin=35pt % Indentación sobre la izquierda
+\rightmargin=25pt}\item\ignorespaces % Indentación sobre la derecha
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!25,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{N}}; \end{tikzpicture}} % R naranja en un círculo (Pedro)
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+% Espaciado de línea más estrecho y espacio en blanco después del comentario
+
+
+\newenvironment{solutionExe}{\par\vspace{10pt}\small 
+\begin{list}{}{
+\leftmargin=35pt 
+\rightmargin=25pt}\item\ignorespaces 
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!25,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{S}}; \end{tikzpicture}} 
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+
+\newenvironment{solutionExa}{\par\vspace{10pt}\small 
+\begin{list}{}{
+\leftmargin=35pt 
+\rightmargin=25pt}\item\ignorespaces 
+\makebox[-2.5pt]{\begin{tikzpicture}[overlay]
+\node[draw=ocre!60,line width=1pt,circle,fill=ocre!55,font=\sffamily\bfseries,inner sep=2pt,outer sep=0pt] at (-15pt,0pt){\textcolor{ocre}{S}}; \end{tikzpicture}} 
+\advance\baselineskip -1pt}{\end{list}\vskip5pt} 
+
+\usepackage{tcolorbox}
+
+\usetikzlibrary{trees}
+
+\theoremstyle{ocrenum}
+\newtheorem{solutionT}[dummy]{Solución}  % (Pedro: Corollary)
+\newenvironment{solution}{\begin{cBox}\begin{solutionT}}{\end{solutionT}\end{cBox}}	
+
+
+\newcommand{\tcolorboxsolucion}[2]{%
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black,title=#1] 
+ #2
+ %\tcblower  % pone una línea discontinua
+\end{tcolorbox}
+}% final definición comando
+
+\newtcbox{\mybox}[1][green]{on line,
+arc=0pt,outer arc=0pt,colback=#1!10!white,colframe=#1!50!black, boxsep=0pt,left=1pt,right=1pt,top=2pt,bottom=2pt, boxrule=0pt,bottomrule=1pt,toprule=1pt}
+
+
+
+\mdfdefinestyle{exampledefault}{%
+rightline=true,innerleftmargin=10,innerrightmargin=10,
+frametitlerule=true,frametitlerulecolor=green,
+frametitlebackgroundcolor=yellow,
+frametitlerulewidth=2pt}
+
+
+
+
+
+\newcommand{\betheorem}{\begin{theorem}}
+\newcommand{\eetheorem}{\end{theorem}}
+\newcommand{\bedefinition}{\begin{definition}}
+\newcommand{\eedefinition}{\end{definition}}
+
+\newcommand{\beremark}{\begin{remark}}
+\newcommand{\eeremark}{\end{remark}}
+\newcommand{\beexercise}{\begin{exercise}}
+\newcommand{\eeexercise}{\end{exercise}}
+\newcommand{\beexample}{\begin{example}}
+\newcommand{\eeexample}{\end{example}}
+\newcommand{\becorollary}{\begin{corollary}}
+\newcommand{\eecorollary}{\end{corollary}}
+\newcommand{\beproposition}{\begin{proposition}}
+\newcommand{\eeproposition}{\end{proposition}}
+
+
+\newcommand{\besolutionExe}{\begin{solutionExe}}
+\newcommand{\eesolutionExe}{\end{solutionExe}}
+\newcommand{\besolutionExa}{\begin{solutionExa}}
+\newcommand{\eesolutionExa}{\end{solutionExa}}
+
+
+%%%%%%%%
+
+
+% Caja Salida Markdown
+\newmdenv[skipabove=7pt,
+skipbelow=7pt,
+rightline=false,
+leftline=true,
+topline=false,
+bottomline=false,
+backgroundcolor=GreenYellow!10,
+linecolor=GreenYellow!80,
+innerleftmargin=5pt,
+innerrightmargin=5pt,
+innertopmargin=10pt,%5pt
+innerbottommargin=5pt,
+leftmargin=0cm,
+rightmargin=0cm,
+linewidth=4pt]{mBox}	
+
+%% RMarkdown
+\newenvironment{markdownsal}{\begin{mBox}}{\end{mBox}}	
+
+\newcommand{\bmarkdownsal}{\begin{markdownsal}}
+\newcommand{\emarkdownsal}{\end{markdownsal}}
+
+
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{subfig} %new
+%\usepackage{booktabs,dcolumn,rotating,thumbpdf,longtable}
+\usepackage{dcolumn,rotating}  %new
+\usepackage[graphicx]{realboxes} %new de: https://stackoverflow.com/questions/51633434/prevent-pagebreak-in-kableextra-landscape-table
+
+%define el interlineado vertical
+%\renewcommand{\baselinestretch}{1.5}
+
+%define etiqueta para las Tablas o Cuadros
+%\renewcommand\spanishtablename{Tabla}
+
+%%\bibliographystyle{plain} %new no necesario
+
+
+%%%%%%%%%%%% PARA USO CON biblatex
+% \DefineBibliographyStrings{english}{%
+%   backrefpage = {ver pag.\adddot},%
+%   backrefpages = {ver pags.\adddot}%
+% }
+
+% \DefineBibliographyStrings{spanish}{%
+%   backrefpage = {ver pag.\adddot},%
+%   backrefpages = {ver pags.\adddot}%
+% }
+% 
+% \DeclareFieldFormat{pagerefformat}{\mkbibparens{{\color{red}\mkbibemph{#1}}}}
+% \renewbibmacro*{pageref}{%
+%   \iflistundef{pageref}
+%     {}
+%     {\printtext[pagerefformat]{%
+%        \ifnumgreater{\value{pageref}}{1}
+%          {\bibstring{backrefpages}\ppspace}
+%          {\bibstring{backrefpage}\ppspace}%
+%        \printlist[pageref][-\value{listtotal}]{pageref}}}}
+% 
+%%% de kableExtra
+\usepackage{booktabs}
+\usepackage{longtable}
+%\usepackage{array}
+%\usepackage{multirow}
+%\usepackage{wrapfig}
+%\usepackage{float}
+%\usepackage{colortbl}
+%\usepackage{pdflscape}
+%\usepackage{tabu}
+%\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+%\usepackage{xcolor}
+
+%%%%%%% fin: latex_preambulo.tex PLLC
+
+
+\begin{document}
+
+\bibliographystyle{flexbib}
+
+
+
+\raggedbottom
+
+\ifdefined\ifprincipal
+\else
+\setlength{\parindent}{1em}
+\pagestyle{fancy}
+\setcounter{tocdepth}{4}
+\tableofcontents
+
+\fi
+
+\ifdefined\ifdoblecara
+\fancyhead{}{}
+\fancyhead[LE,RO]{\scriptsize\rightmark}
+\fancyfoot[LO,RE]{\scriptsize\slshape \leftmark}
+\fancyfoot[C]{}
+\fancyfoot[LE,RO]{\footnotesize\thepage}
+\else
+\fancyhead{}{}
+\fancyhead[RO]{\scriptsize\rightmark}
+\fancyfoot[LO]{\scriptsize\slshape \leftmark}
+\fancyfoot[C]{}
+\fancyfoot[RO]{\footnotesize\thepage}
+\fi
+
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\chapter{Marco Teórico}\label{marco-teuxf3rico}
+
+\section{R}\label{r}
+
+R es un lenguaje de programación y un entorno de software integrado,
+ampliamente utilizado en la comunidad estadística y científica para el
+análisis de datos, la computación estadística, la generación de gráficos
+y el desarrollo de software estadístico. Su popularidad radica en su
+flexibilidad, su vasta colección de paquetes especializados y su
+naturaleza de código abierto y gratuito.
+
+R tiene sus raíces en el lenguaje S, desarrollado en los Laboratorios
+Bell (inicialmente AT\&T, luego Lucent Technologies) durante las décadas
+de 1970 y 1980 por Rick Becker, John Chambers y sus colegas. Los
+creadores de S lo concibieron como un lenguaje y un ambiente de
+programación interactivo diseñado específicamente para el análisis de
+datos y la visualización gráfica \citep{Becker1988, Chambers1992}. Una
+de las filosofías centrales de S era fomentar una interacción dinámica
+con los datos, permitiendo a los usuarios calcular, explorar visualmente
+y programar de manera iterativa, obteniendo retroalimentación rápida
+para facilitar la comprensión y el aprendizaje. Esta aproximación
+interactiva contrastaba con los métodos de análisis por lotes
+predominantes en la época, marcando una revolución en la forma en que se
+realizaba el análisis estadístico.
+
+John Chambers \citep{Chambers1998} describió a S como un lenguaje de
+programación y un entorno para cualquier tipo de cálculo que involucre
+datos, con el objetivo primordial de traducir ideas en software de
+manera rápida y confiable. El diseño del entorno S se centró en
+facilitar y promover un buen análisis estadístico, con las siguientes
+características distintivas \citep{Becker1988}:
+
+\begin{itemize}
+\item
+  Orientado a los datos: S proporciona herramientas generales y fáciles
+  de usar para la organización, el almacenamiento y la recuperación de
+  diversos tipos de datos.
+\item
+  Enfocado en el análisis: S incorpora los cálculos necesarios para la
+  comprensión de los datos, ofreciendo métodos numéricos y otras
+  técnicas computacionales.
+\item
+  Capacidades de programación: Los usuarios pueden programar funciones
+  en el mismo lenguaje S, aprovechando su potencia y simplicidad.
+  Además, el lenguaje ofrece interfaces sencillas para la comunicación
+  con el sistema operativo y con rutinas escritas en C y Fortran, en
+  caso de ser necesario.
+\item
+  Énfasis en la graficación: S destaca por sus capacidades para
+  visualizar datos de maneras interactivas, informativas y flexibles.
+  Sus funcionalidades están diseñadas para estimular la creación de
+  nuevas herramientas y la exploración de nuevas ideas.
+\end{itemize}
+
+El impacto de S en el campo del análisis de datos fue tal que, en 1998,
+la Association for Computing Machinery (ACM) reconoció a John Chambers
+por ``el sistema S, que ha alterado para siempre la manera en que la
+gente analiza, visualiza y manipula datos''. Este mismo reconocimiento
+había sido otorgado años antes a los creadores del lenguaje C, lo que
+subraya la trascendencia de S en la informática y la estadística.
+
+\subsection{Tidyverse}\label{tidyverse}
+
+El Tidyverse es un conjunto de paquetes de R diseñado para la ciencia de
+datos. Su objetivo principal es facilitar la comunicación entre un
+humano y una computadora sobre los datos. De manera menos abstracta, el
+Tidyverse es una colección de paquetes de R que comparten una filosofía
+de diseño de alto nivel y una gramática y estructuras de datos de bajo
+nivel, de modo que aprender un paquete facilita el aprendizaje del
+siguiente.
+
+El Tidyverse abarca las tareas repetidas en el corazón de cada proyecto
+de ciencia de datos: importación, ordenamiento, manipulación,
+visualización y programación de datos. Se espera que casi todos los
+proyectos utilicen múltiples paquetes específicos de dominio fuera del
+Tidyverse: su objetivo es proporcionar herramientas para los desafíos
+más comunes; no para resolver todos los problemas posibles. En
+particular, el Tidyverse no incluye herramientas para la modelación o la
+comunicación estadística. Estos conjuntos de herramientas son críticos
+para la ciencia de datos, pero son tan grandes que merecen un
+tratamiento separado. El paquete Tidyverse permite a los usuarios
+instalar todos los paquetes de Tidyverse con un solo comando
+\citep{tidyverse}.
+
+Para instalar todos los paquetes del Tidyverse, se puede ejecutar el
+comando \texttt{install.packages("tidyverse")} en la consola de R. Para
+cargar el Tidyverse core y tenerlo disponible en la sesión actual de R,
+se utiliza \texttt{library(tidyverse)}. Más información sobre el
+Tidyverse está disponible en su sitio web oficial:
+\url{https://www.tidyverse.org}.
+
+El Tidyverse core incluye los paquetes que son más utilizados en los
+análisis de datos más comunes. Desde la versión 1.3.0, los siguientes
+paquetes están incluidos en el Tidyverse core:
+
+\begin{itemize}
+\item
+  ggplot2: Es un sistema para crear gráficos de manera declarativa,
+  basado en la Gramática de los Gráficos. El usuario proporciona los
+  datos, indica a ggplot2 cómo mapear las variables a las estéticas y
+  qué primitivas gráficas utilizar, y ggplot2 se encarga de los
+  detalles.
+\item
+  dplyr: Proporciona una gramática de manipulación de datos, ofreciendo
+  un conjunto consistente de ``verbos'' que resuelven los desafíos más
+  comunes de la manipulación de datos.
+\item
+  tidyr: Ofrece un conjunto de funciones que ayudan a obtener ``tidy
+  data'' \citep{Wickham2014-sv}. ``Tidy data'' es un formato consistente
+  donde cada variable va en una columna y cada columna es una variable.
+\item
+  readr: Proporciona una forma rápida y amigable de leer datos
+  rectangulares (como csv, tsv y fwf). Está diseñado para analizar de
+  forma flexible muchos tipos de datos, pero también para fallar
+  limpiamente cuando los datos cambian inesperadamente.
+\item
+  purrr: Mejora el conjunto de herramientas de programación funcional
+  (FP) de R, proporcionando un conjunto completo y consistente de
+  herramientas para trabajar con funciones y vectores. Una vez que se
+  dominan los conceptos básicos, purrr permite reemplazar muchos bucles
+  ``for'' con código más fácil de escribir y más expresivo.
+\item
+  tibble: Es una reimaginación moderna del data frame, conservando lo
+  que el tiempo ha demostrado que es efectivo y descartando lo que no.
+  Los tibbles son data.frames que son ``lazy'' y ``surly'': hacen menos
+  y se quejan más, forzando al usuario a enfrentar los problemas antes,
+  lo que generalmente conduce a un código más limpio y expresivo.
+\item
+  stringr: Proporciona un conjunto cohesivo de funciones diseñadas para
+  hacer que trabajar con cadenas de texto sea lo más fácil posible. Está
+  construido sobre stringi, que utiliza la biblioteca ICU C para
+  proporcionar implementaciones rápidas y correctas de las
+  manipulaciones comunes de cadenas.
+\item
+  forcats: Ofrece un conjunto de herramientas útiles que resuelven
+  problemas comunes con los factores. R utiliza factores para manejar
+  variables categóricas, variables que tienen un conjunto fijo y
+  conocido de valores posibles.
+\item
+  lubridate: Proporciona un conjunto de funciones para trabajar con
+  fechas y horas, extendiendo y mejorando el soporte existente de R para
+  ellos.
+\end{itemize}
+
+Además del core, el Tidyverse incluye muchos otros paquetes con usos más
+especializados. No se cargan automáticamente con
+\texttt{library(tidyverse)}, por lo que es necesario cargar cada uno con
+su propia llamada a \texttt{library()}. Para leer archivos planos, el
+Tidyverse instala otros paquetes además de readr para leer datos.
+Aademás de tidyr, dplyr y los tres paquetes especializados ya en el
+Tidyverse core (stringr, forcats y lubridate), hay otros paquetes
+diseñados para trabajar con tipos específicos de datos. Además de purrr,
+que proporciona métodos muy consistentes y naturales para iterar sobre
+objetos de R, hay dos paquetes adicionales de Tidyverse que ayudan con
+los desafíos generales de programación: magrittr proporciona el ``pipe''
+(\texttt{\%\textgreater{}\%}) utilizado en todo el Tidyverse (hoy el
+pipe \texttt{\textbar{}\textgreater{}} nativo en R). También proporciona
+operadores de ``piping'' más especializados, como \texttt{\%\$\%} y
+\texttt{\%\textless{}\textgreater{}\%}, que pueden ser útiles en rutinas
+especializdas.
+
+\subsection{Tidymodels}\label{tidymodels}
+
+El ecosistema de paquetes Tidymodels \citep{tidymodels_website}
+representa una colección de herramientas integradas en R, diseñadas
+específicamente para el modelado predictivo y el aprendizaje automático,
+manteniendo la filosofía y la sintaxis coherente del Tidyverse. Su
+objetivo principal es proporcionar una interfaz unificada y fácil de
+usar para una amplia variedad de técnicas de modelación, simplificando
+el flujo de trabajo desde el preprocesamiento de datos hasta la
+evaluación del modelo.
+
+Para comenzar a utilizar la mayoría de los paquetes que componen este
+ecosistema, se puede ejecutar el comando
+\texttt{install.packages("tidymodels")}. Posteriormente, cargar el
+paquete central con \texttt{library(tidymodels)} pondrá a disposición
+las funcionalidades esenciales en la sesión de R actual.
+
+El núcleo de Tidymodels se compone de varios paquetes que trabajan de
+manera conjunta para facilitar diversas aproximaciones de modelación:
+
+\begin{itemize}
+\item
+  rsample: Proporciona infraestructura para la división eficiente de
+  datos y técnicas de remuestreo.
+\item
+  parsnip: Ofrece una interfaz ordenada y unificada para modelos,
+  permitiendo probar una variedad de ellos sin verse abrumado por los
+  detalles sintácticos de los paquetes subyacentes.
+\item
+  recipes: Presenta una interfaz ordenada para herramientas de
+  preprocesamiento de datos, enfocándose en la ingeniería de
+  características.
+\item
+  workflows: Permite agrupar los pasos de preprocesamiento, modelado y
+  postprocesamiento de manera coherente.
+\item
+  tune: Ayuda en la optimización de los hiperparámetros del modelo y los
+  pasos de preprocesamiento.
+\item
+  yardstick: Mide la efectividad de los modelos utilizando métricas de
+  rendimiento.
+\item
+  broom: Convierte la información de objetos estadísticos comunes de R
+  en formatos predecibles y fáciles de usar.
+\item
+  dials: Crea y gestiona parámetros de ajuste y rejillas de parámetros.
+\end{itemize}
+
+Además de estos paquetes centrales, Tidymodels incluye otros paquetes
+especializados para tareas específicas de análisis y modelación, que
+deben cargarse individualmente con \texttt{library()}. Estos incluyen
+herramientas para inferencia estadística (infer, corrr), modelación
+espacial (spatialsample), definiciones de modelos adicionales (discrim,
+poissonreg, plsmod, rules, baguette, multilevelmod), pasos avanzados de
+preprocesamiento (embed, textrecipes, themis), conversión de ecuaciones
+de predicción (tidypredict, modeldb), comparación y ajuste de múltiples
+modelos (workflowsets, stacks, finetune, usemodels, probably,
+tidyposterior), reducción del tamaño de objetos (butcher), detección de
+extrapolación (applicable), interfaces Shiny para explorar resultados
+(shinymodels) y desarrollo de herramientas de modelación personalizadas
+(hardhat).
+
+Un aspecto particularmente relevante dentro de Tidymodels es el uso del
+aprendizaje por conjuntos mediante el paquete stacks
+\citep{Couch_Kuhn_2022}. El aprendizaje por conductos es una técnica que
+entrena un metamodelo para combinar las salidas de múltiples modelos
+constituyentes (``miembros''). El paquete stacks facilita la
+construcción de estos modelos por conjuntos de manera consistente con
+los principios de datos ordenados del Tidyverse. Permite combinar
+cualquier tipo de modelo miembro, esquema de validación cruzada y
+métrica de error implementada dentro del ecosistema Tidymodels. El flujo
+de trabajo típico implica definir los modelos candidatos, especificar un
+objeto de remuestreo, agregar los candidatos a una pila de datos
+(\texttt{data\_stack}), ajustar un metamodelo (generalmente una
+regresión elastic net con \texttt{blend\_predictions()}) para determinar
+los pesos óptimos de los modelos miembros, y finalmente ajustar los
+modelos miembros seleccionados en el conjunto de datos de entrenamiento
+completo con \texttt{fit\_members()}.
+
+\subsection{S3}\label{s3}
+
+La evolución de los lenguajes que originaron los conceptos de clases,
+propiedades, herencia y métodos surgió de diversas motivaciones, siendo
+Simula uno de los primeros, enfocado en la simulación de sistemas. A
+diferencia del enfoque funcional de S, donde los cálculos se realizan
+mediante llamadas a funciones, los lenguajes orientados a objetos (OOP)
+se basan en la invocación de métodos sobre objetos.
+
+En el paradigma OOP, a diferencia de S, los cálculos consisten en
+invocar un método sobre un objeto. Tras Simula en la década de 1960,
+varios lenguajes adoptaron este paradigma. C++ añadió clases y métodos a
+C, mientras que Smalltalk implementó de forma pura y simplificada las
+ideas de Simula, revolucionando las interfaces gráficas de usuario.
+
+En el contexto de S, la versión S3 marcó una transición hacia la
+modelación basada en objetos, aunque no completamente orientada a
+objetos. Si bien se introdujo la noción de objetos con atributos y
+componentes, aún no existían clases ni métodos. La filosofía de S3 se
+basaba en que ``todo es un objeto'' y ``las llamadas a funciones
+realizan todos los cálculos''.
+
+La influencia de la programación orientada a objetos en S se manifestó
+en la capacidad de extender la funcionalidad de los paquetes del
+Tidyverse para trabajar con nuevas clases de objetos R mediante el
+registro de los métodos S3 correspondientes \citep{Chambers2014-md}. Por
+ejemplo, \texttt{dplyr::mutate()} puede adaptarse para trabajar con
+cualquier objeto de clase \texttt{foo} creando el método S3
+\texttt{mutate.foo()}.
+
+En esencia, la estructura general para crear una función en R que
+construye un objeto con una clase S3 específica, es la de una función
+que toma argumentos, los organiza en una lista, asigna un nombre de
+clase (y opcionalmente clases madre para herencia), y luego devuelve el
+objeto.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{ClaseNombre }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(argumento1, argumento2, ...) \{}
+  \CommentTok{\# 1. Validar los argumentos de entrada (opcional pero recomendado)}
+  \CommentTok{\# 2. Crear una lista para guardar los datos de tu objeto}
+\NormalTok{  objeto }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{(}
+    \AttributeTok{atributo1 =}\NormalTok{ argumento1,}
+    \AttributeTok{atributo2 =}\NormalTok{ argumento2,}
+\NormalTok{    ...}
+\NormalTok{  )}
+  \CommentTok{\# 3. Añadir el atributo de clase al objeto}
+  \FunctionTok{class}\NormalTok{(objeto) }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"NombreDeClase"}\NormalTok{, }\StringTok{"ClaseMadreOpcional1"}\NormalTok{, ...)}
+  \CommentTok{\# 4. Devolver el objeto}
+  \FunctionTok{return}\NormalTok{(objeto)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\section{Viralsuite}\label{viralsuite}
+
+En el contexto del análisis de datos biomédicos y la modelización de
+enfermedades virales, surge la necesidad de herramientas computacionales
+especializadas que permitan comprender la dinámica de la enfermedad y
+predecir resultados clínicos relevantes. En esta tesis doctoral, se
+introduce el concepto de \emph{Viralsuite} como un conjunto de paquetes
+de R diseñados para abordar desafíos específicos en el estudio del VIH.
+Inspirado en la filosofía del Tidyverse y aprovechando las capacidades
+de modelación de Tidymodels, la Viralsuite se compone de varios paquetes
+interconectados que facilitan el análisis dinámico de los linfocitos T
+CD4 y la carga viral, así como la aplicación de técnicas avanzadas de
+aprendizaje automático y, potencialmente, computación cuántica en este
+dominio.
+
+La justificación para el desarrollo y la utilización de Viralsuite
+radica en la creciente necesidad de herramientas predictivas y de
+monitoreo para mejorar la eficacia del tratamiento y la calidad de vida
+de las personas que viven con VIH, particularmente en el contexto
+mexicano, donde se reportaron 14,099 casos de VIH en 2024
+\citep{Salud2024}. La aplicación de modelos de regresión y aprendizaje
+automático ha demostrado ser valiosa en la gestión de la salud
+relacionada con el VIH a nivel global
+\citep{Saha2024-qd, Xu2019-wh, Romero-Rodriguez2020-re, Seboka2023-rd, Dominguez-Rodriguez2022-zy, Suomi2022-mw},
+y Viralsuite busca extender estas capacidades al entorno de R de una
+manera coherente y accesible.
+
+La estructura de Viralsuite se compone de los siguientes paquetes:
+
+\subsection{Viralmodels}\label{viralmodels}
+
+Este paquete, basado en la infraestructura de Tidymodels, proporciona
+modelos de regresión o clasificación especializados para predecir la
+dinámica de la carga viral y los linfocitos T CD4 en pacientes con VIH
+\citep{viralmodels2025}. Su integración con el Tidyverse facilita el
+preprocesamiento de datos y la evaluación de modelos de manera
+consistente.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(viralmodels)}
+\FunctionTok{library}\NormalTok{(dplyr)}
+\FunctionTok{library}\NormalTok{(magrittr)}
+\FunctionTok{library}\NormalTok{(baguette)}
+\FunctionTok{library}\NormalTok{(kernlab)}
+\FunctionTok{library}\NormalTok{(kknn)}
+\FunctionTok{library}\NormalTok{(ranger)}
+\FunctionTok{library}\NormalTok{(rules)}
+\FunctionTok{library}\NormalTok{(glmnet)}
+\CommentTok{\# Define the function to impute values in the undetectable range}
+\NormalTok{impute\_undetectable }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(column) \{}
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{123}\NormalTok{)}
+\FunctionTok{ifelse}\NormalTok{(column }\SpecialCharTok{\textless{}=} \DecValTok{40}\NormalTok{,}
+      \FunctionTok{rexp}\NormalTok{(}\FunctionTok{sum}\NormalTok{(column }\SpecialCharTok{\textless{}=} \DecValTok{40}\NormalTok{), }\AttributeTok{rate =} \DecValTok{1}\SpecialCharTok{/}\DecValTok{13}\NormalTok{) }\SpecialCharTok{+} \DecValTok{1}\NormalTok{,}
+\NormalTok{            column)}
+\NormalTok{            \}}
+\FunctionTok{library}\NormalTok{(viraldomain)}
+\FunctionTok{data}\NormalTok{(}\StringTok{"viral"}\NormalTok{, }\AttributeTok{package =} \StringTok{"viraldomain"}\NormalTok{)}
+\NormalTok{viral\_imputed }\OtherTok{\textless{}{-}}\NormalTok{ viral }\SpecialCharTok{|\textgreater{}}
+\FunctionTok{mutate}\NormalTok{(}\FunctionTok{across}\NormalTok{(}\FunctionTok{starts\_with}\NormalTok{(}\StringTok{"vl"}\NormalTok{), }\SpecialCharTok{\textasciitilde{}}\FunctionTok{impute\_undetectable}\NormalTok{(.x)))}
+\NormalTok{traindata }\OtherTok{\textless{}{-}}\NormalTok{ viral\_imputed}
+\NormalTok{semilla }\OtherTok{\textless{}{-}} \DecValTok{1501}
+\NormalTok{target }\OtherTok{\textless{}{-}} \StringTok{"cd\_2022"}
+\NormalTok{viralvars }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"vl\_2019"}\NormalTok{, }\StringTok{"vl\_2021"}\NormalTok{, }\StringTok{"vl\_2022"}\NormalTok{)}
+\NormalTok{logbase }\OtherTok{\textless{}{-}} \DecValTok{10}
+\NormalTok{pliegues }\OtherTok{\textless{}{-}} \DecValTok{2}
+\NormalTok{repeticiones }\OtherTok{\textless{}{-}} \DecValTok{1}
+\NormalTok{rejilla }\OtherTok{\textless{}{-}} \DecValTok{1}
+\FunctionTok{viraltab}\NormalTok{(traindata, semilla, target, viralvars, logbase, pliegues, }
+\NormalTok{repeticiones, rejilla, }\AttributeTok{rank\_output =} \ConstantTok{FALSE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{viralvis}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/viralnn-1} 
+
+}
+
+\caption{Mejores resultados para configuración KNN + normalización. Se incluye el valor de cada uno de sus hiperparámetros.}\label{fig:viralnn}
+\end{figure}
+
+\subsection{Viralx}\label{viralx}
+
+Enfocado en la interpretabilidad de los modelos de aprendizaje aplicados
+a la investigación del VIH, este paquete ofrece herramientas para
+comprender las relaciones entre las variables predictoras y las
+respuestas clínicas \citep{viralx2024}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(viralx)}
+\FunctionTok{data}\NormalTok{(}\StringTok{"train2"}\NormalTok{, }\AttributeTok{package =} \StringTok{"viralx"}\NormalTok{)}
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{123}\NormalTok{)}
+\NormalTok{hiv\_data }\OtherTok{\textless{}{-}}\NormalTok{ train2}
+\NormalTok{knn\_hyperparameters }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{(}\AttributeTok{neighbors =} \DecValTok{9}\NormalTok{, }\AttributeTok{weight\_func =} \StringTok{"cos"}\NormalTok{, }
+                            \AttributeTok{dist\_power =} \FloatTok{0.7170349}\NormalTok{)}
+\NormalTok{vip\_featured }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"cd\_2022"}\NormalTok{)}
+\NormalTok{vip\_features }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"cd\_2019"}\NormalTok{, }\StringTok{"vl\_2019"}\NormalTok{, }\StringTok{"cd\_2021"}\NormalTok{, }\StringTok{"vl\_2021"}\NormalTok{, }\StringTok{"vl\_2022"}\NormalTok{)}
+\NormalTok{vip\_train }\OtherTok{\textless{}{-}}\NormalTok{ train2 }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  dplyr}\SpecialCharTok{::}\FunctionTok{select}\NormalTok{(}\FunctionTok{all\_of}\NormalTok{(vip\_features))}
+\NormalTok{v\_train }\OtherTok{\textless{}{-}}\NormalTok{ train2 }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  dplyr}\SpecialCharTok{::}\FunctionTok{select}\NormalTok{(}\FunctionTok{all\_of}\NormalTok{(vip\_featured))}
+\FunctionTok{glob\_knn\_vis}\NormalTok{(vip\_featured, hiv\_data, knn\_hyperparameters, }
+\NormalTok{             vip\_train, v\_train)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/xknnvis2-1} 
+
+}
+
+\caption{Explicador global para el modelo KNN. Las medidas de CD4 previas a la variable destacada y las medidas de carga viral y CD4 durante 2019 muestran una contribución positiva con respecto al valor inicial. Las otras mediciones de carga viral muestran una contribución negativa respecto a la basal.}\label{fig:xknnvis2}
+\end{figure}
+
+\subsection{Viraldomain}\label{viraldomain}
+
+Este paquete implementa métodos para evaluar el dominio de aplicabilidad
+de los modelos desarrollados, asegurando que las predicciones se
+realicen dentro de un espacio de datos confiable para el modelo
+\citep{viraldomain2024}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(viraldomain)}
+\FunctionTok{library}\NormalTok{(knitr)}
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{123}\NormalTok{)}
+\NormalTok{featured }\OtherTok{\textless{}{-}} \StringTok{"cd\_2022"}
+\CommentTok{\# Añadir jitter}
+\NormalTok{train\_data }\OtherTok{=}\NormalTok{ viral }\SpecialCharTok{|\textgreater{}}
+\FunctionTok{transmute}\NormalTok{(}\AttributeTok{cd\_2022 =} \FunctionTok{jitter}\NormalTok{(cd\_2022), }\AttributeTok{vl\_2022 =} \FunctionTok{jitter}\NormalTok{(vl\_2022))}
+\NormalTok{test\_data }\OtherTok{=}\NormalTok{ sero }\SpecialCharTok{|\textgreater{}}
+\FunctionTok{transmute}\NormalTok{(}\AttributeTok{cd\_2022 =} \FunctionTok{jitter}\NormalTok{(cd\_2022), }\AttributeTok{vl\_2022 =} \FunctionTok{jitter}\NormalTok{(vl\_2022))}
+\NormalTok{knn\_hyperparameters }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{(}\AttributeTok{neighbors =} \DecValTok{9}\NormalTok{, }\AttributeTok{weight\_func =} \StringTok{"cos"}\NormalTok{, }
+                            \AttributeTok{dist\_power =} \FloatTok{0.3304783}\NormalTok{)}
+\NormalTok{threshold\_value }\OtherTok{\textless{}{-}} \FloatTok{0.99}
+\CommentTok{\# Llamada a la función}
+\FunctionTok{knn\_domain\_score}\NormalTok{(featured, train\_data, knn\_hyperparameters, test\_data, }
+\NormalTok{                 threshold\_value) }\SpecialCharTok{|\textgreater{}} \FunctionTok{head}\NormalTok{(}\DecValTok{6}\NormalTok{) }\SpecialCharTok{|\textgreater{}} \FunctionTok{kable}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}rrr@{}}
+\caption{Dominio de aplicabilidad para modelo de k vecinos más
+cercanos.}\tabularnewline
+\toprule\noalign{}
+.pred & distance & distance\_pctl \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+.pred & distance & distance\_pctl \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+473.6476 & 0.4248095 & 9.199949 \\
+392.3440 & 1.3162772 & 69.891577 \\
+423.5783 & 1.0080550 & 60.691923 \\
+507.7440 & 0.3553449 & 4.357802 \\
+520.6405 & 1.3334657 & 70.234569 \\
+407.7436 & 0.4527820 & 18.869154 \\
+\end{longtable}
+
+\subsection{Viruslearner}\label{viruslearner}
+
+Este paquete se centra en el aprendizaje por conjuntos para métricas
+relacionadas con el VIH, permitiendo combinar múltiples modelos para
+mejorar la precisión predictiva \citep{viruslearner2024}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(viruslearner)}
+\FunctionTok{data}\NormalTok{(}\StringTok{"cd\_train"}\NormalTok{, }\AttributeTok{package =} \StringTok{"viruslearner"}\NormalTok{)}
+\NormalTok{outcome }\OtherTok{\textless{}{-}} \StringTok{"cd\_2023"} 
+\NormalTok{traindata }\OtherTok{\textless{}{-}}\NormalTok{ cd\_train }
+\NormalTok{viralvars }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"vl\_2019"}\NormalTok{, }\StringTok{"vl\_2021"}\NormalTok{, }\StringTok{"vl\_2022"}\NormalTok{, }\StringTok{"vl\_2023"}\NormalTok{) }
+\NormalTok{logbase }\OtherTok{\textless{}{-}} \DecValTok{10} 
+\NormalTok{seed }\OtherTok{\textless{}{-}} \DecValTok{1501} 
+\NormalTok{repetitions }\OtherTok{\textless{}{-}} \DecValTok{11} 
+\NormalTok{gridsize }\OtherTok{\textless{}{-}} \DecValTok{10}
+\NormalTok{obj\_mod }\OtherTok{\textless{}{-}}
+  \FunctionTok{cd\_ens}\NormalTok{(outcome, traindata, viralvars, logbase, seed,}
+\NormalTok{         repetitions, gridsize)}
+\NormalTok{testdata }\OtherTok{\textless{}{-}}\NormalTok{ cd\_test}
+\NormalTok{predicted }\OtherTok{\textless{}{-}} \StringTok{".pred"}
+\NormalTok{obj\_mod }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{cd\_fit}\NormalTok{(outcome, testdata, predicted, }\ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}llr@{}}
+\caption{Mejora en el ajuste empleando aprendizaje por
+conjuntos.}\tabularnewline
+\toprule\noalign{}
+.metric & .estimator & .estimate \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+.metric & .estimator & .estimate \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+rmse & standard & 0.2323805 \\
+rsq & standard & 0.9555329 \\
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{obj\_mod }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{cd\_stack}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/cd8-1} 
+
+}
+
+\caption{Pesos del apilamiento de modelos para predecir recuentos de CD4.}\label{fig:cd8}
+\end{figure}
+
+\subsection{Qvirus}\label{qvirus}
+
+Explorando el potencial de la computación cuántica en el análisis de
+datos del VIH, este paquete proporciona un sistema orientado a objetos
+en S3 con las herramientas para aplicar algoritmos cuánticos al estudio
+de los linfocitos T CD4 y la terapia antirretroviral \citep{qvirus}. Si
+bien esta área se encuentra en una etapa temprana de desarrollo dentro
+de Viralsuite, representa una dirección futura prometedora para el
+análisis avanzado.
+
+La utilización de Qvirus en esta tesis doctoral busca contribuir al
+desarrollo de herramientas que puedan ser utilizadas por médicos
+tratantes para una mejor toma de decisiones en el manejo de pacientes
+con VIH, potencialmente generando un ahorro al sistema de salud y, lo
+más importante, mejorando la calidad de vida de los pacientes. Los
+hallazgos preliminares, como la identificación de patrones en el conteo
+de linfocitos T CD4 a lo largo del tiempo \citep{cluster}, sugieren la
+existencia de información valiosa que puede ser explotada mediante las
+capacidades predictivas y de análisis de la Viralsuite.
+
+Dentro de Qvirus, la arquitectura del sistema se fundamenta en clases
+principales del sistema S3, diseñadas para representar operadores
+cuánticos como matrices que actúan sobre estados cuánticos y modelarlos,
+heredando funcionalidades y añadiendo información específica sobre el
+número de qubits representados.
+
+\section{Álgebra Lineal Básica}\label{uxe1lgebra-lineal-buxe1sica}
+
+El álgebra lineal constituye el lenguaje fundamental de la computación
+cuántica y la base matemática esencial para la formulación y análisis de
+algoritmos cuánticos. En este contexto, los vectores y las matrices
+---especialmente las que actúan sobre espacios complejos--- adquieren
+una importancia central. Esta sección proporciona una revisión breve
+pero rigurosa de los conceptos clave necesarios para comprender las
+transformaciones cuánticas y su implementación mediante compuertas
+unitarias.
+
+El objetivo de esta sección es sentar las bases para la manipulación
+eficiente de vectores y operadores en aplicaciones cuánticas,
+particularmente aquellas relacionadas con la construcción de operadores
+elementales. Estas herramientas serán esenciales en secciones
+posteriores para la implementación de algoritmos cuánticos y la
+estimación de parámetros en modelos bioinformáticos basados en juegos
+cuánticos.
+
+\subsection{Números Complejos}\label{nuxfameros-complejos}
+
+Los números complejos (\(C\)) son una extensión del sistema de números
+reales (\(R\)) que incluyen la unidad imaginaria, denotada como
+\emph{i}, donde \emph{i² = -1}. Un número complejo \emph{z} se expresa
+generalmente en la forma:
+
+\begin{equation*} \label{cplx}
+    z = a + bi, 
+\end{equation*}
+
+donde \emph{a} es la parte real y \emph{b} es la parte imaginaria, ambos
+pertenecientes al conjunto de los números reales (\emph{a}, \emph{b}
+\(\in\) \(R\)).
+
+Los números complejos son fundamentales para la mecánica cuántica, que
+es la base de la computación cuántica. Las amplitudes de probabilidad en
+los cúbits son números complejos, y las operaciones cuánticas se
+describen mediante matrices con elementos complejos.
+
+\textbf{Operaciones Básicas:}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Suma:} (\emph{a} + \emph{bi}) + (\emph{c} + \emph{di}) =
+  (\emph{a} + \emph{c}) + (\emph{b} + \emph{d})\emph{i}
+\item
+  \textbf{Multiplicación:} (\emph{a} + \emph{bi}) (\emph{c} + \emph{di})
+  = (\emph{ac} - \emph{bd}) + (\emph{ad} + \emph{bc})\emph{i}
+\item
+  \textbf{Conjugado:} El conjugado de \emph{z} = \emph{a} + \emph{bi} es
+  \emph{z}* = \emph{a - bi}.
+\item
+  \textbf{Módulo:} El módulo (o norma) de \emph{z} = \emph{a} +
+  \emph{bi} es \textbar{}\emph{z}\textbar{} = \(\sqrt{(a^2 + b^2)}\).
+\end{itemize}
+
+En R, los números complejos se pueden representar y manipular
+directamente:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{z }\OtherTok{\textless{}{-}} \FunctionTok{complex}\NormalTok{(}\AttributeTok{real =} \DecValTok{12}\NormalTok{, }\AttributeTok{imaginary =} \DecValTok{7}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Esto devuelve la solución como \(12 + 7i\), donde \texttt{Re(z)} es la
+parte real del número complejo y \texttt{Im(z)} es la parte imaginaria
+del número complejo.
+
+Un número complejo \(a + bi\) se puede representar en el plano complejo,
+donde el eje \(x\) se denomina eje real y el eje \(y\), eje imaginario.
+Usando el Teorema de Pitágoras y las propiedades de los números
+complejos y de su conjugado, para calcular la distancia desde el origen
+\((0, 0)\) hasta el punto \(z = a + bi\), sea esta distancia
+\(r = \sqrt{a^2 + b^2} = \sqrt{zz^*}\).
+
+Al dibujar \(r\), se encuentra que forma un ángulo \(\theta\) con el eje
+real positivo. Este ángulo se denomina argumento del número complejo y
+se obtiene como \texttt{Arg(z)}.
+
+Otros ejemplos básicos para tratar con software y números complejos los
+da \citet{Esguerra-Prieto2018-dn}.
+
+\subsection{Notación de Dirac}\label{notaciuxf3n-de-dirac}
+
+La notación de Dirac, también conocida como notación bra-ket, es un
+sistema de notación estándar para describir estados cuánticos,
+ampliamente utilizado en mecánica cuántica y computación cuántica. La
+notación de Dirac simplifica enormemente la representación y
+manipulación de estados y operadores cuánticos. Facilita la escritura de
+expresiones complejas y la comprensión de los conceptos subyacentes. En
+\citet{Wawro2020-mr} y \citet{Xu2024-ui} se muestran algunas
+aplicaciones de software para tratar con aspectos formales de la teoría
+de notación de Dirac.
+
+\begin{itemize}
+\tightlist
+\item
+  Ket: Un ket, denotado como \(|\psi\rangle\), representa un vector
+  columna en un espacio de Hilbert complejo. En computación cuántica,
+  \(|\psi\rangle\) típicamente representa un estado cuántico. Si tenemos
+  un ket en un espacio vectorial de dimensión \(n\), se puede
+  representar como:
+\end{itemize}
+
+\begin{equation*} \label{ket}
+    |\psi \rangle = \begin{bmatrix} a_1 \\ a_2 \\ \vdots \\ a_n \end{bmatrix} = [ a_1 \,\,\ a_2 \,\,\ \dots \,\,\ a_n ]^{\intercal}, 
+\end{equation*}
+
+donde \(a_1, a_2, ..., a_n\) son números complejos y \(^{\intercal}\)
+denota la transpuesta de un vector.
+
+\begin{itemize}
+\tightlist
+\item
+  Bra: Un bra, denotado como \(\langle \psi|\), es un vector fila, que
+  es la transpuesta conjugada (o adjunta) del ket \(| \psi \rangle\).
+  Esto significa que si:
+\end{itemize}
+
+\begin{equation*} \label{bra}
+    | \psi \rangle = [ a_1 \,\,\ a_2 \,\,\ \dots \,\,\ a_n ]^{\intercal}, 
+\end{equation*}
+
+entonces:
+
+\begin{equation*} \label{bra2}
+    \langle \psi | = [a_1^* \,\,\ a_2^* \,\,\ \dots \,\,\ a_n^*], 
+\end{equation*}
+
+donde \(a_1^*, a_2^*, ..., a_n^*\) son los conjugados complejos de
+\(a_1, a_2, ..., a_n\).
+
+\begin{itemize}
+\tightlist
+\item
+  Bra-Ket (Producto Interno): La notación
+  \(\langle \psi | \phi \rangle\) representa el producto interno
+  (escalar) entre los estados \(| \phi \rangle\) y \(\langle \psi |\).
+  El resultado es un número complejo. Si:
+\end{itemize}
+
+\begin{equation*} \label{braket}
+    | \psi \rangle = [ a_1 \,\,\ a_2 \,\,\ \dots \,\,\ a_n ]^{\intercal}, 
+\end{equation*}
+
+y
+
+\begin{equation*} \label{braket2}
+    | \phi \rangle = [ b_1 \,\,\ b_2 \,\,\ \dots \,\,\ b_n ]^{\intercal}, 
+\end{equation*}
+
+entonces:
+
+\begin{equation*} \label{braket3}
+    \langle \psi | \phi \rangle = [ a_1^* b_1 \,\,\ a_2^* b_2 \,\,\ \dots \,\,\ a_n^* b_n ]^{\intercal}. 
+\end{equation*}
+
+\begin{itemize}
+\tightlist
+\item
+  Ket-Bra (Producto Externo): La notación
+  \(|\psi\rangle \langle \phi |\) representa un operador lineal (una
+  matriz) que mapea el estado \(|\phi\rangle\) al estado
+  \(|\psi\rangle\). Por ejemplo, si
+\end{itemize}
+
+\begin{equation*} \label{ketbra}
+    |\psi\rangle = \begin{bmatrix} a \\ b \end{bmatrix} \,\,\ \langle\phi| = \begin{bmatrix} c^* & d^* \end{bmatrix}, 
+\end{equation*}
+
+entonces:
+
+\begin{equation*} \label{ketbra2}
+    |\psi\rangle\langle\phi| = \begin{bmatrix} a \\ b \end{bmatrix} \begin{bmatrix} c^* & d^* \end{bmatrix} = \begin{bmatrix} ac^* & ad^* \\ bc^* & bd^* \end{bmatrix}. 
+\end{equation*}
+
+\subsection{Producto Tensorial}\label{producto-tensorial}
+
+Dados los kets \(|\psi \rangle\) y \(|\phi\rangle\), su producto
+tensorial es otro ket definido como:
+
+\begin{equation} \label{tens}
+    |\psi \rangle \otimes |\phi\rangle. 
+\end{equation}
+
+Este nuevo vector representa el estado conjunto de dos sistemas
+cuánticos. Sean, por ejemplo:
+
+\begin{equation*} \label{tens2}
+    |\psi\rangle = [a \,\,\ b]^{\intercal}, \,\,\ |\phi\rangle = [c \,\,\ d]^{\intercal}, 
+\end{equation*}
+
+entonces:
+
+\begin{equation*} \label{tens3}
+    |\psi \rangle \otimes |\phi\rangle = [a \,\,\ b]^{\intercal} \otimes [c \,\,\ d]^{\intercal} = [ac \,\,\ ad \,\,\ bc \,\,\ bd]^{\intercal}. 
+\end{equation*}
+
+Del producto tensorial de matrices y tensores, y su aplicación en el
+aprendizaje automático y el procesamiento de señales, se pueden extraer
+algunas ideas relevante para la noción básica del producto tensorial. En
+\citet{Lu2018-ec} se utiliza extensivamente el concepto de producto
+tensorial (o producto de Kronecker) para matrices, lo cual es una
+extensión de la idea del producto tensorial de vectores presentada.
+
+En \citet{NEURIPS2022_1ed4723f}, aunque se enfoca en el ``t-product''
+(tensor-tensor product) que es diferente al producto tensorial estándar,
+también maneja operaciones con tensores que generalizan las operaciones
+con matrices. Esto proporciona un contexto más amplio de cómo las ideas
+de álgebra lineal se extienden a objetos de orden superior (tensores).
+
+Esta definición generaliza la idea de ``multiplicar'' cada elemento de
+un vector por otro vector, llevándolo al caso de las matrices. Dadas dos
+matrices \(A \in C^{m\times n}\) y \(B \in C^{p\times q}\), su producto
+tensorial o producto de Kronecker, es la matriz:
+
+\begin{equation*} \label{tens4}
+    A \otimes B =
+\begin{bmatrix}
+a_{11}B & a_{12}B & \dots & a_{1n}B \\
+a_{21}B & a_{22}B & \dots & a_{2n}B \\
+\vdots & \vdots & \ddots & \vdots \\
+a_{m1}B & a_{m2}B & \dots & a_{mn}B
+\end{bmatrix}
+\in \mathbb{C}^{mp \times nq}. 
+\end{equation*}
+
+\subsection{Matrices Unitarias y
+Hermíticas}\label{matrices-unitarias-y-hermuxedticas}
+
+En álgebra lineal, una matriz unitaria \(U \in C^{n \times n}\)
+satisface la relación fundamental:
+
+\begin{equation*} \label{uh}
+    U^{\dagger}U = UU^{\dagger} = I,
+\end{equation*}
+
+donde \(U^{\dagger}\) denota el conjugado transpuesto de \(U\). Esta
+propiedad implica que las matrices unitarias conservan la norma
+euclidiana, siendo analogía compleja de las matrices ortogonales reales.
+En cómputo cuántico, las matrices unitarias son cruciales porque
+representan operaciones cuánticas (puertas cuánticas) que preservan la
+probabilidad.
+
+Para, expresiones del conjugado de matrices y vectors, se tiene la
+conversión entre bras y kets:
+
+\begin{equation*} \label{uh2}
+    |\psi\rangle^{\dagger} = \langle\psi|,
+\end{equation*}
+
+\begin{equation*} \label{uh3}
+    \langle\psi|^{\dagger} = |\psi\rangle.
+\end{equation*}
+
+Un ejemplo simple es la puerta de Hadamard ( H ), que se usa para crear
+superposiciones:
+
+\begin{equation*} \label{uh4}
+    H = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}.
+\end{equation*}
+
+Una matriz hermítica (o Hermitiana), por otro lado, cumple que
+\(H = H^{\dagger}H = H^{\dagger}\), es decir, es igual a su conjugado
+transpuesto. Estas matrices son centrales en mecánica cuántica, ya que
+sus valores propios son reales y sus vectores propios forman una base
+ortonormal. Los observables en mecánica cuántica, como la energía o el
+espín, están representados por operadores hermitianos. Por ejemplo, la
+matriz de Pauli-Z ( Z ):
+
+\begin{equation*} \label{uh5}
+    Z = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix},
+\end{equation*}
+
+es hermítica y representa la medición del espín a lo largo del eje z de
+un qubit. Sus valores propios (+1 y -1) corresponden a los posibles
+resultados de la medición.
+
+Una matriz puede ser simultáneamente unitaria y hermítica. En estos
+casos, cumple:
+
+\begin{equation*} \label{uh6}
+    U^{\dagger} = U = U-1 \Rightarrow U^2 = I.
+\end{equation*}
+
+Este tipo de matrices aparecen frecuentemente en la implementación de
+reflecciones de Householder, una técnica usada para transformar un
+vector complejo arbitrario \(x\) en un múltiplo escalar de \(e_1\) (el
+primer vector de la base canónica). Como lo discute
+\citet{Lehoucq1996-ff}, estas matrices pueden escribirse como:
+
+\begin{equation*} \label{uh7}
+    U = I-2ww^{\dagger},
+\end{equation*}
+
+donde \(w \in C^n\) y \(||w||=1\). Esta formulación asegura que \(U\) es
+tanto unitaria como hermítica, lo que las convierte en operadores
+altamente estables para aplicaciones numéricas como la factorización QR
+y la reducción a forma de Hessenberg, necesarias en algoritmos de
+valores propios \citep{Golub2013-pu, Mitchell1967-ma}.
+
+Estas matrices son fundamentales porque permiten la transformación de
+matrices sin necesidad de almacenar \(U\) de forma explícita. Como se
+deduce de la expresión:
+
+\begin{equation*} \label{uh8}
+    UA = A-2w(w^{\dagger}A),
+\end{equation*}
+
+solo se requiere el cálculo del producto matriz-vector
+\(w^{\dagger}Aw^{\dagger}A\) y una actualización de rango uno, lo cual
+es eficiente tanto en tiempo como en espacio computacional.
+
+El subprograma CLARFG de LAPACK implementa una versión de esta
+transformación, optimizada para minimizar errores numéricos en
+operaciones de punto flotante. \citet{Lehoucq1996-ff} presenta cuatro
+variantes para construir estas matrices, incluyendo enfoques históricos
+como el de \citet{Mitchell1967-ma} y los métodos modernos de LINPACK y
+LAPACK.
+
+\bibliography{bib/library.bib,bib/paquetes.bib}
+
+
+%
+
+
+\end{document}

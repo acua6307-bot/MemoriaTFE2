@@ -1,6 +1,6 @@
 ---
-author: "Nombre Completo Autor"
-date: "27/10/2017"
+author: "Juan Pablo Acuña González"
+date: "23/05/2025"
 documentclass: book
 forprint: true  # true: imprime a dos caras, false: libro digital
 fontsize: 12pt # 10pt,11pt
@@ -72,6 +72,120 @@ knitr::opts_chunk$set(fig.path = 'figurasR/',
 \renewcommand{\footrulewidth}{0.4pt}
 
 
-# Título del Capítulo
+# Introducción
 
-## Primera sección
+En los últimos años, el poder de la computación cuántica ha aumentado de manera constante, lo que ha resultado en un creciente interés por los algoritmos cuánticos. Para que la comunidad en crecimiento pueda avanzar en esta tecnología emergente, es fundamental contar con marcos de trabajo y herramientas accesibles. Uno de los factores limitantes en las tareas computacionales es el número de qubits [@IBMQuantum2025].
+
+El término NISQ (Noisy Intermediate-Scale Quantum) se usa para describir la era actual de procesadores cuánticos, pero que aún no son lo suficientemente avanzados para ser tolerantes a fallos ni lo suficientemente grandes para alcanzar la supremacía cuántica. Sin embargo, con la ruta de desarrollo tecnológico de IBM y otras compañías, se prevé que la computación cuántica logre una mejor estabilidad y escalabilidad en los próximos años [@IBMQuantum2024; @Paliulis2024].
+
+IBM Quantum, Google Quantum AI [@GoogleQuantumAI], Azure Quantum [@AzureQuantum], Amazon Braket [@AmazonBraket] y Nvidia CuQuantum [@NvidiaCuQuantum] son algunas de las soluciones de computación cuántica más conocidas y accesibles al público, operando en diferentes tipos de hardware cuántico. Es importante hacer una distinción clave: los cálculos cuánticos pueden realizarse a través de simulaciones en entornos locales o en la nube, o bien ejecutarse en una computadora cuántica real. Esto requiere soluciones de software compatibles con ambas opciones o especializadas en tareas particulares.
+
+Por ejemplo, Qiskit [@Qiskit; @Qiskit2019], un paquete de desarrollo de software en Python [@Python], proporciona soporte para primitivas nativas, servicios en la nube y hardware cuántico, así como simuladores locales. A pesar de su versatilidad, Qiskit sigue estando altamente vinculado a IBM, lo que lo hace dependiente de esta plataforma. En contraste el marco de trabajo PennyLane [@PennyLane; @Bergholm2018], también en Python, es independiente del hardware y permite el uso de algoritmos variacionales mediante circuitos parametrizados.
+
+La computación cuántica en R [@R-base2; @CRAN] ha avanzado significativamente en los últimos años, consolidándose como un entorno viable para la exploración de algoritmos cuánticos en aplicaciones biomédicas. Diversos paquetes han sido desarrollados para expandir las capacidades de simulación, optimización y aprendizaje cuántico dentro de este ecosistema. Entre ellos, qsimulatR [@qsimulatR] proporciona herramientas de simulación cuántica en R, permitiendo la construcción y manipulación de circuitos cuánticos; QCSimulator [@QCSimulator] es un simulador de 5 qubits que permite evaluar circuitos con compuertas de 1 y 2 qubits, ideal para experimentación conceptual; QuantumOps [@QuantumOps] facilita la gestión de estados y puertas cuánticas; mientras que QGameTheory [@QGameTheory] permite la implementación de teoría de juegos cuánticos, un enfoque particularmente útil para modelar dinámicas de interacción en sistemas biológicos complejos, como las respuestas fenotípicas del virus de la inmunodeficiencia humana (VIH). Además, QWDAP [@QWDAP] se centra en métodos variacionales para la optimización cuántica, lo que amplía el potencial de estrategias computacionales en problemas biomédicos. Particularmente relevante para este trabajo es qvirus [@qvirus], un paquete diseñado específicamente para el análisis de datos relacionados con el VIH, que integra técnicas de optimización bioinspiradas y algoritmos de aprendizaje cuántico para modelar la evolución del virus y la dinámica de los linfocitos CD4. La creciente madurez de R en el ámbito de la computación cuántica permite no solo la simulación de algoritmos avanzados, sino también su aplicación práctica en el análisis y clasificación de datos biomédicos, lo que abre nuevas perspectivas para mejorar la comprensión y tratamiento del VIH mediante modelos cuánticos adaptativos.
+
+El análisis de datos clínicos del VIH ha evolucionado significativamente con el uso de enfoques clásicos de modelación, y ha mostrado la capacidad de los datos para recordar patrones clave para el pronóstico y las estrategias de intervención clínica [@fractal]. El discriminante lineal ha ayudado a identificar patrones de incidencia con eventos específicos [@covid], y se han logrado identificar grupos con distintos comportamientos usando k-medias [@cluster]. 
+
+Estos resultados de los patrones observados a lo largo del tiempo sugieren la existencia de una memoria inmunológica que puede ser aprovechada clínicamente. Sin embargo, estos métodos presentan limitaciones en la gestión de incertidumbre y datos biomédicos de alta dimensionalidad, lo que motiva el desarrollo de nuevas estrategias computacionales. 
+
+Ante la necesidad de herramientas computacionales especializadas que permitan comprender la dinámica del VIH y predecir resultados clínicos relevantes, la _Viralsuite_ [@qvirus; @viraldomain2024; @viralmodels2025; @viralx2024; @viruslearner2024] surge como un conjunto de paquetes interconectados en R, inspirada en la filosofía del Tidyverse [@tidyverse] y aprovechando las capacidades de modelación de Tidymodels [@tidymodels_website]. Con el continuo desarrollo de la computación cuántica en R, se busca integrar esta tecnología en el dominio biomédico para mejorar la precisión en los modelos y optimizar la predicción de progresión clínica. 
+
+La teoría de juegos cuánticos ha sido utilizada para representar la supervivencia del VIH a nivel molecular, considerando reglas de la mecánica cuántica para describir procesos evolutivos [@Ozluer_Baser2022-ys]. Paralelamente, los algoritmos variacionales, como el Eigensolver Variacional Cuántico (VQE), han demostrado ser eficaces en la simulación molecular mediante la minimización de la energía fundamental en sistemas representados como Hamiltonianos cuánticos [@Peruzzo2013-ei]. 
+
+El VQE ha demostrado su utilidad optimizando estructuras biomoleculares, incluyendo técnicas con ansatzes de bajo costo computacional [@Qiskit_nature; @Anaya2022-nb; @Casares2021-fp; @Robert2021-pc]. La adaptación de modelos biomédicos para encontrar configuraciones de mínima energía en un sistema de Hamiltonianos derivados de variables de carga viral y linfocitos T CD4, puede proporcionar representaciones más informativas que los modelos clásicos para predecir estados fenotípicos y respuesta a terapia antirretroviral (ART).   
+
+El desarrollo de estrategias de cura para el VIH se ha basado en dos enfoques principales: erradicación viral y remisión funcional. La erradicación viral busca la eliminación total del virus del cuerpo, impidiendo su replicación y eliminando la necesidad de ART. Por otro lado, la remisión funcional busca mantener el virus en niveles indetectables, modulando el sistema inmunológico para impedir la replicación viral de manera sostenida [@De_Bellis2025-lg]. 
+
+Además, estrategias inspiradas en CRISPR-Cas han demostrado ser eficaces en la modificación del genoma del VIH mediante el bloqueo de expresión de genes [@Hussein2023-np]. Con estas mecánicas de supresión selectiva y adaptación viral, se podrían representar configuraciones óptimas de resistencia a ART, permitiendo la optimización de evaluaciones clínicas con Hamiltonianos bio inspirados.  
+
+Finalmente, la Evaluación de Tecnologías en Salud (ETES), es clave para determinar los impactos en términos de eficacia, seguridad, costo-efectividad e impacto organizacional, considerando enfoques como Six Sigma para garantizar su viabilidad en el análisis de datos clínicos [@Lizcano-Jaramillo2021-ko; @Martinez-Licona2021-po].  
+
+La optimización de simulaciones cuánticas aplicadas a VIH, fortalecida con la capacidad de modelar correlaciones biomédicas y patrones de resistencia viral podrán contribuir a la formulación de políticas públicas en salud, mejorando la toma de decisiones en el tratamiento personalizado de VIH y la predicción de fenotipos de resistencia.
+
+## Planteamiento del Problema
+
+La falta de datos clínicos completos en la atención médica de personas con VIH dificulta la toma de decisiones médicas precisas, lo que puede llevar a diagnósticos incompletos y tratamientos inadecuados. La medición precisa de linfocitos T CD4 y la carga viral es esencial para guiar las decisiones clínicas. Por lo tanto, es necesario desarrollar modelos que permitan la estimación de valores faltantes y la mejora de la precisión de las evaluaciones clínicas. Los algoritmos de clasificación cuántica ofrecen una alternativa prometedora a los enfoques clásicos, ya que pueden manejar problemas de optimización y aprendizaje de manera más eficiente.    
+
+## Justificación
+
+Esta investigación se centra en la evaluación de algoritmos de clasificación cuántica en comparación con los clásicos en el análisis de datos clínicos del VIH. Se espera que los enfoques cuánticos mejoren la precisión, estabilidad y escalabilidad de los modelos de clasificación, contribuyendo al desarrollo de herramientas computacionales avanzadas para la medicina personalizada.
+
+## Objetivos
+
+Objetivo General: Desarrollar una metodología de análisis de datos clínicos del VIH mediante simulación de algoritmos VQE.
+
+<!-- Estos algoritmos se compararán con enfoques clásicos de clasificación para evaluar su rendimiento en conjuntos de datos relevantes para el VIH. Se espera que las técnicas cuánticas permitan modelar mejor la complejidad de los datos longitudinales, reduciendo la pérdida de información en el proceso de clasificación. -->
+
+<!-- En términos de tareas de clasificación, se evaluarán algoritmos de clasificación binaria y multiclase mediante métricas estándar. A lo largo de los experimentos, se emplearán principalmente simuladores cuánticos locales. -->
+
+Los objetivos específicos de la investigación son:
+
+  * Revisión de la literatura científica sobre los algoritmos de clasificación implementables en computación cuántica, con énfasis en técnicas variacionales.
+
+  * Identificación de algoritmos relevantes para el análisis de datos biomédicos, considerando métodos bioinspirados.
+
+  * Selección de conjuntos de datos adecuados para la evaluación de los algoritmos de clasificación, con énfasis en datos clínicos de VIH.
+
+  * Construir un modelo de Hamiltoniano clínico basado en el conjunto de datos.
+    
+  * Simular el algoritmo VQE para encontrar estados óptimos que minimicen el riesgo clínico.
+  
+  * Comparación de algoritmos clásicos y algoritmos cuánticos en términos de precisión en tareas de clasificación.
+  
+  * Validar la aplicabilidad del enfoque en subconjuntos con resistencia al tratamiento.
+
+  * Presentación de resultados y recomendaciones sobre la aplicabilidad de los algoritmos cuánticos en el análisis biomédico.
+
+
+## Hipótesis
+
+El algoritmo VQE puede encontrar configuraciones de mínima energía clínica en un sistema de Hamiltonianos derivados de variables de carga viral y linfocitos T CD4, proporcionando representaciones más informativas que los modelos clásicos para predecir estados fenotípicos y respuesta a ART.  
+
+
+## Metodología de Optimización Cuántica de Estados Clínicos
+
+La metodología se basa en la adaptación de modelos biomédicos para evaluar la resistencia a ART en VIH. Se integrarán simulaciones cuánticas para modelar escenarios de erradicación y remisión, y se adaptarán los principios de modelación biomédica para diseñar Hamiltonianos clínicos. 
+
+  1. *Codificación Cuántica*: Se utilizará la codificación de amplitud para representar datos clínicos en estados cuánticos (diferencias normalizadas de carga viral -$vl$- y linfocitos T CD4 -$cd$-), lo que permite una representación compacta y eficiente de la información.   
+  
+$$\theta = \pi \cdot \frac{cd_i}{\max(cd)} \,\,\,\,\,\,\,\,\,\ \phi = \pi \cdot \frac{vl_i}{\max(vl)} \,\ , \,\ \theta, \phi \in [0, \pi]$$
+  
+  2. *Formulación del Hamiltoniano Clínico*: Se construirán Hamiltonianos cuánticos para modelar las interacciones entre variables clínicas, como la carga viral y los linfocitos T CD4.
+  
+$$H = \sum_k c_k P_k, \,\,\,\ \text{donde} \,\ c_k \,\ \text{son} \,\ \text{interacciones} \,\ \text{y} \,\ P_k \,\ \text{son} \,\ \text{matrices} \,\ \text{de} \,\ \text{Pauli}.$$
+  
+  3. *Estado Inicial (Ansatz)*: El estado inicial se construye aplicando rotaciones sobre el estado base $|0\rangle$, generando así el estado codificado $\psi (\theta, \phi)$:  
+
+$$|\psi (\theta, \phi)\rangle = R_X(\theta)R_Y(\phi)|0\rangle.$$
+  
+  
+  4. *Optimización Cuántica Variacional (VQE)*: Se empleará el algoritmo VQE para encontrar los estados de mínima energía del Hamiltoniano, que corresponden a configuraciones óptimas de las variables clínicas. Se calculará el valor esperado $\langle H \rangle$ y se minimiza con respecto de $(\theta, \phi)$.
+  
+$$\langle H \rangle = \langle \psi (\theta, \phi) | H | \psi (\theta, \phi) \rangle$$
+$$E_{\min} = \min_{\theta, \phi} \langle \psi (\theta, \phi) | H | \psi (\theta, \phi) \rangle$$
+  
+  5. *Clasificación Binaria*: Finalmente, se realiza una clasificación binaria comparando el valor real $\Re(\langle \psi(\theta, \phi) | E_{\min} | \psi(\theta, \phi) \rangle)$ contra un umbral clínico $T$, generando una decisión diagnóstica (respuesta vs. no respuesta al tratamiento). Este enfoque integra información clínica en algoritmos cuánticos variacionales.
+  
+$$
+\text{Clase} = \begin{cases} 
+1, & \text{si } \Re(\langle \psi(\theta, \phi) | E_{\min} | \psi(\theta, \phi) \rangle) > T \\ 
+0, & \text{si } \Re(\langle \psi(\theta, \phi) | E_{\min} | \psi(\theta, \phi) \rangle) \leq T
+\end{cases}
+$$
+
+## Discusión
+
+Se espera observar resultados experimentales validados con la metodología propuesta mediante la simulación de casos de estudio relevantes en el ámbito clínico, evaluando el desempeño y la eficiencia de los algoritmos cuánticos. La propuesta desarrollará habilidades técnicas en la implementación de algoritmos cuánticos y su aplicación a problemas reales mediante el desarrollo de software científico. 
+
+<!-- Se evaluará la opción de realizar una estancia en un programa de doctorado en Bioinformática de prestigio, como el ofrecido por la Facultad de Química de la Universidad de La Habana. Esto facilitaría el intercambio de conocimientos con otros investigadores en el campo de la bioinformática y la ampliación de la red de contactos profesionales. También se participará activamente en foros y congresos internacionales relevantes, como el “Foro Internacional de Estadística Aplicada” y el “Congreso Internacional de Actualización en la Atención del IMSS a Personas que Viven con VIH” para difundir los resultados de la investigación a la comunidad científica y fortalecer la colaboración con otros grupos de investigación. La movilidad se planificará de acuerdo con las oportunidades de financiamiento disponibles.  -->
+
+Se evaluará la opción de realizar estancias en programas de doctorado y centros de investigación de prestigio, como el programa de Bioinformática de la Facultad de Química de la Universidad de La Habana, el Oxford Quantum Institute (https://www.oqi.ox.ac.uk/home) y el Canadian Quantum Information Centre de la Universidad de Toronto (https://cqiqc.physics.utoronto.ca/). Estas estancias facilitarán el intercambio de conocimientos con otros investigadores en bioinformática y cómputo cuántico, así como la ampliación de la red de contactos profesionales. Además, se participará activamente en foros y congresos internacionales relevantes, como el Foro Internacional de Estadística Aplicada, el Congreso Internacional de Actualización en la Atención del IMSS a Personas que Viven con VIH, el Seminario Internacional de Inteligencia Artificial y Cómputo Cuántico y el Congreso Iberoamericano de Computación Cuántica, con el objetivo de difundir los resultados de la investigación y fortalecer la colaboración con otros grupos. La movilidad académica se planificará de acuerdo con las oportunidades de financiamiento disponibles.
+
+Esta tesis ha sido redactada íntegramente mediante herramientas de software libre, priorizando la transparencia, reproducibilidad y automatización del flujo de trabajo científico.
+
+El entorno principal de desarrollo es el lenguaje de programación R [@R-base2], en combinación con el entorno integrado RStudio [@RStudio], lo que permite realizar análisis estadísticos, procesamiento de datos y generación dinámica de documentos desde una misma plataforma.
+
+La generación del manuscrito se lleva a cabo usando los paquetes knitr [@R-knitr] y rmarkdown [@R-rmarkdown], que integran código fuente, resultados y texto narrativo en un único documento reproducible. Estas herramientas permiten adoptar un enfoque técnico que alinea el desarrollo científico con las buenas prácticas de la ciencia abierta.
+
+El formato, estilo y estructura de esta memoria siguen las directrices establecidas por la plantilla MemoriaTFE, diseñada y mantenida por Pedro L. Luque Calvo [@Luque2019]. Este repositorio, difundido desde su página web personal y desde la Facultad de Matemáticas de la Universidad de Sevilla [@webPedroLuque; @webfacmatematicasus1], ha sido clave para adaptar el contenido al estándar académico hispanohablante, ofreciendo un marco coherente para la presentación del trabajo final de estudios.
+

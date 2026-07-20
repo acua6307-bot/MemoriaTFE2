@@ -1,0 +1,3313 @@
+---
+output:
+  bookdown::pdf_document2:
+    keep_tex: yes
+    number_sections: yes
+    citation_package: natbib  # comentado usa: pandoc-citeproc
+    template: latex/templateMemoriaTFE.tex
+    header-includes:
+  - \usepackage{algorithm}
+  - \usepackage{algpseudocode}
+  - \usepackage[braket]{qcircuit}
+  - \usepackage{tabularx}
+  - \usepackage{booktabs}
+  - \usepackage{array}
+  - \usepackage{changepage}
+  - \newcolumntype{C}{>{\centering\arraybackslash}X}
+    pandoc_args: ["--metadata-file=cabecera_capitulos.yaml"]
+  html_document: default
+#bibliography: bib/library.bib # descomentar si: editor visual RStudio  
+---
+
+<!-- escribir 2 para capítulo 3 -->
+<!-- \setcounter{chapter}{2} -->
+<!-- \pagenumbering{arabic} -->
+
+`r xfun::file_string('cabecera_capitulos.tex')`
+
+```{r include=FALSE}
+source("cabecera_chunk_inicio.R")
+```
+
+# VQE para Clasificación de Biomarcadores Clínicos {#sec:vqe}
+
+<!-- ## Introducción -->
+
+<!-- El campo de la Inteligencia Artificial (AI) ha revolucionado el análisis de datos en numerosas disciplinas científicas y de ingeniería, ofreciendo potentes herramientas para la optimización y el reconocimiento de patrones. En medicina, estos métodos han demostrado ser invaluables para abordar desafíos complejos, como la clasificación de fenotipos de enfermedades, la predicción de resultados en pacientes y la identificación de biomarcadores clave a partir de conjuntos de datos de alta dimensión. -->
+<!-- Simultáneamente, el floreciente campo de la computación cuántica presenta un paradigma alternativo, que aprovecha principios de la mecánica cuántica como la superposición y el entrelazamiento para resolver potencialmente problemas insolubles incluso para las supercomputadoras clásicas más avanzadas [@Bharti_2022;@Hundt2022-gq]. -->
+
+<!-- El Aprendizaje Automático Cuántico (QML) ha surgido como un campo interdisciplinario prometedor en la confluencia de la computación cuántica, el aprendizaje automático y la información cuántica [@Schuld_2018;@Wittek2014]. -->
+
+<!-- Impulsado por el potencial de aceleración computacional y la capacidad de procesar datos de forma cuántica [@MartinGuerrero2022;@Zhang2020], QML explora cómo aprovechar las computadoras cuánticas para mejorar el análisis de datos clásico. Los primeros trabajos en este campo sentaron las bases para un nuevo marco teórico para el aprendizaje [@Ciliberto2018], mientras que las contribuciones más recientes se han centrado en la implementación práctica de algoritmos y su potencial para lograr una ventaja cuántica [@Cerezo2022]. -->
+
+<!-- El QML se ha aplicado a diversos dominios, desde métodos basados en kernels cuánticos para mejorar la precisión predictiva [@Huang2021] hasta aplicaciones en el análisis de datos, como la detección del cáncer de mama y la clasificación de imágenes [@Zeguendry2023]. Si bien este campo es muy prometedor, presenta desafíos, en particular el problema de las mesetas estériles, que pueden dificultar el entrenamiento de redes neuronales cuánticas profundas [@McClean2018]. -->
+
+<!-- Revisiones recientes destacan el creciente potencial de QML en los ámbitos biológico y biomédico [@Maheshwari2022]. -->
+<!-- Sus aplicaciones en las ciencias biológicas abarcan diversas áreas, como la bioinformática, el descubrimiento de fármacos y el diagnóstico médico [@Baiardi2024]. Por ejemplo, QML se ha explorado para el descubrimiento de fármacos mediante predicciones de la Relación Cualitativa Estructura-Actividad (QSAR), lo que demuestra que los clasificadores cuánticos pueden superar a los clásicos, especialmente al trabajar con datos limitados y un número reducido de características [@Chiang2025]. En bioinformática, se han entrenado annealers cuánticos con datos de transcripción, mostrando una ligera ventaja en la clasificación y un rendimiento de clasificación casi igual en comparación con los métodos clásicos con conjuntos de datos simplificados [@Li2018]. De igual manera, los algoritmos de annealing del tipo Ising, inspirados en procesadores cuánticos, han mostrado un rendimiento de clasificación superior en pequeños conjuntos de entrenamiento de datos ómicos sobre cáncer, un hallazgo particularmente relevante para enfermedades raras o datos clínicos limitados [@Li2021]. -->
+
+<!-- Estudios posteriores han demostrado la utilidad del QML en el diagnóstico médico. Se ha propuesto un marco de aprendizaje automático cuántico, QProteoML, para predecir la sensibilidad a fármacos en el mieloma múltiple utilizando datos proteómicos de alta dimensión, superando así a los algoritmos clásicos de aprendizaje automático [@Priyadharshini2025]. Para la predicción del cáncer de mama, el QML se ha identificado como una estrategia rentable y eficiente, con algoritmos específicos como Pegasos-QSVC que destacan en métricas de recuperación y Redes Neuronales Cuánticas (QNN) que logran una alta precisión en la clasificación binaria de datos de secuencias genómicas [@Prajapati2023;@Singh2025]. La investigación también explora el uso del aprendizaje automático de inspiración cuántica para la predicción de metástasis en el cáncer de mama, empleando métodos de mínimos cuadrados mediante mediciones cuánticas [@Pomarico2021]. También se ha detallado la aplicación de algoritmos cuánticos a aplicaciones en Historias Clínicas Electrónicas (EHR), ciencias ómicas e imágenes, junto con los desafíos del descubrimiento, la validación y la adaptación de la computación cuántica en estos campos [@Flother2025]. Este trabajo subraya la naturaleza interdisciplinaria de QML y su potencial para abordar desafíos complejos en biología molecular y medicina. -->
+
+<!-- Un área clave de investigación dentro de QML es el desarrollo de algoritmos cuánticos para tareas como la clasificación y la regresión, así como el auge de algoritmos híbridos cuántico-clásicos, que combinan las ventajas de ambos mundos computacionales. Estos algoritmos son especialmente adecuados para dispositivos NISQ, que actualmente presentan limitaciones en cuanto a número de qubits y coherencia [@Bharti_2022]. -->
+
+<!-- El VQE [@Peruzzo2013-ei] es la piedra angular de este enfoque, que ha sido adaptado de su uso tradicional en la estimación del estado fundamental molecular para abordar problemas de optimización [@McClean2016]. -->
+
+<!-- Inicialmente concebido para determinar la energía del estado fundamental de los sistemas moleculares en química cuántica [@Cao2019-ti], el VQE es un método potente que utiliza un circuito cuántico parametrizado (conocido como ansatz) para preparar un estado cuántico de prueba [@Peruzzo2013-ei;@Cerezo_2021]. Un optimizador clásico ajusta iterativamente los parámetros del circuito para minimizar una función de coste, que corresponde al valor esperado de un observable físico o a un valor energético. Este ciclo de retroalimentación híbrido garantiza la resiliencia del algoritmo al ruido, a la vez que proporciona un potente marco de optimización. Los avances técnicos recientes se han centrado en la ingeniería de ansatz, abordando desafíos como las mesetas estériles en el panorama de la optimización [@McClean2018] y mejorando la resiliencia al ruido y la mitigación de errores [@Grimsley_2019]. -->
+
+<!-- Si bien los orígenes de VQE se basan en la química cuántica, sus principios básicos se han adaptado creativamente para aplicaciones de QML [@Wittek2014]. En este contexto, el objetivo del algoritmo cambia de encontrar un estado molecular fundamental a optimizar un circuito cuántico para tareas como la clasificación o la regresión [@P_rez_Salinas_2020;@Liu_2018]. -->
+
+<!-- A medida que VQE ganó popularidad, diversas investigaciones se centraron en mejorar su rendimiento y ampliar sus capacidades, en particular para dispositivos NISQ. -->
+
+<!-- Los avances recientes incluyen métodos para gestionar restricciones y garantizar que el algoritmo encuentre un estado propio verdadero [@Kuroiwa2021], así como nuevos enfoques para explorar el espacio de Hilbert y encontrar soluciones no ortogonales [@Huggins2020]. Para abordar las limitaciones en la complejidad de los circuitos, los investigadores han propuesto técnicas como la agrupación de qubits para crear circuitos menos profundos [@Zhang2022] y esquemas basados en mediciones que utilizan estados de recursos entrelazados [@Ferguson2021]. Otras optimizaciones incluyen estrategias eficientes en qubits que pueden representar estados complejos con menos qubits físicos mediante mediciones secuenciales [@Liu2021] y algoritmos VQE acelerados que interpolan entre VQE y la Estimación de Fase Cuántica (QPE) [@Wang2019]. Además, se ha demostrado que VQE es eficaz para problemas complejos, con implementaciones exitosas en Hamiltonianos con cientos de términos de Pauli [@Kandala2017]. Estos avances metodológicos, junto con revisiones exhaustivas de los componentes y extensiones de VQE [@Tilly2022], han consolidado su posición como una herramienta central en la computación cuántica a corto plazo. -->
+
+<!-- Más allá de su aplicación tradicional para determinar el estado fundamental de los Hamiltonianos moleculares, la VQE y su contraparte, el Clasificador Cuántico Variacional (VQC), han adquirido un papel cada vez mayor en las ciencias biológicas y biomédicas, en particular al abordar problemas complejos de optimización y clasificación. El VQE, por ejemplo, se ha utilizado para mejorar las predicciones moleculares en el descubrimiento de fármacos, lo que demuestra que su aplicación en simulaciones de dinámica molecular puede mejorar la precisión en comparación con los métodos clásicos [@Narnavaram2025]. Esto se complementa con su uso para identificar inhibidores candidatos mediante una sinergia con redes neuronales de grafos cuánticos, que pueden modelar estructuras moleculares [@VillalbaDiez2025]. De forma similar, los investigadores han aplicado la VQE para determinar el estado fundamental de sistemas moleculares de genes, un paso crucial para comprender las interacciones genéticas [@Roosan2025]. -->
+
+<!-- EL VQE y el VQC también se han explorado para diversas tareas de informática clínica y médica. Por ejemplo, resultan prometedoras para optimizar la selección de centros de ensayos clínicos al encontrar el estado fundamental de un Hamiltoniano que representa el problema de optimización, lo que podría mejorar los espacios de parámetros clásicos de alta dimensión [@Doga2024]. En el diagnóstico médico, la VQC se ha aplicado con éxito a problemas como la clasificación de la diabetes mediante un circuito de 8 y 4 qubits con rotación y capas de entrelazamiento $NOT$ controladas ($CNOT$) [@Khan2025], y la predicción del asma con alta precisión mediante el Algoritmo de Optimización Cuántica Aproximada (QAOA) para la selección de características [@Noor2025]. Además, se ha propuesto un marco híbrido de autocodificador y VQC para la clasificación de anomalías en muestras biológicas, lo que demuestra su potencial para identificar irregularidades [@Yadalam2025]. Estas aplicaciones destacan la capacidad de la VQE y la VQC para conectar sistemas cuánticos y moleculares, lo que las hace particularmente prometedoras para aplicaciones médicas donde predominan los datos complejos de alta dimensión [@Rajput2025]. Estos avances muestran el potencial de estos métodos variacionales para transformar el análisis de datos biomédicos yendo más allá de los paradigmas computacionales tradicionales para aprovechar los principios de la mecánica cuántica para obtener resultados más eficientes y precisos. -->
+
+<!-- Persiste una notable brecha en la literatura sobre la aplicación de la computación cuántica a la inmunología y la epidemiología, especialmente en el contexto del VIH y las coinfecciones sindémicas. La inmunología en sí misma genera datos de extraordinaria complejidad —desde redes de interacción de proteínas hasta la secuenciación de células individuales— que a menudo superan la capacidad de representación y computación de los enfoques clásicos. Para abordar esto, @Basu2023 han propuesto un marco cuántico para la terapéutica centrada en las células, que emplea algoritmos cuánticos para inferir los eslabones perdidos en las redes de interacción de proteínas al mapearlas en espacios de Hilbert exponencialmente grandes. Este enfoque ofrece una base novedosa para la medicina de precisión y proporciona una vía computacional para modelar la intrincada interacción de las proteínas virales y del huésped, las células inmunitarias y las comorbilidades en la patogénesis del VIH. -->
+
+<!-- Como complemento a este progreso, han comenzado a surgir perspectivas mecanocuánticas sobre la señalización inmunitaria. Uno de estos modelos propone que la activación de las células T opera mediante transferencias de energía cuantificadas durante la fosforilación de proteínas, mediadas por ciclos de fosforilación-desfosforilación del receptor iniciados por pulsos en los complejos peptídicos [@Manjili2024]. Este marco sugiere que los procesos inmunológicos fundamentales pueden desarrollarse en unidades cuánticas discretas, lo que permite un modelado más preciso de la progresión de la enfermedad en afecciones como el VIH, donde la disfunción inmunitaria es fundamental. De igual manera, el concepto de "inmunidad cuántica de microARN (miARN)" se ha propuesto como una herramienta para interpretar la manipulación viral de la regulación génica del huésped [@Fujii2020]. Al tratar la regulación aberrante de miARN como un proceso impulsado por el entrelazamiento, este modelo conecta los principios cuánticos con la dinámica no lineal y multivariante de la inmunodeficiencia viral, abriendo caminos para aplicaciones de QML en la genómica viral y la biología del cáncer. -->
+
+<!-- A escala epidemiológica, los primeros pasos empíricos hacia las aplicaciones cuánticas en la salud poblacional fueron demostrados por Dan Roosan y su grupo de investigación en su estudio de QAOA para la predicción de conglomerados de VIH [@Roosan2025B]. Esta investigación introdujo un enfoque de aceleración cuántica para la vigilancia del VIH, replanteando la detección de conglomerados como un problema de Optimización Binaria Cuadrática (QUBO) sin estricciones. Utilizando QAOA, el método alcanzó una precisión de agrupamiento del 92 % en 1,6 segundos, superando a los enfoques clásicos basados en la densidad. Paralelamente, una red neuronal híbrida alcanzó una precisión de pronóstico del 94 % para la prevalencia del VIH, superando a su contraparte puramente clásica. Cabe destacar que las redes bayesianas cuánticas revelaron el papel causal de la inestabilidad de la vivienda y el estigma en la aparición y expansión de conglomerados, destacando los determinantes estructurales de la enfermedad. Este estudio demuestra el potencial de la computación cuántica para ir más allá de las aplicaciones a escala molecular hacia el modelado a nivel poblacional, informando así las estrategias de prevención, la asignación de recursos para la Profilaxis Pre Exposición (PrEP) y las intervenciones que abordan las desigualdades estructurales. -->
+
+<!-- Partiendo de este panorama emergente, Choppara y Lokesh [@Choppara2025] trabajaron con predicciones de mutaciones genéticas en proteínas virales, centrándose específicamente en el Coronavirus 2 del Síndrome Respiratorio Agudo Severo (SARS-CoV-2) como sistema modelo. Al aprovechar las características cuánticas para la reducción de la dimensionalidad e integrarlas en una arquitectura de Memoria Cuántica a Largo Plazo (QLSTM), demostraron la capacidad del modelo para capturar relaciones complejas y no lineales en datos genómicos. QLSTM supera a los modelos clásicos de aprendizaje profundo en cuanto a precisión en la predicción de mutaciones, a la vez que proporciona información biológicamente significativa sobre la evasión inmunitaria y la transmisibilidad viral. -->
+
+<!-- Investigadores del Merrimack College, dirigidos por Roosan, han realizado contribuciones significativas en este campo, con especial atención a la aplicación de la computación cuántica y el QML a problemas complejos en biología y medicina clínica. Su trabajo abarca diversos algoritmos y arquitecturas cuánticas a escala molecular, demostrando cómo los métodos cuánticos para interacciones biomoleculares complejas pueden predecir la afinidad de unión proteína-ligando mediante el mapeo de las interacciones moleculares en un espacio de Hilbert de alta dimensión, capturando relaciones complejas con menos parámetros, a la par o incluso mejor que los modelos clásicos [@Roosan2025_MDQuantum]. Esto se complementa con la simulación cuántica para el análisis estructural de proteínas, que investigó la estabilidad estructural de las proteínas implicadas en trastornos neurodegenerativos e identificó regiones para las interacciones proteína-proteína [@Roosan2025_ProteinLigand]. Además, se desarrolló un modelo de regresión cuántica para predecir la toxicidad de compuestos herbales, integrando datos moleculares y farmacocinéticos para lograr errores de predicción más bajos que la regresión lineal clásica y los modelos de bosque aleatorio [@Roosan2025_QRegressionToxicity]. Su investigación también destaca cómo una QNN híbrida puede superar a una Red Neuronal Líquida (LNN) clásica en la reutilización de fármacos al aprovechar la codificación de amplitud y los mapas de características para analizar bases de datos de fármacos [@Roosan2025_DrugRepurposing]. -->
+
+<!-- A partir de estos avances, el grupo de Roosan demostró además el poder de un modelo cuántico de transformador variacional para una mejor clasificación del cáncer, utilizando un enfoque híbrido para capturar patrones genómicos complejos con mayor eficacia que los modelos de transformador clásicos, lo que resultó en una menor clasificación errónea de tipos de cáncer complejos [@Roosan2026_QVT_Cancer]. También desarrollaron un prototipo para la reutilización de fármacos utilizando datos ómicos, integrando el Análisis Cuántico de Componentes Principales (QPCA) y los métodos de kernel cuántico para lograr una agrupación más precisa y un mejor rendimiento en comparación con los enfoques clásicos, especialmente al combinarse con Modelos de Lenguaje Grande (LLM) [@Roosan2025_QGradientDrugRepurposing]. En conjunto, estos estudios establecen un contexto fundamental para el presente trabajo, demostrando la capacidad de los métodos QML para abordar desafíos complejos en la investigación biológica y clínica. -->
+
+<!-- Esta sección presenta una novedosa aplicación de una rutina inspirada en VQE para modelar y analizar los datos relacionados con los fenotipos del VIH, junto con información sobre el estado de resistencia a fármacos y la coinfección con tuberculosis. La metodología reinterpreta el marco VQE como una herramienta para la identificación de biomarcadores y la selección de características dentro de un conjunto de datos multivariados clínicamente complejo, inspirado tanto en modelos biomédicos clásicos consolidados [@Perelson99;@Wang24] como en técnicas de inspiración cuántica [@Zoufal_2019]. -->
+
+<!-- La rutina propuesta emplea un esquema iterativo cuántico-clásico para construir un Hamiltoniano variacional cuyos coeficientes se derivan directamente de las correlaciones estadísticas de los datos clínicos y se codifican las métricas clave del paciente, específicamente las diferencias en la carga viral y el recuento de CD4, en los parámetros de un ansatz cuántico. Al evaluar sistemáticamente cómo el estado cuántico de cada paciente se integra en el panorama energético de diversos Hamiltonianos, se utiliza una métrica delta de la diferencia entre la energía estimada y la energía mínima real del Hamiltoniano para clasificar los resultados del paciente. Este enfoque utiliza eficazmente el principio de minimización de energía del VQE para identificar qué correlaciones de características dentro del conjunto de datos son más predictivas para condiciones clínicas específicas. Estos hallazgos demuestran que esta rutina inspirada en el VQE sirve como un método potente para la reducción de dimensión no lineal, proporcionando no solo una clasificación, sino también una visión más profunda e interpretable de las relaciones biológicas subyacentes en los datos clínicos. -->
+
+<!-- Este material amplia un enfoque propuesto previamente utilizando VQE para el descubrimiento de biomarcadores clínicos [@AcunaGonzalez2025_VQE_Biomarkers;@axioms15010023]. El método invierte el paradigma tradicional de VQE: en lugar de minimizar la energía de un Hamiltoniano fijo, se fija el estado cuántico (que representa el perfil clínico del paciente) y se busca un Hamiltoniano cuya energía del estado fundamental coincida estrechamente con el valor esperado del estado. Este "VQE inverso" ofrece una nueva perspectiva para identificar biomarcadores complejos con múltiples relaciones que son altamente predictivos de la condición del paciente. -->
+
+<!-- El trabajo previo en @AcunaGonzalez2025_VQE_Biomarkers demostró la viabilidad de este enfoque utilizando un modelo de un solo qubit, identificando con éxito biomarcadores clave relacionados con la respuesta al tratamiento del VIH y las comorbilidades. Sin embargo, los limitados grados de libertad de un solo qubit restringen su capacidad para capturar la naturaleza multifacética de los datos clínicos. El trabajo en @axioms15010023 generaliza el modelo a un sistema multi-qubit, lo que permite la codificación simultánea de características multivariadas del paciente y, fundamentalmente, la inclusión de términos de interacción de múltiples qubits en el Hamiltoniano. El aumento resultante en expresividad y complejidad permite una exploración más profunda de las relaciones entre biomarcadores, incluidos aquellos de naturaleza no clásica. -->
+
+<!-- Bajo estos enfoques, se analizan los datos clínicos de coinfección por TB en VIH, los marcadores clínicos clave (como las diferencias en la carga viral y el recuento de CD4) y las características de la teoría de juegos cuánticos. Se propone modelos multi-qubit que incorporan términos de interacción (como $I \otimes I$ y $Z \otimes Z$), pues revelan relaciones de biomarcadores más complejas y proporcionan un conjunto de Hamiltonianos más robusto y clínicamente relevante. El desarrollo teórico de los algoritmos es integrado con la implementación en Qvirus para garantizar la reproducibilidad de este nuevo enfoque. -->
+
+## Teoría y Algoritmos
+
+Como algoritmo híbrido cuántico-clásico, el VQE proporciona un marco práctico para ordenadores cuánticos a corto plazo, al preparar estados cuánticos con circuitos superficiales, delegando la tarea de optimización, que requiere un alto volumen computacional, a un procesador clásico. En esencia, el VQE aprovecha la simulación cuántica y la ecuación de Schrödinger para definir un operador Hamiltoniano, cuyos valores propios corresponden a los niveles de energía del sistema. El principio variacional sustenta el VQE, lo que garantiza que el algoritmo pueda proporcionar sistemáticamente un límite superior para la energía del estado fundamental, obtenido mediante mediciones en diversas bases de Pauli.
+
+El VQE opera iterativamente según el principio variacional de Rayleigh-Ritz, que establece que el valor esperado del Hamiltoniano de un sistema proporciona un límite superior para la energía real de su estado fundamental. Un circuito cuántico parametrizado, o ansatz $U(\vec{\theta})$, prepara un estado cuántico de prueba, para un sistema de $n-$qubits:
+
+\begin{equation} \label{svqe}
+  |\psi(\vec{\theta})\rangle = U(\vec{\theta})|0\rangle^{\otimes n}.
+\end{equation}
+
+El ansatz consiste en una secuencia de puertas cuánticas con parámetros ajustables $\theta$, que se optimizan iterativamente. El Hamiltoniano del sistema, $\mathcal{\hat{H}}$, se expresa típicamente como una combinación lineal de matrices de Pauli ($I,X,Y,Z$):
+
+\begin{equation} \label{sham}
+  \mathcal{\hat{H}} = \sum_ic_iP_i.
+\end{equation}
+
+El valor esperado del Hamiltoniano se calcula entonces como:
+
+\begin{equation} \label{eham}
+\langle\mathcal{\hat{H}}\rangle = \langle\psi(\vec{\theta})|\mathcal{\hat{H}}|\psi(\vec{\theta})\rangle = \sum_ic_i\langle\mathcal{\hat{H}}\rangle = \langle\psi(\vec{\theta})|P_i|\psi(\vec{\theta})\rangle=E(\vec{\theta}),
+\end{equation}
+
+donde cada $\langle P_i\rangle$ se mide independientemente mediante mediciones proyectivas en el dispositivo cuántico. Este proceso es probabilístico y requiere repetidas ejecuciones del circuito para estimar el valor esperado con fiabilidad estadística. La energía resultante $E(\vec{\theta})$ se pasa a un optimizador clásico (p. ej., descenso de gradiente, Nelder-Mead) para actualizar los parámetros $\vec{\theta}$ y minimizar la energía, aproximando así el estado fundamental.
+
+El principio variacional garantiza que, para cualquier estado de prueba normalizado, el valor esperado Hamiltoniano siempre sea mayor o igual que la energía real del estado fundamental
+$E(\vec{\theta})$:
+
+\begin{equation} \label{pvqe}
+\langle\mathcal{\hat{H}}\rangle = \frac{\langle\psi|\mathcal{\hat{H}}|\psi\rangle}{\langle\psi|\psi\rangle}.
+\end{equation}
+
+Para un estado normalizado donde $\langle\psi|\psi\rangle = 1$, esto se simplifica a $\langle\mathcal{\hat{H}}\rangle\leq E_0$ , y el valor esperado más bajo en los estados de prueba proporciona la mejor aproximación de la energía del estado fundamental.
+
+La terminación del bucle iterativo VQE (Algoritmo \ref{alg:vqe}, Línea 2) se rige por el criterio de convergencia del optimizador clásico. Este criterio suele ser una condición dual que combina una tasa de error (tolerancia) y un número máximo de iteraciones. El algoritmo se detiene cuando el cambio en el valor esperado $E(\vec{\theta})$ entre iteraciones sucesivas cae por debajo de una tolerancia predefinida $\varepsilon$ (la tasa de error), o cuando se alcanza un límite práctico en el número de pasos ($N_{max}$) para evitar una ejecución indefinida.
+
+\begin{algorithm}
+\caption{Eigensolver Variacional Cuántico (VQE)}
+\label{alg:vqe}
+\begin{algorithmic}[1]
+\State Inicializar parámetros $\theta_0$
+\For{$i = 0, 1, 2, \dots$ hasta convergencia}
+  \State Calcula valor esperado en dispositivo cuántico:
+  \[
+    E(\theta_i) = \langle \psi(\theta_i)|\hat{\mathcal{H}}|\psi(\theta_i)\rangle 
+    = \langle 0|U^{\dagger}(\theta_i)\hat{\mathcal{H}}U(\theta_i)|0\rangle
+  \]
+  \State Actualizar parámetros usando optimizador clásico:
+  \[
+    \theta_{new} = \text{Optimizer}(\theta_i,E(\theta_i))
+  \]
+  \State Establecer parámetros para la siguiente iteración:
+  \[
+  \theta_{i+1}=\theta_{new}
+  \]
+\EndFor
+\State \textbf{Salida} $E(\theta_{i+1})$ como la aproximación al estado fundamental
+\end{algorithmic}
+\end{algorithm}
+
+Este enfoque híbrido evita la necesidad de hardware cuántico totalmente tolerante a fallos, aunque enfrenta desafíos como las mesetas estériles, donde los gradientes se desvanecen exponencialmente, lo que complica la optimización [@McClean2018]. Las implementaciones prácticas de VQE requieren que el Hamiltoniano se pueda expresar como la suma de un número polinómico de operadores de Pauli y sus productos tensoriales, lo que permite la medición independiente de cada término y la agregación clásica de resultados.
+
+En Qvirus, el Hamiltoniano y el ansatz se definen mediante operadores matriciales y funciones de circuito, respectivamente. El Hamiltoniano del sistema se define como una combinación lineal de operadores de Pauli. Para un ejemplo de un solo qubit, considérese:
+
+$$\mathcal{\hat{H}}=0.2X+0.5Y+0.6Z$$
+
+Esto se construye usando objetos de la clase Tensor y compuertas de Pauli. Primero, se calcula y muestra el valor propio mínimo conocido ($E_0$), que es el objetivo de la optimización:
+
+```{r mapp, echo=FALSE, eval=TRUE, echo=FALSE}
+Tensor <- function(input_array) {
+  tensor <- list(
+    data = input_array
+  )
+  class(tensor) <- "Tensor"
+  return(tensor)
+}
+
+print.Tensor <- function(x, ...) {
+cat("Tensor Object\n")
+cat("Data:\n")
+print(x$data)
+}
+
+`*.Tensor` <- function(x, y) {
+  new_data <- kronecker(x$data, y$data)
+  new_tensor <- Tensor(new_data)
+                       new_state <- Operator(new_tensor$data)
+                       return(new_state)
+}
+
+`+.Tensor` <- function(op1, op2) {
+  return(Operator(op1$data + op2$data))
+}
+
+`-.Tensor` <- function(op1, op2) {
+  return(Operator(op1$data - op2$data))
+}
+
+kpow <- function(state, n) UseMethod("kpow")
+kpow.default <- function(state, n) .NotYetImplemented()
+kpow.Tensor <- function(x, n) {
+  if (!inherits(x, "Tensor")) stop("Input must be a Tensor object.")
+  if (n < 0) stop("Exponent must be non-negative.")
+  if (n == 0) {
+    identity <- diag(1) 
+    return(Tensor(identity))
+  }
+  result <- x
+  if (n >= 2) {
+    for (i in 2:n) {
+      result <- result * x  
+    }
+  }
+  return(result)
+}
+
+Operator <- function(input_array) {
+  dims <- dim(input_array)
+  nbits <- log2(dims[1])
+  if (!isTRUE(all.equal(nbits, as.integer(nbits)))) {
+    stop("Operator dimension does not correspond to a valid qubit space.")
+  }
+  tensor_obj <- Tensor(input_array)
+  operator <- list(
+    data = tensor_obj$data,   
+    nbits = as.integer(nbits)
+  )
+  class(operator) <- c("Operator", "Tensor")
+  return(operator)
+}
+
+State <- function(tensor_obj) {
+  if (!inherits(tensor_obj, "Tensor")) {
+    stop("State must be created from a Tensor object.")
+  }
+  data_length <- length(tensor_obj$data)
+  nbits <- log2(data_length)
+  if (nbits %% 1 != 0) {
+    warning("Data length is not a power of 2. nbits might not be correct.")
+  }
+  state <- tensor_obj
+  state$nbits <- as.integer(nbits)
+  class(state) <- c("State", class(tensor_obj))
+  return(state)
+}
+
+dump.Operator <- function(x, description = NULL, zeros = FALSE) {
+  res <- ""
+  if (!is.null(description)) {
+    res <- paste0(description, " (", x$nbits, "-qubits operator)\n")
+  }
+  for (row in 1:nrow(x$data)) {
+    for (col in 1:ncol(x$data)) {
+      val <- x$data[row, col]
+      real_part <- sprintf("%+.1f", Re(val))
+      imag_part <- sprintf("%+.1f", Im(val))
+      entry <- paste0(real_part, imag_part, "j")
+      if (!zeros) {
+        entry <- gsub("\\+0.0j", "    ", entry)
+        entry <- gsub("\\+0.0", "    ", entry)
+        entry <- gsub("-0.0", "    ", entry)
+        entry <- gsub("\\+", " ", entry)
+      }
+      res <- paste0(res, entry, " ")
+    }
+    res <- paste0(res, "\n")
+  }
+  cat(res)
+}
+
+oapply <- function(self, arg, idx) UseMethod("oapply")
+oapply.default <- function(self, arg, idx) .NotYetImplemented()
+# oapply.Operator <- function(self, arg, idx = 0) {
+#   if (inherits(arg, "Operator")) {
+#     op <- self
+#     arg_bits <- arg$nbits
+#     if (idx > 0) {
+#       op <- kpow(Identity(), idx) * op
+#     }
+#     if (arg$nbits - idx - self$nbits > 0) {
+#       op <- op * kpow(Identity(), arg$nbits - idx - self$nbits)
+#     }
+#     if (op$nbits > arg_bits) {
+#       arg <- kronecker(arg, Identity(op$nbits - idx - arg_bits))
+#     }
+#     return(Operator(op$data %*% arg$data))  
+#   } else if (inherits(arg, "State")) {
+#     op <- self
+#     if (idx > 0) {
+#       op <- kpow(Identity(), idx) * op
+#     }
+#     if (arg$nbits - idx - self$nbits > 0) {
+#       op <- op * kpow(Identity(), arg$nbits - idx - self$nbits)
+#     }
+#     return(State(Tensor(op$data %*% arg$data)))
+#   } else {
+#     stop("Expected an Operator or State as argument.")
+#   }
+# }
+oapply.Operator <- function(self, arg, idx = 0) {
+  if (!inherits(self, "Operator")) stop("`self` debe ser 'Operator'")
+  
+  # Caso 1: arg es Operator
+  if (inherits(arg, "Operator")) {
+    arg_bits <- arg$nbits
+    
+    # Left pad si idx > 0
+    if (idx > 0) {
+      left_id <- kpow(Identity(), idx)
+      arg <- Operator(kronecker(left_id$data, arg$data))
+    }
+    
+    # Right pad
+    right_pad <- self$nbits - idx - arg_bits
+    if (right_pad > 0) {
+      right_id <- kpow(Identity(), right_pad)
+      arg <- Operator(kronecker(arg$data, right_id$data))
+    }
+    
+    if (self$nbits != arg$nbits) stop("Mismatched dimensions.")
+    
+    return(Operator(arg$data %*% self$data))  # arg @ self
+  }
+  
+  # Caso 2: arg es State
+  if (inherits(arg, "State")) {
+    op <- self
+    
+    # Left pad
+    if (idx > 0) {
+      left_id <- kpow(Identity(), idx)
+      op <- Operator(kronecker(left_id$data, op$data))
+    }
+    
+    # Right pad
+    right_pad <- arg$nbits - idx - self$nbits
+    if (right_pad > 0) {
+      right_id <- kpow(Identity(), right_pad)
+      op <- Operator(kronecker(op$data, right_id$data))
+    }
+    
+    return(State(Tensor(op$data %*% arg$data)))
+  }
+  
+  stop("`arg` debe ser 'Operator' o 'State'")
+}
+
+`[[.Tensor` <- function(op, state) {
+  new_data <- op$data %*% state$data
+  return(Operator(Tensor(new_data)$data))
+}
+
+is_close <- function(x, y, tolerance) UseMethod("is_close")
+is_close.default <- function(x, y, tolerance) .NotYetImplemented()
+is_close.Tensor <- function(x, y, tolerance = 1e-6) {
+  if (!inherits(y, "Tensor")) {
+    stop("Can only compare Tensor objects.")
+  }
+  x_vec <- as.vector(x$data)
+  y_vec <- as.vector(y$data)
+  is_equal_real <- all.equal(Re(x_vec), Re(y_vec), tolerance = tolerance)
+  is_equal_imag <- all.equal(Im(x_vec), Im(y_vec), tolerance = tolerance)
+  isTRUE(is_equal_real) && isTRUE(is_equal_imag)
+}
+
+is_hermitian <- function(x, tolerance) UseMethod("is_hermitian")
+is_hermitian.default <- function(x, tolerance) .NotYetImplemented()
+is_hermitian.Tensor <- function(x, tolerance = 1e-6) {
+  dims <- dim(x$data)
+  if (length(dims) != 2) {
+    warning("Tensor is not 2-dimensional.")
+    return(FALSE)
+  }
+  if (dims[1] != dims[2]) {
+    warning("Tensor is not square.")
+    return(FALSE)
+  }
+  conj_transpose <- Tensor(Conj(t(x$data))
+                           )
+  result <- is_close.Tensor(x, conj_transpose, tolerance = tolerance)
+  return(result)
+}
+
+is_unitary <- function(x, tolerance) UseMethod("is_unitary")
+is_unitary.default <- function(x, tolerance) .NotYetImplemented()
+is_unitary.Tensor <- function(x, tolerance = 1e-6) {
+  dims <- dim(x$data)
+  if (length(dims) != 2) {
+    warning("Tensor is not 2-dimensional.")
+    return(FALSE)
+  }
+  if (dims[1] != dims[2]) {
+    warning("Tensor is not square.")
+    return(FALSE)
+  }
+  conj_transpose <- Conj(t(x$data))
+  product_data <- conj_transpose %*% x$data
+  product_tensor <- Tensor(product_data
+                           )
+  id_tensor <- Tensor(diag(dims[1])
+                            )
+  result <- is_close.Tensor(product_tensor, id_tensor, tolerance = tolerance)
+  return(result)
+}
+
+is_permutation <- function(x) UseMethod("is_permutation")
+is_permutation.default <- function(x) .NotYetImplemented()
+is_permutation.Tensor <- function(x) {
+  dims <- dim(x$data)
+  if (length(dims) != 2) {
+    warning("Tensor is not 2-dimensional.")
+    return(FALSE)
+  }
+  if (dims[1] != dims[2]) {
+    warning("Tensor is not square.")
+    return(FALSE)
+  }
+  matrix <- x$data
+  if (!all(matrix == 0 | matrix == 1)) {
+    return(FALSE)
+  }
+  row_sums <- rowSums(matrix)
+  if (!all(row_sums == 1)) {
+    return(FALSE)
+  }
+  col_sums <- colSums(matrix)
+  if (!all(col_sums == 1)) {
+    return(FALSE)
+  }
+  return(TRUE)
+}
+
+bits2val <- function(bits) {
+  if (!all(bits %in% c(0, 1))) {
+    stop("Bits must be 0 or 1.")
+  }
+  
+  n <- length(bits)
+  sum(bits * 2 ^ ((n - 1):0))
+}
+
+bitprod <- function(nbits) {
+  grids <- replicate(nbits, c(0, 1), simplify = FALSE)
+  combos <- expand.grid(grids)
+  matrix(as.integer(as.matrix(combos)), ncol = nbits)
+}
+
+val2bits <- function(val, nbits) {
+  if (!is.numeric(val) || length(val) != 1 || val < 0) {
+    stop("val must be a single non-negative integer.")
+  }
+  if (!is.numeric(nbits) || length(nbits) != 1 || nbits < 1) {
+    stop("nbits must be a single positive integer.")
+  }
+  if (val >= 2^nbits) {
+    stop("val is too large to represent with the given number of bits.")
+  }
+  bits_lsb_first <- intToBits(as.integer(val))[1:nbits]
+  bits <- as.integer(bits_lsb_first)
+  bits <- rev(bits) 
+  return(bits)
+}
+
+print.State <- function(x, ...) {
+  cat(sprintf("State: %d-qubit state\n", x$nbits))
+  cat("Tensor:\n")
+  NextMethod("print") 
+}
+
+qubit.numeric <- function(alpha = NULL, beta = NULL) {
+  if (is.null(alpha) && is.null(beta)) {
+    stop("At least alpha or beta must be specified.")
+  }
+  if (is.null(beta)) {
+    prob_alpha <- Mod(alpha)^2
+    beta <- sqrt(1.0 - prob_alpha)
+  }
+  if (is.null(alpha)) {
+    prob_beta <- Mod(beta)^2
+    alpha <- sqrt(1.0 - prob_beta)
+  }
+  prob_sum <- Mod(alpha)^2 + Mod(beta)^2
+  if (!isTRUE(all.equal(prob_sum, 1.0, tolerance = 1e-6))) {
+    stop("Qubit probabilities do not add to 1.")
+  }
+  qb_array <- array(complex(real = 0, imaginary = 0), dim = c(2, 1))
+  qb_array[1] <- alpha
+  qb_array[2] <- beta
+  qb_tensor <- Tensor(qb_array)
+  qb_state <- State(qb_tensor)
+  return(qb_state)
+}
+
+bitstring.numeric <- function(..., verbose = FALSE) {
+  args <- list(...)
+  if (length(args) == 1 && is.numeric(args[[1]])) {
+    bits <- args[[1]]
+  } else {
+    bits <- unlist(args)
+  }
+  if (length(bits) == 0) {
+    stop("Need to specify at least 1 qubit.")
+  }
+  if (!all(bits %in% c(0, 1))) {
+    stop("Bits must be 0 or 1.")
+  }
+  nbits <- length(bits)
+    idx <- bits2val(bits) + 1
+  if (verbose) {
+    cat("Bits:", bits, "\n")
+    cat("Decimal index:", idx - 1, "\n") 
+  }
+  tensor_size <- 2 ^ nbits
+  amplitudes <- complex(real = rep(0, tensor_size), 
+                        imaginary = rep(0, tensor_size))
+  amplitudes[idx] <- complex(real = 1, imaginary = 0)
+  amplitudes_array <- array(amplitudes, dim = c(tensor_size, 1))
+  tensor_obj <- Tensor(amplitudes_array)
+  state_obj <- State(tensor_obj)
+  return(state_obj)
+}
+
+print.Operator <- function(x, ...) {
+  cat("Operator Object\n")
+  cat("Qubits:", x$nbits, "\n")
+  cat("Tensor (matrix):\n")
+  print(x$data)
+}
+
+ampl <- function(state, ..., verbose) UseMethod("ampl")
+ampl.default <- function(state, ..., verbose) .NotYetImplemented()
+ampl.State <- function(state, ..., verbose = FALSE) {
+  if (!inherits(state, "State")) {
+    stop("Input must be a State object.")
+  }
+  args <- list(...)
+  if (length(args) == 1 && is.numeric(args[[1]])) {
+    bits <- args[[1]]
+  } else {
+    bits <- unlist(args)
+  }
+  if (!all(bits %in% c(0, 1))) {
+    stop("Bits must be 0 or 1.")
+  }
+  if (length(bits) != state$nbits) {
+    stop(
+      sprintf(
+        "State has %d qubits, but got %d bits.", state$nbits, length(bits)
+        )
+      )
+  }
+  idx <- bits2val(bits) + 1
+  amplitude <- state$data[idx, 1]
+  if (verbose) {
+    cat(
+      sprintf(
+        "Amplitude for bitstring [%s]: %s\n", paste(bits, collapse = ""), 
+        amplitude
+        )
+      )
+  }
+  return(amplitude)
+}
+
+prob <- function(state, ..., verbose) UseMethod("prob")
+prob.default <- function(state, ..., verbose) .NotYetImplemented()
+prob.State <- function(state, ..., verbose = FALSE) {
+  amp <- ampl.State(state, ..., verbose = verbose)
+  prob <- Mod(amp)^2
+  if (verbose) {
+    cat(sprintf("Probability for bitstring [%s]: %.6f\n", 
+                paste(..., collapse = ""), prob))
+  }
+  return(prob)
+}
+
+maxprob <- function(state, verbose, single) UseMethod("maxprob")
+maxprob.default <- function(state, verbose, single) .NotYetImplemented()
+maxprob.State <- function(state, verbose = FALSE, single = FALSE) {
+  if (!inherits(state, "State")) {
+    stop("Input must be a State object.")
+  }
+  maxbits <- NULL
+  maxprob <- 0.0
+  combos <- bitprod(state$nbits)
+  for (i in 1:nrow(combos)) {
+    bits <- combos[i, ]
+    cur_prob <- prob.State(state, bits, verbose = FALSE)
+    if (cur_prob > maxprob) {
+      maxprob <- cur_prob
+      maxbits <- bits
+    }
+  }
+  if (single) {
+    library(float)
+    maxprob <- fl(maxprob)
+  }
+  if (verbose) {
+    bits_str <- paste0("[", paste(maxbits, collapse = ", "), "]")
+    if (single) {
+      prob_str <- format(maxprob, digits = 8)
+    } else {
+      prob_str <- sprintf("%.8f", maxprob)
+    }
+    cat("(", bits_str, ",", prob_str, ")\n")
+  }
+  list(bits = maxbits, prob = maxprob)
+}
+
+bitprod <- function(nbits) {
+  grids <- replicate(nbits, c(0, 1), simplify = FALSE)
+  combos <- expand.grid(grids)
+  matrix(as.integer(as.matrix(combos)), ncol = nbits)
+}
+
+normalize <- function(state, tolerance) UseMethod("normalize")
+normalize.default <- function(state, tolerance) .NotYetImplemented()
+normalize.State <- function(state, tolerance = 1e-6) {
+  if (!inherits(state, "State")) {
+    stop("Input must be a State object.")
+  }
+  dprod <- sum(Conj(state$data) * state$data)
+  diff <- Mod(dprod - 0.0)
+  if (diff < tolerance) {
+    stop("Normalizing to zero-probability state.")
+  }
+  norm_factor <- sqrt(Re(dprod))
+  state$data <- state$data / norm_factor
+  cat("State normalized. Norm =", sqrt(sum(Mod(state$data)^2)), "\n")
+  return(state)
+}
+
+phase <- function(state, ..., verbose) UseMethod("phase")
+phase.default <- function(state, ..., verbose) .NotYetImplemented()
+phase.State <- function(state, ..., verbose = FALSE) {
+  amplitude <- ampl.State(state, ..., verbose = verbose)
+  if (Mod(amplitude) == 0) {
+    warning("Amplitude is zero; phase is undefined.")
+    return(NA_real_)
+  }
+  phase_radians <- Arg(amplitude)
+  phase_degrees <- phase_radians * (180 / pi)
+  if (verbose) {
+    cat(sprintf("Phase for bitstring [%s]: %.2f degrees\n", 
+                paste(..., collapse = ""), phase_degrees))
+  }
+  return(phase_degrees)
+}
+
+dump <- function(state, prob_only, description) UseMethod("dump")
+dump.default <- function(state, prob_only, description) .NotYetImplemented()
+dump.State <- function(state, prob_only = TRUE, description = NULL) {
+  if (!inherits(state, "State")) {
+    stop("Input must be a State object.")
+  }
+  if (!is.null(description)) {
+    cat(sprintf("\n--- %s ---\n", description))
+  }
+  nbits <- state$nbits
+  combos <- bitprod(nbits)
+  colnames(combos) <- paste0("q", seq_len(nbits) - 1)
+  cat("State | Amplitude | Probability | Phase (deg)\n")
+  cat("---------------------------------------------\n")
+  for (i in 1:nrow(combos)) {
+    bits <- combos[i, ]
+    amp <- ampl.State(state, bits)
+    prob <- prob.State(state, bits)
+    if (prob_only && prob == 0) {
+      next
+    }
+    phase <- phase.State(state, bits)
+    state_str <- sprintf("|%s>", paste(bits, collapse = ""))
+    cat(sprintf("%s | %8.4f+%8.4fi | %11.6f | %10.2f\n",
+                state_str, Re(amp), Im(amp), prob, ifelse(is.na(phase), NaN, 
+                                                          phase)))
+  }
+  cat("\n")
+}
+
+zeros_or_ones <- function(d = 1, idx = 0) {
+  if (d < 1) {
+    stop("El número de qubits debe ser al menos 1.")
+  }
+  shape <- 2^d
+  amplitudes <- rep(0, shape)
+  if (idx < 0 || idx >= shape) {
+    stop(paste0("El índice idx debe estar entre 0 y ", shape - 1, "."))
+  }
+  amplitudes[idx + 1] <- 1  
+  complex_array <- array(
+    complex(real = amplitudes, imaginary = rep(0, shape))
+  )
+  tensor <- Tensor(complex_array)
+  state <- State(tensor)
+  return(state)
+}
+
+zeros.numeric <- function(d = 1) {
+  if (d < 1) {
+    stop("Rank (d) must be at least 1.")
+  }
+  return(zeros_or_ones(d, idx = 0))
+}
+
+ones.numeric <- function(d = 1) {
+  return(zeros_or_ones(d, idx = 2^d - 1))
+}
+
+rand.numeric <- function(n) {
+  bits <- sample(c(0, 1), n, replace = TRUE)
+    state_obj <- bitstring(bits)
+  return(state_obj)
+}
+
+density <- function(state) UseMethod("density")
+density.default <- function(state) .NotYetImplemented()
+density.State <- function(state) {
+  if (!inherits(state, "State")) {
+    stop("Input must be a State object.")
+  }
+  psi <- state$data
+  rho <- Operator(psi%*%t(Conj(psi)))
+  return(rho)
+}
+
+adjoint <- function(x) UseMethod("adjoint")
+adjoint.default <- function(x) .NotYetImplemented()
+adjoint.Operator <- function(x) {
+  adj_data <- Conj(t(x$data))
+  Operator(adj_data)
+}
+
+Identity <- function(d = 1) {
+  mat <- Operator(diag(1, 2, 2))
+  return(Operator(kpow(mat, d)$data))
+}
+
+PauliX <- function(d = 1) {
+  mat <- Operator(matrix(c(0, 1, 1, 0), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+PauliY <- function(d = 1) {
+  mat <- Operator(matrix(c(0, -1i, 1i, 0), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+PauliZ <- function(d = 1) {
+  mat <- Operator(matrix(c(1, 0, 0, -1), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+RotationX <- function(theta, d = 1) {
+  X <- Operator(matrix(c(0, 1, 1, 0), nrow = 2, byrow = TRUE))
+  mat <- cos(theta / 2) * diag(2) + 1i * sin(theta / 2) * X$data
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+RotationY <- function(theta, d = 1) {
+  Y <- Operator(matrix(c(0, -1i, 1i, 0), nrow = 2, byrow = TRUE))
+  mat <- cos(theta / 2) * diag(2) + 1i * sin(theta / 2) * Y$data
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+RotationZ <- function(theta, d = 1) {
+  Z <- Operator(matrix(c(1, 0, 0, -1), nrow = 2, byrow = TRUE))
+  mat <- cos(theta / 2) * diag(2) + 1i * sin(theta / 2) * Z$data
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+Phase <- function(d = 1) {
+  mat <- Operator(matrix(c(1, 0, 0, 1i), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+Sgate <- function(d = 1) {
+  return(Phase(d))
+}
+
+Rk <- function(k, d = 1) {
+  if (k < 0) stop("k must be greater than 0 for Rk gate.")
+  
+  phase <- exp(2*pi*1i/(2**k))
+  mat <- matrix(c(1, 0, 0, phase), nrow = 2, byrow = TRUE)
+  
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+U1 <- function(lambda, d = 1) {
+  phase <- exp(1i * lambda)
+  mat <- matrix(c(1, 0, 0, phase), nrow = 2, byrow = TRUE)
+  
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+Vgate <- function(d = 1) {
+  mat <- 0.5 * matrix(c(1 + 1i, 1 - 1i, 1 - 1i, 1 + 1i), nrow = 2, byrow = TRUE) 
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+Tgate <- function(d = 1) {
+  mat <- matrix(c(1, 0, 0, exp(1i * pi / 4)), nrow = 2)
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+Yroot <- function(d = 1) {
+  mat <- 0.5 * matrix(c(1 + 1i, 1 + 1i, -1 - 1i, 1 + 1i), nrow = 2) 
+  return(Operator(kpow(Operator(mat),d)$data))
+}
+
+Projector <- function(psi) UseMethod("Projector")
+Projector.default <- function(psi) .NotYetImplemented()
+Projector.State <- function(psi) {
+  rho <- density(psi) 
+  return(Operator(rho$data))
+}
+
+Hadamard <- function(d = 1) {
+  mat <- Operator(1 / sqrt(2) * matrix(c(1, 1, 1, -1), nrow = 2, byrow = TRUE))
+  return(Operator(kpow(mat, d)$data))
+}
+
+# ControlledU <- function(idx0, idx1, U) {
+#   if (idx0 == idx1) {
+#     stop("Control and controlled qubit must not be equal.")
+#   }
+#   if (!inherits(U, "Operator")) {
+#     stop("U must be an Operator object.")
+#   }
+#   p0 <- Projector.State(zeros.numeric(1))
+#   p1 <- Projector.State(ones.numeric(1))
+#   ifill <- Identity(abs(idx1 - idx0) - 1)
+#   ufill <- kpow(Identity(),U$nbits)
+#   if (idx1 > idx0) {
+#     #if ((idx1 - idx0) > 1) {
+#       op <- p0 * ifill * ufill + p1 * ifill * U
+#     #} else {
+#     #  op <- p0 * ufill + p1 * U
+#     #}
+#   } else {
+#     #if ((idx0 - idx1) > 1) {
+#       op <- ufill * ifill * p0 + U * ifill * p1
+#     #} else {
+#     #  op <- ufill * p0 + U * p1
+#     #}
+#   }
+#   return(op)
+# }
+ControlledU <- function(idx0, idx1, U) {
+  if (idx0 == idx1) {
+    stop("Control and controlled qubit must not be equal.")
+  }
+  if (!inherits(U, "Operator")) {
+    stop("U must be an Operator object.")
+  }
+  
+  p0 <- Projector.State(zeros.numeric(1))
+  p1 <- Projector.State(ones.numeric(1))
+  
+  # This part becomes a single, universally applicable formula
+  ifill <- Identity(abs(idx1 - idx0) - 1)
+  ufill <- kpow(Identity(), U$nbits)
+  
+  if (idx1 > idx0) {
+    op <- p0 * ifill * ufill + p1 * ifill * U
+  } else {
+    op <- ufill * ifill * p0 + U * ifill * p1
+  }
+  
+  return(op)
+}
+
+Cnot <- function(idx0 = 0, idx1 = 1) {
+  return(ControlledU(idx0, idx1, PauliX()))
+}
+
+Cnot0 <- function(idx0 = 0, idx1 = 1) {
+  if (idx1 > idx0) {
+    x2 <- PauliX() * Identity(idx1 - idx0)
+  } else {
+    x2 <- Identity(idx0 - idx1) * PauliX()
+  }
+  return(
+    Operator(x2$data %*% ControlledU(idx0, idx1, PauliX())$data %*% x2$data)
+    )
+}
+
+Toffoli <- function(idx0, idx1, idx2) {
+  if (idx0 == idx1 || idx0 == idx2 || idx1 == idx2) {
+    stop("Control and target qubits must be different.")
+  }
+  cnot <- Cnot(idx1, idx2)
+  toffoli <- ControlledU(idx0, idx1, cnot)
+  return(toffoli)
+}
+
+Swap <- function(idx0 = 0, idx1 = 1){
+  sw <- Cnot(idx1, idx0)$data%*%Cnot(idx0, idx1)$data%*%Cnot(idx1, idx0)$data
+  return(Operator(sw))
+}
+
+density_to_cartesian <- function(rho) UseMethod("density_to_cartesian")
+density_to_cartesian.default <- function(rho) .NotYetImplemented()
+density_to_cartesian.Operator <- function(rho) {
+  rho_data <- rho$data
+  a <- rho_data[1, 1]
+  c <- rho_data[2, 1]
+  x <- 2 * Re(c)
+  y <- 2 * Im(c)
+  z <- 2 * Re(a) - 1
+  return(c(x = x, y = y, z = z))
+}
+
+bell_state <- function(a, b) {
+  if (!(a %in% c(0, 1) && b %in% c(0, 1))) {
+    stop("Bell state arguments are bits and must be 0 or 1.")
+  }
+  psi <- bitstring(a, b) 
+  psi <- Cnot()[[oapply(Hadamard(),psi,0)]]   
+  return(State(Tensor(psi$data)))
+}
+
+ghz_state <- function(n) {
+  if (n < 3) {
+    stop("GHZ state requires at least 3 qubits.")
+  }
+  psi_0 <- zeros(n)
+  psi_1 <- oapply(Hadamard(), psi_0, 0)
+  for (i in 1:(n - 1)) {
+    psi_1 <- oapply(Cnot(0, i), psi_1, 0)
+  }
+  return(psi_1)
+}
+
+trace_out_single <- function(rho, index) UseMethod("trace_out_single")
+trace_out_single.default <- function(rho, index) .NotYetImplemented()
+trace_out_single <- function(rho, index) {
+n_qubits <- as.integer(log2(nrow(rho$data)))
+if (index > n_qubits) {
+  warning("Error in trace_out_single: invalid index (> n_qubits).") 
+  stop("Error in trace_out_single, invalid index (> n_qubits).")
+}
+eye <- Identity()
+zero <- zeros(1) 
+one <- ones(1) 
+p0 <- p1 <- Tensor(1.0+0i)
+for (idx in 0:(n_qubits - 1)) { 
+  if (idx == index) {
+    p0 <- p0 * zero
+    p1 <- p1 * one
+  } else {
+    p0 <- p0 * eye
+    p1 <- p1 * eye
+  }
+}
+return((Tensor(p0$data |> t() %*% rho$data %*% p0$data |> t() |> t() + 
+  p1$data |> t() %*% rho$data %*% p1$data |> t() |> t())))
+}
+
+trace_out<- function(rho, index_set) UseMethod("trace_out")
+trace_out.default <- function(rho, index_set) .NotYetImplemented()
+trace_out <- function(rho, index_set){
+  for (idx in seq_along(index_set)) {
+    rho <- trace_out_single(rho, index_set[[idx]])
+    if (length(index_set) > 1) {
+      for (j in seq((idx + 1), length(index_set))) {
+        index_set[[j]] <- index_set[[j]] - 1
+      }
+    }
+  }
+  return(rho)
+}
+
+measure <- function(psi, idx, tostate = 0, collapse = TRUE) {
+  UseMethod("measure")
+}
+measure.default <- function(psi, idx, tostate = 0, collapse = TRUE) {
+  .NotYetImplemented()
+}
+measure.State<- function(psi, idx, tostate = 0, collapse = TRUE){
+  rho <- psi |> density()
+  if(tostate == 0) op <- Projector(zeros(1)) else op <- Projector(ones(1))
+  if (idx > 0)
+    op <- kpow(Identity(), idx) * op
+  if (idx < psi$nbits - 1)
+    op <- op * kpow(Identity(), psi$nbits - idx - 1)
+  prob0 <- (op$data %*% rho$data) |> diag() |> sum()
+  if(collapse){
+    mvmul <- op$data %*% psi$data
+    divisor <- Re(norm(mvmul, type = "2"))
+    if(divisor > 1e-10){
+      normed <- mvmul / divisor
+      return (list(prob = Re(prob0), state = State(Tensor(normed))))
+    } else {
+      print('measure() collapsed to 0.0 probability state.')
+      return (list(prob = Re(prob0), state = psi)) 
+      }
+  }
+  return(list(prob = Re(prob0), state = psi)) 
+  }
+```
+
+```{r qcgt, eval=TRUE, echo=FALSE}
+yroot <- function(self, qubit_idx) UseMethod("yroot")
+yroot.default <- function(self, qubit_idx) .NotYetImplemented()
+yroot.qc <- function(self, qubit_idx) {
+  pauli_yroot_gate <- Yroot() 
+  self$psi <- oapply1(self$psi, pauli_yroot_gate, qubit_idx)
+  invisible(self)
+  }
+
+v <- function(self, qubit_idx) UseMethod("v")
+v.default <- function(self, qubit_idx) .NotYetImplemented()
+v.qc <- function(self, qubit_idx) {
+  pauli_v_gate <- Vgate()
+  self$psi <- oapply1(self$psi, pauli_v_gate, qubit_idx)  
+  invisible(self) 
+  }
+
+cv <- function(x, ...) UseMethod("cv") 
+cv.default <- function(x, ...) .NotYetImplemented()
+cv.qc <- function(qc_obj, idx0, idx1) {
+ qc_obj$psi <- oapplyc(qc_obj$psi, Vgate(), idx0, idx1
+                  ) 
+ invisible(qc_obj)
+}
+
+cv_adj <- function(x, ...) UseMethod("cv_adj")
+cv_adj.default <- function(x, ...) .NotYetImplemented()
+cv_adj.qc <- function(qc_obj, idx0, idx1) {
+  qc_obj$psi <- oapplyc(qc_obj$psi, adjoint(Vgate()), idx0, idx1) 
+  invisible(qc_obj)
+}
+
+cx0 <- function(x, ...) UseMethod("cx0") 
+cx0.default <- function(x, ...) .NotYetImplemented()
+cx0.qc <- function(self, idx0, idx1) {
+  pauli_x_gate <- PauliX()
+  self$psi <- oapply1(self$psi, pauli_x_gate, idx0)
+  self$psi <- oapplyc(self$psi, pauli_x_gate, idx0, idx1)
+  self$psi <- oapply1(self$psi, pauli_x_gate, idx0)
+  invisible(self)
+}
+
+root <- function(op) {
+  return(kpow(op, 0.5))
+}
+
+ccu <- function(x, ...) UseMethod("ccu") 
+ccu.default <- function(x, ...) .NotYetImplemented()
+ccu.qc <- function(self, idx0, idx1, idx2, op) {
+  if (!inherits(op, "Operator") || !is.matrix(op$data) || !all(dim(op$data) == c(2, 2))) {
+    stop("El operador 'op' debe ser un objeto Operator 2x2.")
+  }
+  i0 <- idx0 
+  i1 <- idx1 
+  tgt <- idx2
+  v <- root(op)
+  v_adjoint <- adjoint(v)
+  self <- cu.qc(self, i0, tgt, v)
+  self <- cx.qc(self, i0, i1)
+  self <- cu.qc(self, i1, tgt, v_adjoint)
+  self <- cx.qc(self, i0, i1)
+  self <- cu.qc(self, i1, tgt, v)
+  invisible(self)
+}
+
+cu <- function(x, ...) UseMethod("cu") 
+cu.default <- function(x, ...) .NotYetImplemented()
+cu.qc <- function(self, idx0, idx1, op) {
+  if (!inherits(op, "Operator") || !is.matrix(op$data) || !all(dim(op$data) == c(2, 2))) {
+    stop("El operador 'op' debe ser un objeto Operator 2x2 para la compuerta CU.")
+  }
+  self$psi <- oapplyc(self$psi, op, idx0, idx1)
+  invisible(self)
+}
+
+cx <- function(x, ...) UseMethod("cx") 
+cx.default <- function(x, ...) .NotYetImplemented()
+cx.qc <- function(self, ctl_idx, tgt_idx) {
+  pauli_x_gate <- PauliX() 
+  self$psi <- oapplyc(self$psi, pauli_x_gate, ctl_idx, tgt_idx)
+  invisible(self)
+  }
+
+u1 <- function(x, ...) UseMethod("u1")
+u1.default <- function(x, ...) .NotYetImplemented()
+u1.qc <- function(self, idx, val) {
+  u1_gate <- U1(val)
+  self$psi <- oapply1(self$psi, u1_gate, idx)
+  invisible(self)
+}
+
+cu1 <- function(x, ...) UseMethod("cu1") 
+cu1.default <- function(x, ...) .NotYetImplemented()
+cu1.qc <- function(qc_obj, idx0, idx1, value) {
+  qc_obj <- applyc(qc_obj, U1(value), idx0, idx1, name = 'cu1', val = value)
+  return(qc_obj)
+}
+
+ccu1 <- function(x, ...) UseMethod("ccu1") 
+ccu1.default <- function(x, ...) .NotYetImplemented()
+ccu1.qc <- function(self, idx0, idx1, tgt, value) {
+  u1_gate <- U1(value)
+  self <- ccu.qc(self, idx0, idx1, tgt, u1_gate)
+  invisible(self)
+}
+
+ccx <- function(x, ...) UseMethod("ccx")
+ccx.default <- function(x, ...) .NotYetImplemented()
+ccx.qc <- function(qc_obj, idx0, idx1, idx2) {
+  qc_obj <- cv(qc_obj, idx0, idx2)
+  qc_obj <- cx(qc_obj, idx0, idx1)
+  qc_obj <- cv_adj(qc_obj, idx1, idx2)
+  qc_obj <- cx(qc_obj, idx0, idx1)
+  qc_obj <- cv(qc_obj, idx1, idx2)
+  return(qc_obj)
+}
+
+toffoli <- function(x, ...) UseMethod("toffoli")
+toffoli.default <- function(x, ...) .NotYetImplemented()
+toffoli.qc <- function(self, idx0, idx1, idx2) {
+  pauli_x_gate <- PauliX()
+  self <- ccu.qc(self, idx0, idx1, idx2, pauli_x_gate)
+  invisible(self)
+}
+
+x <- function(self, qubit_idx) UseMethod("x")
+x.default <- function(self, qubit_idx) .NotYetImplemented()
+x.qc <- function(self, qubit_idx) {
+  pauli_x_gate <- PauliX()
+  self$psi <- oapply1(self$psi, pauli_x_gate, qubit_idx) 
+  invisible(self)
+}
+
+h <- function(x, ...) UseMethod("h") 
+h.default <- function(x, ...) .NotYetImplemented()
+h.qc <- function(qc_obj, idx) {
+  if (length(idx) == 1) {
+    qc_obj$psi <- oapply1(qc_obj$psi, Hadamard(), idx)
+  } else {
+    for (qubit_idx in idx) {
+      qc_obj$psi <- oapply1(qc_obj$psi, Hadamard(), qubit_idx)
+    }
+  }
+  invisible(qc_obj)
+}
+
+tgate <- function(x, ...) UseMethod("t")
+tgate.default <- function(x, ...) .NotYetImplemented()
+tgate.qc <- function(qc_obj, idx) {
+  qc_obj <- apply1(qc_obj, Tgate(), idx, name = 't') 
+  return(qc_obj)
+}
+
+rx <- function(x, ...) UseMethod("rx")
+rx.default <- function(x, ...) .NotYetImplemented()
+rx.qc <- function(qc_obj, idx, theta) {
+  qc_obj$psi <- oapply1(qc_obj$psi, RotationX(theta), idx) 
+  invisible(qc_obj)
+}
+
+ry <- function(x, ...) UseMethod("ry")
+ry.default <- function(x, ...) .NotYetImplemented()
+ry.qc <- function(qc_obj, idx, theta) {
+  qc_obj$psi <- oapply1(qc_obj$psi, RotationY(theta), idx)
+  invisible(qc_obj)
+}
+
+rz <- function(x, ...) UseMethod("rz")
+rz.default <- function(x, ...) .NotYetImplemented()
+rz.qc <- function(qc_obj, idx, theta) {
+  qc_obj$psi <- oapply1(qc_obj$psi, RotationZ(theta), idx)
+  invisible(qc_obj)
+}
+
+crx <- function(x, ...) UseMethod("crx")
+crx.default <- function(x, ...) .NotYetImplemented()
+crx.qc <- function(self, ctl, idx, theta) {
+  rx_gate <- RotationX(theta)
+  self$psi <- oapplyc(self$psi, rx_gate, ctl, idx)
+  invisible(self)
+}
+
+cry <- function(x, ...) UseMethod("cry")
+cry.default <- function(x, ...) .NotYetImplemented()
+cry.qc <- function(self, ctl, idx, theta) {
+  ry_gate <- RotationY(theta)
+  self$psi <- oapplyc(self$psi, ry_gate, ctl, idx)
+  invisible(self)
+}
+
+crz <- function(x, ...) UseMethod("crz") 
+crz.default <- function(x, ...) .NotYetImplemented()
+crz.qc <- function(self, ctl, idx, theta) {
+  rz_gate <- RotationZ(theta)
+  self$psi <- oapplyc(self$psi, rz_gate, ctl, idx)
+  invisible(self)
+}
+
+sdag <- function(x, ...) UseMethod("sdag")
+sdag.default <- function(x, ...) .NotYetImplemented()
+sdag.qc <- function(qc_obj, idx) {
+  qc_obj$psi <- oapply1(qc_obj$psi, Phase(3), idx)
+  return(qc_obj)
+}
+
+s <- function(x, ...) UseMethod("s") 
+s.default <- function(x, ...) .NotYetImplemented()
+s.qc <- function(qc_obj, idx) {
+  qc_obj$psi <- oapply1(qc_obj$psi, Sgate(), idx)
+  invisible(qc_obj)
+}
+
+z <- function(x, ...) UseMethod("z")
+z.default <- function(x, ...) .NotYetImplemented()
+z.qc <- function(qc_obj, idx) {
+  if (length(idx) == 1) {
+    qc_obj$psi <- oapply1(qc_obj$psi, PauliZ(), idx)
+  } else {
+    for (qubit_idx in idx) {
+      qc_obj$psi <- oapply1(qc_obj$psi, PauliZ(), qubit_idx)
+    }
+  }
+  invisible(qc_obj)
+}
+
+y <- function(x, ...) UseMethod("y")
+y.default <- function(x, ...) .NotYetImplemented()
+y.qc <- function(qc_obj, idx) {
+  if (length(idx) == 1) {
+    qc_obj$psi <- oapply1(qc_obj$psi, PauliY(), idx)
+  } else {
+    for (qubit_idx in idx) {
+      qc_obj$psi <- oapply1(qc_obj$psi, PauliY(), qubit_idx)
+    }
+  }
+  invisible(qc_obj)
+}
+
+unitary <- function(x, ...) UseMethod("unitary")
+unitary.default <- function(x, ...) .NotYetImplemented()
+unitary.qc <- function(self, op, idx) {
+  if (!inherits(op, "Operator")) {
+    stop("El operador 'op' debe ser un objeto Operator.")
+  }
+  start_idx <- idx
+  self$psi <- oapply(op, self$psi, start_idx) 
+  invisible(self)
+}
+
+oapply2 <- function(self, gate_obj, index) UseMethod("oapply2")
+oapply2.default <- function(self, gate_obj, index) .NotYetImplemented()
+oapply2.State <- function(self, gate_obj, index) {
+  classical_bit_idx <- self$nbits - index - 1
+  pow_2_index <- bitwShiftL(1, classical_bit_idx)
+  g00 <- gate_obj$data[1, 1]
+  g01 <- gate_obj$data[1, 2]
+  g10 <- gate_obj$data[2, 1]
+  g11 <- gate_obj$data[2, 2]
+  total_elements <- bitwShiftL(1, self$nbits)
+  for (g_val in seq(from = 0, to = total_elements - 1, by = bitwShiftL(1, classical_bit_idx + 1))) {
+    current_block_indices_0_based <- seq(from = g_val, to = g_val + pow_2_index - 1)
+    idx_current_vec <- current_block_indices_0_based + 1
+    idx_swap_vec <- idx_current_vec + pow_2_index
+    t1_vec <- g00 * self$data[idx_current_vec] + g01 * self$data[idx_swap_vec]
+    t2_vec <- g10 * self$data[idx_current_vec] + g11 * self$data[idx_swap_vec]
+    
+    self$data[idx_current_vec] <- t1_vec
+    self$data[idx_swap_vec] <- t2_vec
+  }
+  invisible(self)
+}
+
+x2 <- function(self, qubit_idx) UseMethod("x2")
+x2.default <- function(self, qubit_idx) .NotYetImplemented()
+x2.qc <- function(self, qubit_idx) {
+  pauli_x_gate <- PauliX()
+  self$psi <- oapply2(self$psi, pauli_x_gate, qubit_idx) 
+  invisible(self)
+}
+```
+
+
+```{r vqereg, echo=FALSE, eval=TRUE}
+int_to_bitstring <- function(num, size) {
+  if (num < 0 || size < 0) 
+    stop("Los números y el tamaño deben ser no negativos.")
+  if (num == 0) return(paste(rep(0, size), collapse = ""))
+  binary_chars <- character(size)
+  current_num <- num
+  for (i in seq_len(size)) {
+    bit <- current_num %% 2
+    binary_chars[size - i + 1] <- as.character(bit)
+    current_num <- floor(current_num / 2)
+    if (current_num == 0 && i < size) {
+      for (j in (size - i):1) binary_chars[j] <- "0"
+      break
+    }
+  }
+  paste(binary_chars, collapse = "")
+}
+
+Reg <- function(size, it = 0, global_reg = NULL) {
+  if (length(size) != 1 || !is.numeric(size) || size <= 0) 
+    stop("size debe ser un entero positivo.")
+  size <- as.integer(size)
+  if (is.null(global_reg) || !is.numeric(global_reg) || global_reg < 0) {
+    stop("global_reg debe ser un entero no negativo.")
+  }
+  global_reg <- as.integer(global_reg)
+  reg_obj <- list(
+    size = size,
+    global_idx = seq(global_reg, global_reg + size - 1),
+    val = rep(0, size)
+  )
+  if (!is.null(it) && !all(it == 0)) {
+    if (is.numeric(it) && length(it) == 1) {
+      bits <- as.numeric(strsplit(int_to_bitstring(it, size), "")[[1]])
+    } else if (is.character(it) && length(it) == 1) {
+      bits <- as.numeric(strsplit(it, "")[[1]])
+    } else if (is.list(it) || is.vector(it)) {
+      bits <- as.numeric(it)
+    } else {
+      stop("Tipo de 'it' inválido.")
+    }
+    if (length(bits) != size) 
+      stop(paste0("La longitud de 'it' (", length(bits), ") no coincide 
+      con el tamaño del registro (", size, ")."))
+    if (!all(bits %in% c(0, 1))) 
+      stop("Los bits en 'it' deben ser 0 o 1.")
+    
+    reg_obj$val <- bits
+  }
+  class(reg_obj) <- "Reg"
+  return(reg_obj)
+}
+
+print.Reg <- function(x, ...) {
+  s <- "|"
+  s <- paste0(s, paste(x$val, collapse = ""))
+  s <- paste0(s, ">\n")
+  cat(s)
+  invisible(x)
+}
+
+`[.Reg` <- function(x, i) {
+  if (length(i) != 1 || !is.numeric(i) || i < 0 || i >= x$size) {
+    stop("Index 'i' must be a single non-negative integer within register 
+         bounds.")
+  }
+  x$global_idx[i + 1]
+}
+
+`[<-.Reg` <- function(x, i, value) {
+  if (length(i) != 1 || !is.numeric(i) || i < 0 || i >= x$size) {
+    stop("Index 'i' must be a single non-negative integer within register 
+         bounds.")
+  }
+  if (
+    length(value) != 1 || !is.numeric(value) || !(value %in% c(0, 1))) {
+    stop("Value must be 0 or 1.")
+  }
+  x$val[i + 1] <- value
+  return(x)
+}
+
+nbits <- function(x) UseMethod("nbits")
+nbits.default <- function(x) .NotYetImplemented()
+nbits.Reg <- function(x) {
+  return(x$size)
+}
+
+psi <- function(x) UseMethod("psi")
+psi.default <- function(x) .NotYetImplemented()
+psi.Reg <- function(x) {
+  do.call(bitstring.numeric, as.list(x$val))
+}
+```
+
+```{r reg7, echo=FALSE, eval=TRUE}
+oapply1 <- function(self, gate_obj, index) UseMethod("oapply1")
+oapply1.default <- function(self, gate_obj, index) .NotYetImplemented()
+oapply1.State <- function(self, gate_obj, index) {
+  classical_bit_idx <- self$nbits - index - 1
+  pow_2_index <- bitwShiftL(1, classical_bit_idx) 
+  g00 <- gate_obj$data[1, 1]
+  g01 <- gate_obj$data[1, 2]
+  g10 <- gate_obj$data[2, 1]
+  g11 <- gate_obj$data[2, 2]
+  total_elements <- bitwShiftL(1, self$nbits)
+  for (g_val in seq(from = 0, to = total_elements - 1, by = bitwShiftL(1, classical_bit_idx + 1))) {
+    for (i_val in seq(from = g_val, to = g_val + pow_2_index - 1)) {
+      idx_current <- i_val + 1
+      idx_swap <- i_val + pow_2_index + 1
+      t1 <- g00 * self$data[idx_current] + g01 * self$data[idx_swap]
+      t2 <- g10 * self$data[idx_current] + g11 * self$data[idx_swap]
+      self$data[idx_current] <- t1
+      self$data[idx_swap] <- t2
+    }
+  }
+  invisible(self) 
+}
+
+oapplyc <- function(self, gate_obj, ctl_idx, tgt_idx) UseMethod("oapplyc")
+oapplyc.default <- function(self, gate_obj, ctl_idx, tgt_idx) .NotYetImplemented()
+oapplyc.State <- function(self, gate_obj, ctl_idx, tgt_idx) {
+  classical_ctl_idx <- self$nbits - ctl_idx - 1
+  classical_tgt_idx <- self$nbits - tgt_idx - 1
+  ctl_mask <- bitwShiftL(1, classical_ctl_idx)
+  g00 <- gate_obj$data[1, 1]
+  g01 <- gate_obj$data[1, 2]
+  g10 <- gate_obj$data[2, 1]
+  g11 <- gate_obj$data[2, 2]
+  temp_data <- self$data
+  for (i in 0:(bitwShiftL(1, self$nbits) - 1)) {
+    if (bitwAnd(i, ctl_mask) != 0 && bitwAnd(i, bitwShiftL(1, classical_tgt_idx)) == 0) {
+      idx1 <- i + 1
+      idx2 <- bitwXor(i, bitwShiftL(1, classical_tgt_idx)) + 1
+      t1 <- g00 * temp_data[idx1] + g01 * temp_data[idx2]
+      t2 <- g10 * temp_data[idx1] + g11 * temp_data[idx2]
+      self$data[idx1] <- t1
+      self$data[idx2] <- t2
+    }
+  }
+  invisible(self)
+}
+```
+
+```{r vqeqc, echo=FALSE, eval=TRUE}
+qc <- function(name = NULL) {
+  circuit <- list(
+    name = name,
+    psi = NULL, 
+    nbits = 0,
+    .global_reg = 0
+  )
+  class(circuit) <- "qc"
+  return(circuit)
+}
+
+reg <- function(qc_obj, size, it, name) UseMethod("reg") 
+reg.default <- function(qc_obj, size, it, name) .NotYetImplemented()
+reg.qc <- function(qc_obj, size, it = 0, name = NULL) {
+  new_reg <- Reg(size = size, it = it, global_reg = qc_obj$nbits)
+  if (is.null(qc_obj$psi)) {
+    qc_obj$psi <- psi(new_reg)
+  } else {
+    qc_obj$psi <- State(qc_obj$psi * psi(new_reg)) 
+  }
+  qc_obj$nbits <- qc_obj$nbits + nbits(new_reg)
+  return(qc_obj)
+}
+
+qubit <- function(object, ...) UseMethod("qubit")
+qubit.default <- function(object, ...) .NotYetImplemented()
+qubit.complex <- qubit
+qubit.qc <- function(qc_obj, alpha = NULL, beta = NULL) {
+  new_qubit_state <- qubit(alpha = alpha, beta = beta) 
+  if (is.null(qc_obj$psi)) {
+    qc_obj$psi <- new_qubit_state
+  } else {
+    qc_obj$psi <- qc_obj$psi * new_qubit_state
+  }
+  qc_obj$nbits <- qc_obj$nbits + 1
+  return(qc_obj)
+}
+
+zeros <- function(object, ...) UseMethod("zeros")
+zeros.default <- function(object, ...) .NotYetImplemented()
+zeros.qc <- function(qc_obj, n) { 
+  new_zero_state <- bitstring.numeric(rep(0, n))
+  if (is.null(qc_obj$psi)) {
+    qc_obj$psi <- new_zero_state
+  } else {
+    qc_obj$psi <- qc_obj$psi * new_zero_state
+  }
+  qc_obj$nbits <- qc_obj$nbits + n
+  return(qc_obj)
+}
+
+ones <- function(x, ...) UseMethod("ones") 
+ones.default <- function(x, ...) .NotYetImplemented()
+ones.qc <- function(qc_obj, n) {
+  new_one_state <- bitstring.numeric(rep(1, n))
+  if (is.null(qc_obj$psi)) {
+    qc_obj$psi <- new_one_state
+  } else {
+    qc_obj$psi <- qc_obj$psi * new_one_state
+  }
+  qc_obj$nbits <- qc_obj$nbits + n
+  return(qc_obj)
+}
+
+bitstring <- function(x, ...) UseMethod("bitstring")
+bitstring.default <- function(x, ...) .NotYetImplemented()
+bitstring.qc <- function(qc_obj, ...) {
+  bits <- list(...)
+  if (length(bits) == 0) {
+    stop("bitstring_method.qc requires at least one bit.")
+  }
+  new_bitstring_state <- bitstring.numeric(unlist(bits))
+  if (is.null(qc_obj$psi)) {
+    qc_obj$psi <- new_bitstring_state
+  } else {
+    qc_obj$psi <- qc_obj$psi * new_bitstring_state
+  }
+  qc_obj$nbits <- qc_obj$nbits + length(bits)
+  return(qc_obj)
+}
+
+arange <- function(self, nbits) UseMethod("arange")
+arange.default <- function(self, nbits) .NotYetImplemented()
+arange.qc <- function(self, nbits) {
+  self$nbits <- nbits
+  initial_tensor_data <- as.complex(0:(2^nbits - 1))
+  initial_tensor <- Tensor(initial_tensor_data)
+  self$psi <- State(initial_tensor)
+  invisible(self)
+}
+
+rand <- function(x, ...) UseMethod("rand") 
+rand.default <- function(x, ...) .NotYetImplemented()
+rand.qc <- function(qc_obj, n) {
+  new_random_state <- rand.numeric(n) 
+  if (is.null(qc_obj$psi)) {
+    qc_obj$psi <- new_random_state
+  } else {
+    qc_obj$psi <- qc_obj$psi * new_random_state
+  }
+  qc_obj$nbits <- qc_obj$nbits + n
+  return(qc_obj)
+}
+
+nbits <- function(x) UseMethod("nbits")
+nbits.qc <- function(x) {
+  return(x$nbits)
+}
+```
+
+```{r vqe1, echo=TRUE, eval=TRUE}
+H <- Tensor(0.2) * PauliX() + Tensor(0.5) * PauliY() + 
+  Tensor(0.6) * PauliZ()
+H$data |>
+  eigen() |>
+  (\(x) x$values)()
+```
+
+El valor propio mínimo (energía del estado fundamental) es aproximadamente $-0.8062$. El circuito cuántico parametrizado, o ansatz, prepara el estado de prueba $|\psi(\theta,\phi)\rangle$. Se implementa una secuencia de rotaciones sobre el qubit con parámetros ajustables $\theta$ y 
+$\phi$ (un simple ansatz de rotación $U(\theta,\phi)=R_y(\phi)R_x(\theta)$):
+
+```{r vqe2, echo=TRUE, eval=TRUE}
+single_qubit_ansatz <- function(theta, phi) {
+  # Crea un circuito cuántico inicializado en |0>.
+  qc_obj <- qc('single-qubit ansatz')
+  qc_obj <- qubit(qc_obj, alpha = 1.0)
+  
+  # Aplica las rotaciones parametrizadas.
+  qc_obj <- rx(qc_obj, 0, theta)
+  qc_obj <- ry(qc_obj, 0, phi)
+  
+  return(qc_obj)
+}
+```
+
+La función de costo en el VQE es el valor esperado del Hamiltoniano, $E(\theta,\phi)=\langle\psi(\theta,\phi)|\mathcal{\hat{H}}|\psi(\theta,\phi)\rangle$. Utiliza el estado $\psi(\theta,\phi)$ del ansatz y la representación matricial de $\mathcal{\hat{H}}$ para calcular $E(\theta,\phi)$ mediante la fórmula de valor esperado en mecánica cuántica (que en Qvirus se realiza internamente a través de `H_op[[ansatz$psi]]$data`) y se implementa en la siguiente rutina:
+
+```{r vqe3, echo=TRUE, eval=TRUE}
+run_single_qubit_experiment2 <- function(theta, phi) {
+  # Define el Hamiltoniano nuevamente para el cálculo.
+  H_op <- Tensor(0.2) * PauliX() + Tensor(0.5) * PauliY() + 
+    Tensor(0.6) * PauliZ()
+  
+  # Calcula el valor propio mínimo real.
+  eigvals <- eigen(H_op$data, symmetric = TRUE)$values
+  min_eigval <- min(Re(eigvals))
+  
+  # Obtiene el estado |psi(theta, phi)> del ansatz.
+  ansatz <- single_qubit_ansatz(theta, phi)
+  
+  # Calcula el valor esperado <H>.
+  estimated_val <- Conj(t(ansatz$psi$data)) %*% H_op[[ansatz$psi]]$data
+  
+  # Imprime la energía estimada.
+  cat(sprintf("Mínimo: %.4f, Estimado: %.4f, Delta: %.4f\n", 
+              min_eigval, 
+              Re(estimated_val), 
+              Re(estimated_val - min_eigval)))
+}
+```
+
+El principio variacional garantiza que el valor estimado $E(\theta,\phi)$ siempre será mayor o igual al valor propio mínimo $E_0$. A continuación, se prueban tres conjuntos de parámetros $(\theta,\phi)$ para observar cómo la energía estimada $E(\theta,\phi)$ se comporta como un límite superior para $E_0$.
+
+```{r vqe4, echo=FALSE, eval=TRUE}
+cat("--- Ejecutando experimentos con un solo qubit ---\n")
+```
+
+```{r vqe5, echo=TRUE, eval=TRUE}
+run_single_qubit_experiment2(0.1, -0.4)
+run_single_qubit_experiment2(0.8, -0.1)
+run_single_qubit_experiment2(0.9, -0.8)
+```
+
+En todos los casos, el valor estimado es mayor que el mínimo, lo que confirma el principio variacional. En un flujo de trabajo VQE completo, un optimizador clásico ajusta los valores de $(\theta,\phi$) para que el estimado se acerque lo más posible al mínimo.
+
+Los valores esperados de los operadores de Pauli se obtienen proyectando estados cuánticos sobre la base de medición. Para el operador de Pauli$-X$, un qubit $|x\rangle = \alpha|0\rangle + \beta|1\rangle$ produce
+$\langle x\rangle = |x|^2 - |x|^2$. Los operadores $X$ y $Y$ requieren rotaciones de base previas (por ejemplo, puertas de Hadamard o de fase) para mapear la medición con la base $Z$. 
+
+Esto se logra mediante la identidad $\langle\psi|P|\psi\rangle = \langle\psi|R^{\dagger}ZR|\psi\rangle$, donde $R$ es la puerta de rotación que transforma la base de medición de $P$ en la base computacional ($Z$), de modo que $P = R^{\dagger}Z R$.
+
+Para el operador Pauli$-X$, la puerta de Hadamard sirve como el cambio de base requerido:
+
+\begin{equation*} \label{expx_vqe}
+\langle X\rangle = \langle\psi| X|\psi\rangle = \langle\psi|HZH\psi\rangle = \langle H\psi|Z|H\psi\rangle.
+\end{equation*}
+
+Por lo tanto, para medir $\langle X\rangle$, el estado $|\psi\rangle$ se transforma primero mediante la puerta de Hadamard ($H|\psi\rangle$), y el estado resultante se mide en la base $Z$ estándar.
+Para el operador Pauli$-Y$, la rotación $R$ es una combinación de las puertas $S^{\dagger}$ y $H$, tal que $Y = (S^{\dagger}H)^{\dagger}Z(S^{\dagger}H)$. Por lo tanto, para medir $\langle Y\rangle$, la secuencia de rotaciones $S^{\dagger}H$ se aplica al estado $|\psi\rangle$ antes de medir en la base $Z$. Esto confirma que no se requiere rotación para $P = Z$, pero sí rotaciones específicas para $P = X$ y $P = Y$.
+
+Para $N$ mediciones, con resultados $n_0$ en $|0\rangle$ y $n_1$ en $|1\rangle$, el valor esperado es:
+
+\begin{equation*} \label{exp_vqe}
+\langle O\rangle = \frac{n_0-n_1}{N}.
+\end{equation*}
+
+El Algoritmo \ref{alg:evep} resume este proceso. Por lo tanto, las rotaciones de base son esenciales para obtener eficientemente los valores esperados para todos los operadores de Pauli. Los valores esperados pueden obtenerse mediante mediciones proyectivas repetidas (hardware) o exactamente a partir de las amplitudes (simulación). La suma de las contribuciones ponderadas $c_i\langle P_i\rangle$ en todos los términos de Pauli proporciona la energía total del Hamiltoniano, que constituye la base de la evaluación VQE.
+
+El VQE puede adaptarse para modelar datos clínicos mediante la definición de un "Hamiltoniano clínico" que codifica las características del paciente en un estado cuántico parametrizado. El objetivo es identificar parámetros que minimicen la discrepancia, o delta, entre el valor esperado del Hamiltoniano y el resultado clínico objetivo. Conceptualmente, la energía mínima del Hamiltoniano clínico corresponde a la configuración óptima de las características del paciente. 
+
+En sistemas multi-qubit, los Hamiltonianos se descomponen en operadores de un solo qubit (que actúan sobre un solo qubit) y términos de interacción (que actúan sobre múltiples qubits). En un sistema de dos qubits, los términos de un solo qubit incluyen $Z\otimes I$ o $X\otimes I$, mientras que los términos de interacción incluyen $Z\otimes Z$ o $X\otimes X$, lo que induce correlaciones entre qubits. El operador de identidad $I$ actúa como un marcador de posición para los qubits que no están directamente involucrados en un término.
+
+\begin{algorithm}
+\caption{Estimación del Valor Esperado de Pauli}
+\label{alg:evep}
+\begin{algorithmic}[1]
+\State Estado cuántico $\psi$, qubit objetivo $i$, operador Pauli $P \in \{X, Y, Z\}$
+\State Aplicar la correspondiente base de rotación al qubit $i$:
+  \If{$P = Z$}
+    \State Sin rotación
+  \ElsIf{$P = X$}
+    \State Aplicar Hadamard
+  \ElsIf{$P = Y$}
+    \State Aplicar rotación Fase seguida de Hadamard
+  \EndIf
+\State Medir qubit $i$ en la base computacional
+\State Calcular probabilidades $p_0, p_1$ de resultados $|0\rangle, |1\rangle$
+\State \textbf{Salida} $\langle P \rangle = p_0 - p_1$
+\end{algorithmic}
+\end{algorithm}
+
+Los valores esperados se miden mediante enfoques analíticos o basados en muestreo. El método analítico implica una simulación donde el estado cuántico $|\psi\rangle$ puede representarse como una matriz de densidad $\rho = |\psi\rangle\langle\psi|$, y el valor esperado exacto de un operador de Pauli $P$ es:
+
+\begin{equation*} \label{ptrpvqe} 
+\langle P\rangle = \text{Tr}(\rho P).
+\end{equation*}
+
+\begin{algorithm}[H]
+\caption{Estimación Analítica del Valor Esperado de Pauli}
+\label{alg:analytical}
+\begin{algorithmic}[1]
+\State Estado Cuántico $|\psi\rangle$, Operador Pauli $P$
+\State Calcular $\rho = |\psi\rangle\langle\psi|$
+\State Representar $P$ como matriz
+\State Calcular $E = \text{Tr}(\rho P)$
+\State \textbf{Salida} $E$
+\end{algorithmic}
+\end{algorithm}
+
+Como alternativa, el método basado en muestreo se utiliza en hardware cuántico real, donde los valores esperados se estiman de manera probabilística a partir de $N_\text{shots}$ mediciones repetidas:
+
+\begin{equation}\label{eq:9}
+\hat{E}_i = \frac{1}{N_{shots}} \sum_{k=1}^{N_{shots}} e_k, \quad e_k \in \{\pm 1\},
+\end{equation}
+
+Donde $e_k$ es el valor propio de $P_i$ para el $k-$ésimo disparo tras las rotaciones de base adecuadas.
+
+Específicamente, para medir los términos de Pauli multi-qubit, el estado debe primero transformarse con un operador unitario de cambio de base ($U_{basis}$) para mapear el observable a la base computacional estándar ($Z$):
+
+\begin{equation}\label{eq:10}
+\langle P_i \rangle = \langle \psi | U_{basis}^\dagger P_i U_{basis} | \psi \rangle_{medición-Z}.
+\end{equation}
+
+\begin{algorithm}[H]
+\caption{Estimación del Valor Esperado de Pauli Basada en Muestreo}
+\label{alg:sampling}
+\begin{algorithmic}[1]
+\State Estado cuántico $|\psi\rangle$, Operador Pauli $P$, shots $N$
+\State Aplicar rotaciones de base para mediciones en la base$-Z$
+\State Calcular distribución de probabilidad a partir del vector de estado
+\State Obtener $N$ muestras para simular resultados de medición
+\State Mapear muestras con eigenvalores $\pm 1$
+\State Promediar eigenvalores para estimar $\langle P \rangle$
+\State \textbf{Salida} Valor esperado estimado
+\end{algorithmic}
+\end{algorithm}
+
+La implementación del valor esperado mediante muestreo en un sistema multi-qubit se lleva a cabo con la siguiente función:
+
+```{r tpe_vqe3, echo=TRUE, eval=TRUE}
+two_qubit_pauli_expectation <- function(qc_obj, pauli_op_string, 
+                                        shots = 1000) {
+  psi <- qc_obj$psi$data
+  probabilities <- abs(psi)^2
+  
+  eigenvalues_list <- list(
+    "II" = c(1, 1, 1, 1),
+    "XI" = c(1, 1, -1, -1),
+    "YI" = c(1, 1, -1, -1),
+    "ZI" = c(1, 1, -1, -1),
+    "IX" = c(1, -1, 1, -1),
+    "IY" = c(1, -1, 1, -1),
+    "IZ" = c(1, -1, 1, -1),
+    "XX" = c(1, -1, -1, 1),
+    "YY" = c(1, -1, -1, 1),
+    "ZZ" = c(1, -1, -1, 1),
+    "XY" = c(-1, 1, 1, -1),
+    "XZ" = c(1, -1, -1, 1),
+    "YX" = c(-1, 1, 1, -1),
+    "ZX" = c(1, -1, -1, 1),
+    "YZ" = c(-1, 1, 1, -1),
+    "ZY" = c(-1, 1, 1, -1)
+  )
+  
+  eigenvalues <- eigenvalues_list[[pauli_op_string]]
+  if (is.null(eigenvalues)) {
+    stop("Invalid Pauli operator string.")
+  }
+  
+  # Muestreo vectorizado y conteo
+  outcomes <- sample(0:3, size = shots, replace = TRUE, 
+                     prob = probabilities)
+  counts <- table(factor(outcomes, levels = 0:3))
+  
+  # Cálculo de valor esperado a partir del conteo de eigenvalores.
+  expectation_value <- sum(eigenvalues * (counts / shots))
+  
+  return(expectation_value)
+}
+```
+
+El método analítico proporciona puntos de referencia exactos para la validación del algoritmo, mientras que el método basado en muestreo simula la ejecución realista del hardware, teniendo en cuenta las fluctuaciones estadísticas.
+
+Para realizar el cálculo del valor esperado del Hamiltoniano $E(\vec{\theta})$ en el VQE, es fundamental contar con funciones que simulen las mediciones proyectivas en las bases de Pauli. Así, los pasos puntuales que el proceso requiere son:
+
+  1. Rotación de Base: Aplicar una rotación unitaria ($R$) al estado cuántico $|\psi\rangle$ para mapear la base del operador de Pauli ($P=X$ o $P=Y$) a la base computacional ($P=Z$), ya que $\langle P\rangle=\langle\psi|P|\psi\rangle=\langle R\psi|Z|R\psi\rangle$.
+
+  2. Medición en Base $Z$: Medir en la base computacional para obtener las probabilidades $p_0$ y $p_1$.
+
+  3. Cálculo del Valor Esperado: Usar la fórmula $\langle P\rangle=p_0-p_1$.
+
+Las funciones de la clase `qc`; `measure_bit.qc`, `sample_state.qc`, `measure_all.qc` y `pauli_expectation.qc` gestionan la simulación de la medición y el cálculo del valor esperado en Qvirus.
+
+```{r mfqc, echo=FALSE, eval=TRUE}
+measure_bit <- function(x, ...) UseMethod("measure_bit")
+measure_bit.default <- function(x, ...) .NotYetImplemented()
+measure_bit.qc <- function(qc_obj, idx, tostate = 0, collapse = TRUE) {
+  result <- measure.State(qc_obj$psi, idx, tostate, collapse)
+  if (collapse) {
+    qc_obj$psi <- result$state
+  }
+  return(list(probability = result$prob, state = qc_obj$psi))
+}
+
+sample_state <- function(x, ...) UseMethod("sample_state")
+sample_state.default <- function(x, ...) .NotYetImplemented()
+sample_state.qc <- function(qc_obj, prob_state0) {
+  if (prob_state0 < 0 || prob_state0 > 1) {
+    stop("prob_state0 must be a probability between 0.0 and 1.0.")
+  }
+  random_number <- runif(1)
+  if (random_number > prob_state0) {
+    return(1) 
+  } else {
+    return(0) 
+  }
+}
+
+measure_all <- function(x, ...) UseMethod("measure_all")
+measure_all.default <- function(x, ...) .NotYetImplemented()
+measure_all.qc <- function(self) {
+  results <- list()
+  for (i in 0:(self$nbits - 1)) {
+    prob_0 <- measure.State(self$psi, idx = i, tostate = 0, collapse = FALSE)$prob
+    outcome <- sample(c(0, 1), size = 1, prob = c(prob_0, 1 - prob_0))
+    measure_result <- measure_bit.qc(self, idx = i, tostate = outcome, collapse = TRUE)
+    results[[paste0("c", i)]] <- outcome
+  }
+  self$classical_results <- results
+  cat("\nSimulated Measurement Results (c_0, c_1, etc.):\n")
+  print(self$classical_results)
+  invisible(self)
+}
+
+pauli_expectation <- function(circuit, idx) UseMethod("pauli_expectation")
+pauli_expectation.default <- function(circuit, idx) .NotYetImplemented()
+pauli_expectation.qc <- function(circuit, idx) {
+  p0_result <- measure_bit.qc(circuit, idx, 0, FALSE)
+  p0 <- p0_result$probability
+  return(p0 - (1 - p0))
+}
+
+h2.qc <- function(self, qubit_idx) { 
+    hadamard_h_gate <- Hadamard() # Get the PauliX operator instance (1-qubit) 
+    # IMPORTANT: Re-assign the result of oapply1 back to self$psi 
+    self$psi <- oapply2(self$psi, hadamard_h_gate, qubit_idx) 
+    # Call the oapply1 method on the State object 
+    invisible(self) 
+    # Return the modified object 
+}
+
+oapply2 <- function(self, gate_obj, index) UseMethod("oapply2")
+oapply.default <- function(self, arg, idx) .NotYetImplemented()
+oapply2.State <- function(self, gate_obj, index) { 
+    classical_bit_idx <- self$nbits - index - 1 
+    pow_2_index <- bitwShiftL(1, classical_bit_idx) 
+    g00 <- gate_obj$data[1, 1] 
+    g01 <- gate_obj$data[1, 2] 
+    g10 <- gate_obj$data[2, 1] 
+    g11 <- gate_obj$data[2, 2] 
+    total_elements <- bitwShiftL(1, self$nbits) 
+    # Outer loop define the blocks, inner part gets vectorized 
+    for (g_val in seq(from = 0, to = total_elements - 1, 
+                      by = bitwShiftL(1, classical_bit_idx + 1))) { 
+      # Identify all 'idx_current' indices for the current block 
+      # Range 'g_val' to 'g_val + pow_2_index - 1' inner loop iterates over 
+        current_block_indices_0_based <- seq(from = g_val, 
+                                             to = g_val + pow_2_index - 1) 
+        # Convert to 1-based R indices for direct vector access
+        idx_current_vec <- current_block_indices_0_based + 1 
+        idx_swap_vec <- idx_current_vec + pow_2_index 
+        # Perform the vectorized transformation 
+        # Applies element-wise operations when operands are vectors 
+        t1_vec <- g00 * self$data[idx_current_vec] + 
+          g01 * self$data[idx_swap_vec] 
+        t2_vec <- g10 * self$data[idx_current_vec] + 
+          g11 * self$data[idx_swap_vec] 
+        self$data[idx_current_vec] <- t1_vec 
+        self$data[idx_swap_vec] <- t2_vec 
+        } 
+    invisible(self) 
+}
+```
+
+La función `pauli_expectation` permite calcular $\langle Z\rangle$ directamente. Para $\langle X\rangle$ o $\langle Y\rangle$, la puerta de rotación de base ($H$ o $S^{\dagger}H$) debe aplicarse antes de llamar a `pauli_expectation.qc`, como se define en la teoría VQE. Esto se ilustra en la siguiente implementación:
+
+```{r mfqc2, echo=TRUE, eval=TRUE}
+# --- Experimento de Valor Esperado (Pauli-Z) ---
+
+qc_obj <- qc('test')
+qc_obj <- reg(qc_obj, 1, 0)
+```
+
+```{r mfqc3, echo=FALSE, eval=TRUE}
+cat("\nEstado inicial |0> (Base Z):\n")
+qc_obj$psi |> density() |> density_to_cartesian()
+cat(paste("Valor esperado de Z para el estado |0>:", pauli_expectation(qc_obj, 0), "\n"))
+```
+
+```{r mfqc4, echo=TRUE, eval=TRUE}
+# 2. Estado |+> (Rotación a la base X)
+qc_obj <- qc('test')
+qc_obj <- reg(qc_obj, 1, 0) 
+qc_obj <- h(qc_obj, 0) 
+```
+
+```{r mfqc5, echo=FALSE, eval=TRUE}
+cat("\nEstado después de aplicar Hadamard: |+> (Medición Z = Expectativa X):\n")
+qc_obj$psi |> density() |> density_to_cartesian()
+```
+
+```{r mfqc6, echo=TRUE, eval=TRUE}
+#Valor esperado de Z para el estado |0>
+pauli_expectation(qc_obj,0)
+```
+
+Los resultados anteriores muestran como la teoría se alinea con la implementación numérica, especificamente en la obtención de los estados finales:
+
+  - Estado $|0\rangle$: La probabilidad $p_0=1$ y $p_1=0$. $\langle Z \rangle = 1 - 0 = 1$.
+  - Estado $|+\rangle$ ($H|0\rangle$): La probabilidad $p_0=0.5$ y $p_1=0.5$. $\langle Z \rangle = 0.5 - 0.5 = 0$.
+    
+Esto demuestra que $\langle Z \rangle$ se calcula correctamente a partir de las probabilidades de medición. Para medir $E(\vec{\theta})$ en el VQE, se suman todos los términos de Pauli ponderados, asegurando que se apliquen las rotaciones de base adecuadas antes de cada llamada a `pauli_expectation.qc`.
+
+El núcleo del enfoque híbrido cuántico-clásico consiste en la preparación de un estado cuántico específico para el paciente que codifica el estado clínico. Esto se logra mediante dos componentes principales: la codificación de amplitud (la asignación de características clásicas a ángulos de rotación) y el circuito ansatz (la estructura del circuito cuántico parametrizado).
+
+### Codificación de Amplitud
+
+Para el sistema multi-qubit, se asignan cuatro características clínicas clave a los cuatro ángulos de rotación ($\theta_1, \phi_1, \theta_2, \phi_2$) del circuito ansatz. Esta técnica, conocida como incrustación de características, utiliza la normalización mín-máx para escalar cada valor clínico $x$ en el rango de rotación $[0, 2\pi]$, garantizando así que todo el espacio de características esté representado por el espacio cuántico de Hilbert.
+
+Utilizamos la normalización mín-máx en lugar de la estandarización porque los ángulos de rotación del circuito cuántico deben estar en el intervalo finito $[0,2\pi]$ para representar rotaciones válidas de qubits. La estandarización (media cero; varianza unitaria) podría producir valores fuera de este rango, que no pueden asignarse directamente a los ángulos de rotación sin recorte o reescalado adicional. La normalización mín-máx garantiza que todas las características clínicas se escalen proporcionalmente al rango completo de rotación, preservando las diferencias relativas entre pacientes y aprovechando al máximo el espacio de Hilbert de los qubits.
+
+Las cuatro características codificadas son: diferencia media de la carga viral (`vl_diff`), diferencia media de CD4 (`cd_diff`), coinfección con tuberculosis (`TB_1`) y resistencia genotípica a fármacos (`GR_1`). Cada característica $x \in \{$`vl_diff`, `cd_diff`, `TB_1`, `GR_1`$\}$ se normaliza utilizando el rango completo del conjunto de datos:
+
+<!-- Los datos clínicos del paciente se codifican en los parámetros de un circuito ansatz de dos qubits, que asigna cuatro características (diferencia media de carga viral ($\texttt{vl\_diff}$), diferencia media de CD4 ($\texttt{cd\_diff}$), coinfección con tuberculosis ($\texttt{TB\_1}$) y resistencia genotípica a fármacos ($\texttt{GR\_1}$) a ángulos de rotación $(\theta_1, \phi_1, \theta_2, \phi_2)$ mediante normalización mínima-máxima: -->
+
+\begin{equation}\label{eq:11}
+x^{\ast} = \frac{x - \min(x)}{\max(x) - \min(x)} \cdot 2\pi, \quad x \in \{\texttt{vl\_diff}, \texttt{cd\_diff}, \texttt{TB\_1}, \texttt{GR\_1}\}.
+\end{equation}
+
+donde $x^{*}$ define uno de los cuatro ángulos de rotación. Las características normalizadas resultantes definen los parámetros de rotación del ansatz como
+
+$$\theta_1 \leftarrow (\texttt{vl\_diff})^*, \phi\_1 \leftarrow (\texttt{cd\_diff})^*, \theta_2 \leftarrow (\texttt{TB\_1})^*, \phi_2 \leftarrow (\texttt{GR\_1})^*.$$
+
+<!-- Cada rotación de un solo qubit produce amplitudes: -->
+
+La función `encode_record_multi` permite realizar estas transformaciones sobre un conjunto de datos clínicos determinado para un nuevo registro de paciente.
+
+```{r erm_vqe, echo=TRUE, eval=TRUE}
+encode_record_multi <- function(new_record, vl_diff_min, 
+vl_diff_max, cd_diff_min, cd_diff_max,
+tb_1_min, tb_1_max, np_min, np_max) {
+  theta1_new <- (new_record$vl_diff - vl_diff_min) / 
+  (vl_diff_max - vl_diff_min) * 2 * pi
+  phi1_new <- (new_record$cd_diff - cd_diff_min) / 
+  (cd_diff_max - cd_diff_min) * 2 * pi
+  theta2_new <- (new_record$GR_1 - tb_1_min) / 
+  (tb_1_max - tb_1_min) * 2 * pi
+  #theta2_new <- (new_record$TB_1 - tb_1_min) / 
+  #(tb_1_max - tb_1_min) * 2 * pi
+  phi2_new <- (new_record$nearest_payoff - np_min) / 
+  (np_max - np_min) * 2 * pi
+  return(data.frame(theta1_new, phi1_new, theta2_new, phi2_new))
+}
+```
+
+### Circuito Ansatz
+
+Este trabajo adopta un ansatz de dos qubits, completamente especificado y reproducible, adaptado al esquema de codificación de datos clínicos utilizado en el método VQE inverso. El ansatz consta de tres componentes:
+  
+  1. Capa de preparación de estados: cada qubit recibe una rotación alrededor del eje $x$ y otra alrededor del eje $y$, parametrizadas por características clínicas.
+
+  - Qubit 1: $R_x(\theta_1) R_y(\phi_1)$
+  
+  - Qubit 2: $R_x(\theta_1) R_y(\phi_2)$
+  
+  2. Capa de entrelazamiento: una única puerta $CNOT$ acopla los qubits.
+
+  3. Sin capas variacionales adicionales: a diferencia del ansatz VQE profundo, este modelo mantiene el circuito intencionalmente superficial para preservar la interpretabilidad y reducir el riesgo de meseta estéril al operar en un régimen condicionado por datos (inverso).
+  
+Por lo tanto, el ansatz está completamente determinado e idéntico en todos los pacientes, excepto por los parámetros de rotación, que provienen de sus características clínicas normalizadas.
+
+El circuito inicializa ambos qubits en el estado fundamental $|0\rangle|0\rangle$ y aplica dos rotaciones secuenciales de un solo qubit ($R_x$ y $R_y$) en cada qubit, seguidas de la puerta $CNOT$ para el entrelazamiento. El diagrama del circuito es el siguiente:
+  
+$$\Qcircuit @C=1em @R=1.5em {   \lstick{\ket{0}} & \gate{R_x(\theta_1)} & \gate{R_y(\phi_1)} & \ctrl{1} & \qw & \rstick{\ket{\psi_0}} \\   \lstick{\ket{0}} & \gate{R_x(\theta_2)} & \gate{R_y(\phi_2)} & \targ & \qw & \rstick{\ket{\psi_1}} }$$
+  
+La rutina equivalente para el ansatz múltiple con dos qubits se muestra a continuación:
+    
+```{r tqa_vqeicd, echo=TRUE, eval=TRUE}
+two_qubit_ansatz <- function(theta1, phi1, theta2, phi2) {
+  qc_obj <- qc('two-qubit ansatz')
+  qc_obj <- reg(qc_obj, 2)
+  
+  # Codifica características 1 y 2 al qubit 0
+  qc_obj <- rx(qc_obj, 0, theta1)
+  qc_obj <- ry(qc_obj, 0, phi1)
+  
+  # Codifica características 3 y 4 al qubit 1
+  qc_obj <- rx(qc_obj, 1, theta2)
+  qc_obj <- ry(qc_obj, 1, phi2)
+  
+  # Entrelazamiento para capturar correlaciones entre qubits
+  qc_obj <- cx(qc_obj, 0, 1)
+  
+  return(qc_obj)
+}
+```
+
+### Amplitudes Resultantes
+
+Cada secuencia de rotaciones de un solo qubit transforma el estado base $|0\rangle$ en un estado de superposición cuyas amplitudes son funciones de las características clínicas de entrada. La aplicación de rotaciones dependientes de las características produce las amplitudes $\alpha_i=f(\theta_i, \phi_i)=\cos\big(\frac{\phi_i}{2}\big)\sin\big(\frac{\theta_i}{2}\big)-i\sin\big(\frac{\phi_i}{2}\big)\sin\big(\frac{\theta_i}{2}\big)$, $\beta_i=g(\theta_i, \phi_i)=\sin\big(\frac{\phi_i}{2}\big)\cos\big(\frac{\theta_i}{2}\big)-i\cos\big(\frac{\phi_i}{2}\big)\sin\big(\frac{\theta_i}{2}\big)$. Aquí, $\theta_i$ y $\phi_i$ son los ángulos de valor real que codifican las características clínicas del qubit $i$, mientras que $\alpha_i$, $\beta_i$ son simplemente las amplitudes complejas resultantes producidas por esta secuencia de rotación, lo que da como resultado lo siguiente:
+
+  \begin{equation}\label{eq:12}
+  R_x(\theta_j) R_y(\phi_i) |0\rangle = \alpha_i|0\rangle + \beta_i|1\rangle.
+  \end{equation}
+
+Antes del paso de entrelazamiento ($CNOT$), el estado del sistema de dos qubits es un producto tensorial simple. La puerta $CNOT$ actúa entonces para acoplar las características, asignando el estado $|10\rangle$ a $|11\rangle$. Antes de la operación de entrelazamiento, el sistema está en el producto tensorial: $(\alpha_1|0\rangle + \beta_1|1\rangle)\otimes(\alpha_2|0\rangle + \beta_2|1\rangle)$. La $CNOT$ acopla los dos conjuntos de características integradas mediante el mapeo $|10\rangle\rightarrow|11\rangle$.
+
+En general, esto describe el estado de un registro multi-qubit, expresado explícitamente en términos de las puertas de rotación aplicadas ($R_x,R_y$) y las características clínicas que codifican. Las características clínicas de entrada ($x_1,x_2$) se asignan a los parámetros del circuito que definen el estado del registro cuántico de dos qubits $\psi_{patient}$.
+
+Esto da como resultado el estado final entrelazado del paciente:
+
+  \begin{equation}\label{eq:13}
+  |\psi_{patient}(\theta,\phi)\rangle = CNOT_{1,2}R_x(\theta_i)R_y(\phi_i)|0\rangle^{\otimes N}
+  \end{equation}
+
+El estado de la Ecuación (\ref{eq:13}) proporciona una codificación cuántica estructurada del perfil viral, inmunológico y de coinfección del paciente. Captura tanto las contribuciones clínicas individuales como sus interacciones latentes, una propiedad esencial para la búsqueda basada en Hamiltonianos realizada en la siguiente etapa del modelo.  
+  
+### VQE Inverso/Condicionado por Datos
+
+A diferencia del VQE estándar, donde los parámetros ansatz se optimizan para un Hamiltoniano fijo, aquí el paradigma se invierte: el estado cuántico específico del paciente es fijo y el algoritmo busca un Hamiltoniano cuyo estado fundamental se ajuste mejor a este estado. La función objetivo es la métrica delta:
+
+\begin{equation}\label{eq:met_del}
+  \Delta(\hat{\mathcal{H}}_{trial}|\psi_{patient}\rangle) = |\langle\psi_{patient}|\hat{\mathcal{H}}_{trial}|\psi_{patient}\rangle - E_{\min}(\hat{\mathcal{H}}_{trial})|,
+  \end{equation}
+
+con $E_{\min}$ representando el eigenvalor mínimo del Hamiltoniano de prueba. El problema d eoptimización es:
+
+\begin{equation}\label{eq:opt_del}
+  \hat{\mathcal{H}}_{best}=\text{argmin}_{\hat{\mathcal{H}}_{trial}}\Delta(\hat{\mathcal{H}}_{trial}|\psi_{patient}\rangle),
+  \end{equation}
+  
+que identifica el Hamiltoniano que representa con mayor precisión el estado codificado del paciente y reslta las características más informativas.
+
+En el VQE estándar, el Hamiltoniano ($\hat{\mathcal{H}}$) se determina por el problema físico (p. ej., una estructura molecular), y el algoritmo optimiza los parámetros de un estado de prueba cuántico ($\psi(\vec{\theta})$) para encontrar el estado que minimiza el valor esperado $\langle\psi(\vec{\theta})|\hat{\mathcal{H}}|\psi(\vec{\theta})\rangle$.
+
+En este método VQE inverso, el estado cuántico específico del paciente $|\psi_{patient}\rangle$, que codifica las características clínicas del paciente, es fijo. El objetivo es encontrar $\hat{\mathcal{H}}$ donde $\Delta(\hat{\mathcal{H}_{trial}}|\psi_{patient})$ cuantifica la alineación. El Hamiltoniano específico se construye como una combinación lineal de términos de Pauli ($P_j$), que corresponden a la interacción específica de un solo qubit o de múltiples qubits de la Ecuación (\ref{sham}). 
+
+La base del proceso, detallada en el Algoritmo \ref{alg:clinical_search}, es cómo se generan los coeficientes ($c_j$). Los coeficientes $c_j$ se infieren explícitamente a partir de las asociaciones clínicas dentro del conjunto de datos mediante el cálculo de las correlaciones estadísticas entre las características codificadas en $P_j$. A continuación, el algoritmo realiza una búsqueda clásica para encontrar $\hat{\mathcal{H}}_{best}$ cuyo autovalor mínimo ($E_{\min}$) se alinea mejor con el valor esperado del estado fijo del paciente. Los $\hat{\mathcal{H}}_{best}$ obtenidos por la búsqueda en esta aplicación para el VIH fueron a menudo operadores de un solo término. La sección de Resultados proporciona ejemplos concretos que vinculan el coeficiente final con una correlación clínica.
+
+Este marco integra la medición de términos de Pauli multi-qubit con una optimización estocástica del Hamiltoniano que resalta las correlaciones de las características específicas del paciente. La delta mínima es análoga a la energía del estado fundamental en el VQE convecional, mientras que los coeficientes seleccionados indican las características clínicas más informativas.
+
+Utilizando la correlación entre características como el coeficiente del término de Pauli correspondiente, el Algoritmo \ref{alg:clinical_search} garantiza que la combinación de biomarcadores descubierta $\hat{\mathcal{H}}_{best}$ sea la más sencilla e interpretable que define el estado del paciente. Este es un punto crucial que refleja la esencia de la novedad y la necesidad del método propuesto. El Hamiltoniano, aunque a veces resulta en un único término de Pauli (cuya medición es trivial desde el punto de vista clásico), se descubre mediante un proceso no trivial que aprovecha la fortaleza fundamental del VQE para el descubrimiento de biomarcadores clínicos, algo que los métodos clásicos no pueden replicar fácilmente.
+
+\begin{algorithm}%[H]
+\caption{Búsqueda Óptima de Hamiltonianos Clínicos para Sistemas Multi-Qubit}
+\label{alg:clinical_search}
+\begin{algorithmic}[1]
+\State \textbf{Entrada} Registro de paciente $x$, conjunto de datos clínicos $D$, umbral $\varepsilon$, número máximo de iteraciones $N_{\max}$
+\State Inicializar $\Delta_{\min} \leftarrow \infty$, mejor Hamiltoniano $\hat{\mathcal{H}}_{best}$, conjunto de características $F_{best}$, $i \leftarrow 0$
+\State Codificar las características del paciente en $(\theta_1,\phi_1,\theta_2,\phi_2)$ (Eq.~\ref{eq:11})
+\State Preparar ansatz $|\psi(\theta_1,\phi_1,\theta_2,\phi_2)\rangle$
+\While{$\Delta_{\min} > \varepsilon$ and $i < N_{\max}$}
+    \State $i \leftarrow i+1$
+    \State Generar Hamiltoniano de prueba $\hat{\mathcal{H}}_{trial} = \sum_j c_j P_j$ usando correlaciones entre características $c_j = \text{cor}(f_j,f'_j)$
+    \State Evaluar $E_{est} = \sum_j c_j \langle P_j \rangle$ via mediciones
+    \State Calcular $E_{\min}(\hat{\mathcal{H}}_{trial})$ clásicamente
+    \State $\Delta = |E_{est} - E_{\min}|$
+    \If{$\Delta < \Delta_{\min}$}
+        \State $\Delta_{\min} \leftarrow \Delta$
+        \State $\hat{\mathcal{H}}_{best} \leftarrow \hat{\mathcal{H}}_{trial}$
+        \State $F_{best} \leftarrow \{f_j, f'_j\}$
+    \EndIf
+\EndWhile
+\State \textbf{Salida} $\hat{\mathcal{H}}_{best}, F_{best}, \Delta_{\min}, i$
+\end{algorithmic}
+\end{algorithm}
+
+El método propuesto es un VQE inverso, cuyo objetivo es el aprendizaje Hamiltoniano, no solo la preparación de estados. El espacio de búsqueda completo para un Hamiltoniano clínico relativo incluye todos los posibles $P_J$ $k-$locales en los $N$ qubits utilizados para codificar las características del paciente. Incluso para un número pequeño de características ($N = 4$ o $N = 8$), este espacio es amplio. Aunque el $\hat{\mathcal{H}}_{best}$ final puede ser simple (v.gr., $Z_1Z_2$), el proceso de búsqueda que identifica este término como el biomarcador clínico más relevante no es trivial.
+
+El marco del VQE proporciona una puntuación energética físicamente interpretable para el riesgo clínico. El resultado final del método es el valor esperado $\langle\psi_{patient}|\hat{\mathcal{H}}_{best}|\psi_{patient}\rangle$. En el contexto del VQE inverso, este valor se interpreta como una puntuación energética calibrada para el riesgo pronóstico de un paciente. Se trata de una métrica compacta de un solo número derivada directamente de la mecánica cuántica.
+
+Cuando el Hamiltoniano óptimo se simplifica a un solo término de Pauli, significa que el biomarcador más relevante para la tarea clínica es la interacción (correlación) entre las dos características codificadas por los qubits 1 y 2, cuantificadas por el coeficiente $c_j$. El VQE permite la selección de esta combinación más parsimoniosa y biológicamente significativa del complejo espacio de características.
+
+Aunque el VQE inverso puede generar Hamiltonianos que se simplifican a términos simples, la formulación VQE es necesaria para la escalabilidad y la generalización futura. El método está diseñado para generalizarse a sistemas donde el riesgo clínico óptimo está representado por un Hamiltoniano entrelazado complejo que involucra interacciones de muchos cuerpos. Estos Hamiltonianos complejos no son fáciles de manejar clásicamente, y sus valores esperados se obtienen de forma más natural mediante mediciones de grupos conmutativos en el VQE.
+
+La búsqueda del Hamiltoniano óptimo descrita en el Algoritmo \ref{alg:clinical_search} se extiende a una rutina de clasificación binaria global para predecir el estado clínico (v.gr., coinfección por tuberculosis o resistencia a fármacos) en una cohorte de pacientes (Algoritmo \ref{alg:global_classifier}). En este contexto de clasificación, el valor esperado del Hamiltoniano para un paciente $x$ sirve como la puntuación de clasificación directa $E_{score}(x)$ de la Ecuación \ref{eq:e_score}.
+
+\begin{equation}\label{eq:e_score}
+  E_{score} = \langle\psi(\phi(x))|\hat{\mathcal{H}}_{best}|\psi(\phi(x))\rangle = \sum_{k=1}^NC_k\langle\psi|\hat{P}_k|\psi\rangle.
+  \end{equation}
+
+La predicción $\hat{y}$ es entonces una decisión binaria derivada de esta puntuación cuántica mediante la aplicación de un umbral $\tau$ optimizado clásicamente:
+
+\begin{equation}\label{eq:17}
+\hat{y} = 
+\begin{cases}
+1, & \text{if} \,\ E_{score}(x)\geq\tau,\\%\Delta(x)<\varepsilon_{\hat{H}}, \\
+0, & \text{if} \,\ E_{score}(x)<\tau.
+\end{cases}
+\end{equation}
+
+El objetivo cambia de encontrar un Hamiltoniano que minimice la métrica $\Delta$ (Ecuación \ref{eq:met_del}) para la selección de características, a encontrar el par óptimo ($\hat{\mathcal{H}}^* , \tau^*$) que minimice una función de pérdida de clasificación seleccionada, $\mathcal{L}(\hat{y},y)$, en todo el conjunto de datos.
+
+La optimización global de $\hat{\mathcal{H}}$ y $\tau$ se impulsa minimizando una de las tres métricas de pérdida estándar en el espacio de iteración:
+
+1. Error simple ($\mathcal{L}_{Simple}$): minimiza el número total de instancias mal clasificadas, equivalente a $1-Precisión$, donde la precisión es la tasa de clasificación correcta.
+
+$$\mathcal{L}_{Simple} = \frac{1}{N_{total}} \sum_j \mathbb{I}(\hat{y}_j\neq y_j).$$
+  
+\begin{itemize}
+    \item $\hat{y}_j$: La clase predicha (0 o 1) para la instancia $j$-ésima
+    \item $y_j$: La clase verdadera (0 or 1) para la instancia $j$-ésima
+    \item $N_{Total}$: El número total de instancias (pacientes) en el conjunto de datos
+    \item $\mathbb{I}$: La función indicadora, que es igual a 1 si la condición es verdadera ($\hat{y}_j\neq y_j$, es decir, clasificación errónea) y 0 en caso contrario
+  \end{itemize}
+
+2. Error balanceado ($\mathcal{L}_{Balanced}$): Minimiza el error basándose en el promedio de la sensibilidad (verdaderos positivos, TP, tasa) y la especificidad (verdaderos negativos, TN, tasa), lo que lo hace robusto frente al desequilibrio de clases.
+
+$$\mathcal{L}_{Balanced} = 1 - \frac{1}{2} (\text{Sensitivity}+\text{Specificity}).$$
+
+  \begin{itemize}
+    \item $\mathbf{Sensibilidad}: \frac{TP}{TP+FN}$
+    \item $\mathbf{Especificidad}: \frac{TN}{TN+FP}$
+  \end{itemize}
+
+3. Error penalizado ($\mathcal{L}_{Penalized}$): Impone un mayor costo a los falsos negativos (FN) en comparación con los falsos positivos (FP), lo que suele ser crucial en el diagnóstico médico para evitar pasar por alto una condición.
+
+$$\mathcal{L}_{Penalized} = \frac{2\cdot FN + FP}{N_{total}}.$$
+  
+\begin{itemize}
+    \item $\mathbf{FN}$: El recuento total de FN (instancias que son realmente positivas, $y=1$, pero se predijo que serían negativas, $\hat{y}=0$)
+    \item $\mathbf{FP}$: El recuento total de FP (instancias que son realmente negativas, $y=0$, pero se predijo que serían positivas, $\hat{y}=1$)
+  \end{itemize}
+
+La rutina principal implica una búsqueda global estocástica donde, en cada iteración, se genera un Hamiltoniano aleatorio, se calculan todas las puntuaciones de los pacientes y se realiza una búsqueda clásica en cuadrícula sobre el rango ampliado de puntuaciones posibles (de $-N$ a $+N$, donde $N$ es el número de términos de Pauli) para encontrar el umbral $\tau$ que minimiza la función de pérdida elegida.      
+
+\begin{algorithm}[H]
+\caption{Búsqueda Global del Clasificador Multi-Qubit}
+\label{alg:global_classifier}
+\begin{algorithmic}[1]
+\State \textbf{Entrada} Conjunto de datos clínicos $D$, variable objetivo $y$, función de pérdida $L$, máximo de iteraciones $M$, número de términos de Pauli $N$
+\State Inicializar $L^*_{\min}\leftarrow\infty, \hat{\mathcal{H}}^*\leftarrow Null, \tau^*\leftarrow Null$
+\State Calcular previamente los límites de normalización para la codificación de características
+\State Definir la cuadrícula de umbrales $T \in \{-N,N\}$
+\For{i=1 to M}
+    \State Generar el Hamiltoniano de prueba $\hat{\mathcal{H}}^{(i)}$:
+    \State  i. Seleccionar aleatoriamente $N$ operadores de Pauli $\{P^k\}_{k=1}^N$
+    \State  ii. Asignar coeficientes $C_k$ a partir de correlaciones aleatorias de características clínicas
+    \State Calcular puntuaciones $E^{(i)}$
+    \State  For all patients $x_j\in D$:
+    \State  Calcular $E_{score}(x_j)$ mediante el ansatz cuántico y la rutina de medición (Ec. \ref{svqe})
+    \State Optimizar umbral $\tau$ (Búsqueda en cuadrícula):
+    \State  Encontrar $\tau^{(i)}=\text{argmin}_{\tau_r\in T} L(\text{Clasificación}(E^{(i)},\tau_r),y)$
+    \State Calcular $L^{(i)}\leftarrow L(\text{Clasificación}(E^{(i)},\tau^{(i)}),y)$
+    \If{$L^{(i)}<L_{\min}^*$}
+        \State $L_{\min}^*\leftarrow L^{(i)}$
+        \State $\hat{\mathcal{H}}^*\leftarrow \hat{\mathcal{H}}^{(i)}$
+        \State $\tau^*\leftarrow \tau^{(i)}$
+    \EndIf
+    \EndFor
+    \State \textbf{Salida} Clasificador Óptimo  $(\hat{\mathcal{H}}^*,\tau^*)$ and $L_{\min}^*$
+\end{algorithmic}
+\end{algorithm}
+
+El resultado de la rutina es el valor clínico óptimo Hamiltoniano $\hat{\mathcal{H}}^*$ y el umbral óptimo $\tau^*$ que, en conjunto, minimizan la función de pérdida de clasificación predefinida. Este último par constituye el clasificador cuántico predictivo para el estado clínico objetivo.
+
+\subsection{Comparativa con Modelación Clásica}
+
+Para evaluar rigurosamente el rendimiento y la estabilidad del enfoque VQE multi-qubit, sus resultados se compararon con un conjunto de sólidos modelos clásicos de aprendizaje automático. Este análisis comparativo se realizó bajo un esquema de validación unificado y robusto, diseñado para abordar el desequilibrio de clases, garantizar la reproducibilidad en condiciones aleatorias y evaluar la robustez de las características.
+
+Se seleccionaron los siguientes modelos como puntos de referencia clásicos para la clasificación binaria de $\texttt{TB\_1}$ y $\texttt{GR\_1}$:
+
+1. Regresión logística regularizada (LogReg): Un punto de referencia lineal sólido, implementado mediante el paquete \texttt{brulee} (equivalente al motor \texttt{glmnet}), que incorpora regularización L2 (penalización) para evitar el sobreajuste y optimizar la función de pérdida. 
+
+2. Perceptrón multicapa (MLP): Una red neuronal de una sola capa oculta, entrenada utilizando el paquete \texttt{brulee}, que sirve como una línea base de aprendizaje profundo clásica que incorpora explícitamente pesos de clase para manejar el desequilibrio de datos durante la optimización.
+
+Todo el proceso de modelado, incluyendo el procesamiento de características, el ajuste de hiperparámetros y la evaluación final, se anidó dentro de un riguroso bucle de validación de múltiples semillas para garantizar la estabilidad de los resultados. El análisis se replicó en $N=10$ semillas aleatorias distintas. Para cada semilla, se realizó una nueva división 70/30 de entrenamiento/prueba y se ejecutaron los subsiguientes valores cruzados (CV) repetidos y la evaluación final. Las métricas finales reportadas son la media y la desviación estándar en estas $N$ réplicas. El ajuste de hiperparámetros para todas las líneas base clásicas (LogReg, MLP) se realizó utilizando un CV de 10 veces repetido 3 veces en el conjunto de entrenamiento. La selección de modelos durante el CV se basó en la maximización del Área Bajo la Curva de Precisión-Recuperación (AUCPR), que es la métrica más confiable para datos desbalanceados. El proceso de modelado utilizó el marco \texttt{tidymodels} en R. Todos los predictores numéricos se estandarizaron ($\mu=0, \sigma=1$) y las características de varianza cero se eliminaron utilizando la función \texttt{step\_zv}.
+
+Fundamentalmente, para abordar el grave desequilibrio de clases en $\texttt{TB\_1}$, se aplicó la Técnica de Sobremuestreo Sintético de Minorías (SMOTE) dentro de los pliegues de CV del conjunto de entrenamiento para equilibrar los datos de entrenamiento de los modelos LogReg. El modelo MLP se entrenó utilizando ponderaciones de clase inversas explícitas (inversamente proporcionales a la frecuencia de clase) en lugar de SMOTE, una técnica común para modelos basados en gradientes, para influir directamente en la función de pérdida hacia la clase minoritaria.
+
+Para evaluar la redundancia de características y la contribución de las características derivadas cuánticamente, se realizó un estudio de ablación. El proceso de validación completo (CV multisemilla y evaluación de prueba final) se repitió para tres conjuntos de características distintos:
+
+\begin{itemize}
+\item \textbf{Conjunto completo de características} (utilizando todas las características clínicas y cuánticas disponibles).
+\item \textbf{Conjunto sin características cuánticas} (excluyendo las características relacionadas con los resultados de VQE, el resultado más cercano y la estructura cuántica).
+\item \textbf{Conjunto sin características clásicas} (excluyendo las diferencias clínicas brutas, las proporciones y los recuentos).
+\end{itemize}
+
+La comparación de las métricas de rendimiento entre estos conjuntos eliminados proporciona evidencia directa de la estabilidad de las características y el valor incremental de las características propuestas.
+  
+## Implementación
+
+El algoritmo de búsqueda se aplicó a tres escenarios clínicos distintos para identificar el Hamiltoniano clínico óptimo de baja dimensión $\hat{\mathcal{H}}_{best}$. Este Hamiltoniano funciona como un biomarcador cuántico personalizado, donde su energía en el estado fundamental $E_{\min}$ proporciona una puntuación de riesgo medible, y su estructura de operador de Pauli define la interacción más crítica (entrelazamiento) entre las características clínicas. Asì, la función objetivo y el proceso de optimización en esta variante del VQE inverso se acercan más a un problema de selección de características/descubrimiento de biomarcadores que a un cálculo estándar de química cuántica.
+
+El Hamiltoniano óptimo se refiere al resultado de una búsqueda clásica condicionada por datos (Algoritmo \ref{alg:clinical_search}). En esta variante, el objetivo es encontrar el $\mathcal{\hat{H}}_{best}$ que mejor satisfaga el criterio de un biomarcador clínico ideal: el estado cuántico codificado por el paciente $|\psi_{patient}\rangle$ debe ser el estado fundamental del $\mathcal{\hat{H}}_{best}$ descubierto. El algoritmo logra esto minimizando la métrica $\Delta$ en la Ecuación \ref{eq:opt_del}, con la distancia delta dada en la Ecuación \ref{eq:met_del}. 
+
+### Hamiltonianos Clínicos Descubiertos
+
+Esta sección se centra en el resultado de la búsqueda del VQE inverso (Algoritmo \ref{alg:clinical_search}) y aborda directamente la afirmación de descubrimiento de biomarcadores para tres escenarios de pacientes distintos. Los términos Hamiltonianos obtenidos para cada escenario representan la interacción más parsimoniosa, es decir, el par de características más predictivo, identificado por la búsqueda cuántica. El coeficiente $c_j$ es la asociación clínica (correlación) que mejor fuerza el estado del paciente ($|\psi_{patient}\rangle$) a actuar como estado fundamental del Hamiltoniano resultante.
+
+Para dos qubits clínicos codificados, el algoritmo busca la base restringida del operador de Pauli $\mathcal{P} = \{I,X,Y,Z\}\otimes\{I,X,Y,Z\}$, que contiene 16 cadenas de Pauli candidatas.
+
+Un Hamiltoniano clínico se define como cualquier combinación lineal:
+
+$$\mathcal{\hat{H}}(\mathbf{c})=\sum_{j=1}^{16}c_jP_j, \,\,\ P_j\in\mathcal{P},$$
+
+donde $c_j$ son los parámetros de entrenamiento y cada $P_j$ actúa como una interacción de candidatos por pares entre características clínicas. La búsqueda no es ilimitada: se restringe el algoritmo a Hamiltonianos de un término durante la fase de búsqueda clínica para asegurar un biomarcador interpretable y disperso. Por lo tanto, el dominio de optimización de la Ecuación \ref{sham} se reduce a:
+
+$$\mathcal{\hat{H}}=c\mathcal{P}_{\gamma}, \,\,\ P_{\gamma}\in\mathcal{P}.$$
+
+Esto garantiza que cada Hamiltoniano descubierto identifique exactamente una interacción dominante entre dos características clínicas codificadas para capturar la dinámica principal de un perfil específico de pacientes. Para todas las cadenas de Pauli $\mathcal{P}_{\gamma}$ y coeficientes $c$, el Algoritmo \ref{alg:clinical_search} resuelve una versión específica de la Ecuación \ref{eq:opt_del}:
+
+$$(\gamma^*,c^*)=\text{argmin}_{\gamma,c} \Delta c\mathcal{P}_{\gamma}.$$
+
+El Hamiltoniano óptimo, denotado:
+
+$$\mathcal{\hat{H}}_{best}=c^*\mathcal{P}_{\gamma^*},$$
+
+se define por su distancia delta mínima, no por la optimalidad física global. En este contexto, $\mathcal{\hat{H}}_{best}$ es el mejor ajuste del biomarcador bajo las restricciones de búsqueda; es el Hamiltoniano el que explica estadísticamente el estado cuántico inducido por el paciente con la mayor fidelidad. Dado que el Hamiltoniano está restringido a $c\mathcal{P}_{\gamma}$, el coeficiente óptimo se obtiene analíticamente:
+
+$$c^*=\frac{\langle\psi_{patient}|\mathcal{P}_{\gamma}|\psi_{patient}\rangle}{\lambda_{\min}(\mathcal{P}_{\gamma})}$$
+
+donde $\lambda_{\min}(\mathcal{P}_{\gamma})$ es el valor propio más bajo del operador de Pauli. Por lo tanto, los coeficientes reflejan la correlación empírica entre las dos características clínicas codificadas por el operador.
+
+#### Escenario del Paciente Estable
+
+Este escenario establece la línea base clínica, representando a un paciente con máxima resiliencia (sin TB: $\texttt{TB\_1=0}$, sin resistencia a fármacos: $\texttt{GR\_1=0}$). El estado cuántico del paciente $|\psi_{stable}\rangle$ exhibe un estado de resultado ideal ($\theta_2=0,\phi_2=0$) a pesar de la dinámica interna activa en el qubit 1 ($\theta_1,\phi_1=0$).
+
+El algoritmo de búsqueda identificó el Hamiltoniano más simple, certificando el desacoplamiento del sistema de dos qubits:
+
+$$\hat{\mathcal{H}}_{best} = 0.2171959\cdot I\otimes I.$$
+
+Este operador de identidad sirve como identificador de estabilidad cuántica. El delta analítico ($\Delta=0$) confirma que $|\psi_{stable}\rangle$ es un estado propio exacto de $\hat{\mathcal{H}}_{best}$, lo que resulta en una energía intrínseca constante $E_{\min}=0.2171959$.
+
+El resultado $I\otimes I$ implica que la dinámica interna (qubit 1) no afecta estructuralmente el resultado clínico ideal (qubit 2). El coeficiente constante $c$ es la energía basal del sistema, derivada de la correlación del término no Identitario competitivo más alto ($Z_{\texttt{n}}\otimes Z_{\texttt{str2\_7}}$), que se neutraliza con éxito por el estado del paciente.
+
+La principal ventaja clínica del Hamiltoniano $I\otimes I$ es su coste de medición cero. Siguiendo el presupuesto de shots del VQE estándar, el número esperado de mediciones $n_{expect}$ es proporcional a la varianza de los términos de Pauli $Var(P_{\gamma})$ \citep{McClean2016}. Dado que $Var(I\otimes I)=0$, el presupuesto de shots pronóstico es $n_{expect}=0$. Esto demuestra la máxima relación coste-eficiencia que se logra cuando el estado de un paciente certifica la máxima resiliencia clínica (Tabla \ref{tab:stable_results}).
+
+\begin{table}%[H] 
+\caption{Hamiltoniano Clínico Basado en Datos para el Escenario del Paciente Estable. La búsqueda del VQE inverso identifica el Hamiltoniano $\hat{\mathcal{H}}_{best}$ que minimiza la métrica delta clínica $\Delta$, lo que garantiza que el estado cuántico codificado por el paciente $|\psi_{stable}\rangle$ actúe como su estado fundamental. En este escenario, la búsqueda converge al operador de identidad, lo que indica un desacoplamiento estructural completo entre las características y establece una energía de salud intrínseca constante $E_{\min}$. El coeficiente $C$ no es analíticamente "óptimo", pero es el valor \emph{derivado de datos} que mejor neutraliza el término competidor $Z\otimes Z$ bajo el criterio de búsqueda. La tabla resume el Hamiltoniano descubierto, las codificaciones de los pacientes, la estructura de riesgo latente y las implicaciones clínicas del operador de varianza cero resultante.\label{tab:stable_results}}
+\begin{tabularx}{\textwidth}{CCCC} 
+\toprule 
+\textbf{Métrica} & \textbf{Valor} & \textbf{Parámetro de Búsqueda} & \textbf{Implicación Clinica} \\ 
+\midrule 
+\multicolumn{4}{C}{} \\ 
+Hamiltoniano Óptimo & $0.2171959 \cdot I\otimes I$ & 1 term & Define la Energía Base Íntrínseca de Salud ($E_{min}$) \\ 
+Delta Analítica ($\Delta$) & 0 & N/A & Alineación Exacta del Eigen-Espacio \\ 
+Delta Mín. (Comp.) & $2.78\times 10^{-17}$ & 100{,}000 shots & Error mínimo de búsqueda computacional \\ 
+Codificación Qubit 1 & $\theta_1\approx 3.04,\phi_1\approx 3.64$ & N/A & Dinámica activa (diferenciales VL/CD4 distintos de cero) \\ 
+Codificación Qubit 2 & $\theta_2=0,\phi_2=0$ & N/A & Estado resultante ideal ($|0\rangle$) \\ 
+\midrule 
+\multicolumn{4}{C}{} \\ 
+Coeficiente de Riesgo Latente $C$ & $+0.2171959$ & Cor$(\texttt{n},\texttt{str2\_7})$ & Energía derivada del término de riesgo rechazado $Z\otimes Z$ \\ 
+Característica $Z_1$ & $\texttt{n}$ (Robustez Fenotípica) & $\texttt{n=119}$ & Inercia del sistema incorporada en la cohorte clínica \\ 
+Característica $Z_2$ & $\texttt{str\_2\_7}$ (Estrategia de la puerta $Z$) & N/A & Estrategia viral más agresiva (alto riesgo) \\ 
+\midrule 
+\multicolumn{4}{C}{} \\ 
+Shots para Prognosis $n_{expect}$ & 0 & $Var(I\otimes I)=0$ & Costo de Medición Cero (elimina error de muestreo finito) \\ 
+Shots para Riesgo Latente $ZZ$ ($\varepsilon=10^{-3}$) & $\approx$ 47{,}710 & $n_{expect}=C^2/\varepsilon^2$ & Presupuesto para medir el término neutralizado \\ 
+\bottomrule 
+\end{tabularx} 
+\end{table}
+
+#### Escenario de Paciente Coinfectado con Tuberculosis 
+
+Este escenario examina a un paciente con coinfección por tuberculosis ($\texttt{TB\_1=1}$). El estado del paciente $|\psi_{TB}\rangle$ se caracteriza por estrés estructural, evidenciado por una codificación de qubits con un resultado de alto riesgo ($\theta_2\approx 2\pi,\phi_2=0$) a pesar de la dinámica estable actual de la carga viral ($\texttt{vlogs\_diff\_mean}\approx 0.010$). 
+
+El algoritmo de búsqueda óptima identificó un único operador de entrelazamiento que certifica esta inestabilidad: 
+
+$$\hat{\mathcal{H}}_{best} = -0.1041764\cdot Z_{\texttt{str1\_3}}\otimes Z_{\texttt{vlogs\_diff\_mean}}.$$ 
+
+Este operador $Z\otimes Z$, con $E_{\min}\approx -0.1041764$, es el identificador de interacción de la estrategia cuántica (Tabla \ref{tab:tb_results}). El bajo delta analítico ($\Delta\approx 2.78\times 10^{-5}$) confirma una fuerte alineación entre el estado del paciente y el estado propio de este Hamiltoniano, lo que implica inestabilidad estructural al establecer un entrelazamiento medible e inversamente correlacionado entre las características clave. 
+
+El Hamiltoniano funciona como un filtro de reducción de características, aislando la interacción crucial entre: $Z_{\texttt{str1\_3}}$ (la estrategia de Hadamard de alto riesgo latente para el fenotipo viral de baja replicación) y $Z_{\texttt{vlogs\_diff\_mean}}$ (el biomarcador activo de la dinámica de la carga viral). 
+
+\begin{table}%[H] 
+\caption{Hamiltoniano clínico basado en datos para el escenario de coinfección con tuberculosis. La búsqueda del VQE inverso identifica una interacción negativa $Z\otimes Z$ como término dominante, lo que refleja una fuerte estructura anticorrelacionada entre la codificación de características del paciente y la inestabilidad subyacente asociada a la tuberculosis. El coeficiente $C$ es la ponderación derivada de los datos que mejor alinea el estado entrelazado del paciente con este Hamiltoniano acoplado, lo que revela cómo el comportamiento viral estratégico y la dinámica de los biomarcadores configuran conjuntamente el panorama energético. La tabla resume el Hamiltoniano recuperado, las codificaciones de características, la estructura de interacción latente y el presupuesto de hardware necesario para resolver este acoplamiento $ZZ$ clínicamente relevante con un alto nivel de confianza.\label{tab:tb_results}}
+\begin{tabularx}{\textwidth}{CCCC} 
+\toprule 
+\textbf{Métrica} & \textbf{Valor} & \textbf{Parámetro de Búsqueda} & \textbf{Implicación Clinica} \\ 
+\midrule 
+\multicolumn{4}{C}{} \\ 
+Hamiltoniano Óptimo & $-0.1041764\cdot Z\otimes Z$ & 1 term & Define la Energía Anticorrelacionada de Inestabilidad ($E_{\min}$) \\ 
+Delta Analítica ($\Delta$) & $2.78\times 10^{-5}$ & N/A & Buena Alineación \\ 
+Delta Mín. (Comp.) & $3.47\times 10^{-5}$ & $10^7$ shots & Convergencia de Alta Fidelidad \\ 
+Codificación Qubit 1 & $\theta_1\approx 2.14,\phi_1\approx 2.95$ & N/A & Dinámica Activa (cambios de VL/CD4 distintos de cero) \\ 
+Codificación Qubit 2 & $\theta_1\approx 2.14,\phi_1\approx 2.95$ & N/A & Dinámica Activa \\ 
+\midrule 
+\multicolumn{4}{C}{} \\ 
+Coeficiente de Interacción $C$ & $+0.2171959$ & Cor$(\texttt{n},\texttt{str2\_7})$ & Energía derivada del término $Z\otimes Z$ \\ 
+Característica $Z_1$ & $\texttt{str1\_3}$ (estrategia $H$ de baja replicación) & $\texttt{str1\_3=0}$ (baja replicación juega $X$) & Factor de riesgo estratégico latente \\ 
+Característica $Z_2$ & $\texttt{vlogs\_diff\_mean}$ (cambio carga viral) & $\approx 0.010$ & Biomarcador activo acoplado\\ 
+\midrule 
+\multicolumn{4}{C}{} \\ 
+Shots para Prognosis $n_{expect}$ $(\varepsilon=10^{-3})$ & $\approx 10853$ & $ZZ$ varianza $\approx 1$ & Pronóstico clínico de alta seguridad \\ 
+Shots de Prognóstico $n_{expect} (\varepsilon=10^{-4})$ & $\approx 1085300$ & $n_{expect} =C_2/\varepsilon^2$ & Seguimiento NISQ rentable \\ 
+\bottomrule 
+\end{tabularx} 
+\end{table}
+
+A diferencia del escenario $I\otimes I$, el operador $Z\otimes Z$ requiere un presupuesto de shots distinto de cero para superar el error de muestreo finito (FSE) inherente a la medición cuántica. 
+
+Los $10^7$ shots utilizados durante la fase de búsqueda representaron un coste de optimización para garantizar la identificación fiable del Hamiltoniano con un FSE mínimo. Los shots de pronóstico representan el coste operativo de la medición final. Los shots necesarios para una precisión de grado clínico ($\varepsilon = 10^{-3}$) se calculan como: 
+
+$$n_{expect} = \frac{(-0.1041764)^2}{(10^{-3})^2} \approx 10853.$$ 
+
+Este costo cuantifica la complejidad adicional que introduce la coinfección. Para una implementación de NISQ con recursos limitados, relajar la tolerancia a $\varepsilon = 10^{-2}$ reduce el costo significativamente: 
+
+$$n_{expect} = \frac{(-0.1041764)^2}{(10^{-2})^2}\approx 108$$
+
+Esto demuestra la importante compensación que existe entre la precisión clínica y el presupuesto de hardware.
+
+#### Escenario de Resistencia a Fármacos (GR)
+
+Este escenario investiga a un paciente con resistencia al tratamiento ($\texttt{GR\_1=1}$). El estado del paciente $|\psi_{GR}\rangle$ es altamente inestable, caracterizado por un aumento significativo de la carga viral y una disminución de CD4. La codificación muestra que la inestabilidad se encuentra principalmente en la dinámica interna (qubit 1: $\theta_1\approx 2.69,\phi_1\approx 1.77$). 
+
+La búsqueda óptima identificó un operador de entrelazamiento que define la inestabilidad: 
+
+$$\hat{\mathcal{H}} = -0.102438 \cdot Z_{\texttt{str2\_5}}\otimes Z_{\texttt{payoffs}}$$ 
+
+Este operador $Z\otimes Z$ es el identificador de pago condicional cuántico. El delta analítico de alta precisión ($\Delta\approx 1.11\times 10^{-6}$) valida el Hamiltoniano como el operador de energía mínima, verificando una inestabilidad estructural profunda e inversamente correlacionada, vinculada a la aptitud viral (Tabla \ref{tab:gr_results}). 
+
+Las características del Hamiltoniano son: $Z_{\texttt{str2\_5}}$ (la estrategia defensiva latente $X$ para el fenotipo de alta replicación) y $Z_{\texttt{pagos}}$ (la puntuación clásica de aptitud viral/capacidad reproductiva). 
+
+El coeficiente negativo ($C\approx -0.102$) muestra que la farmacorresistencia del paciente se define por una correlación inversa en la que la máxima capacidad clásica de supervivencia del fenotipo viral ($Z_{\texttt{payoffs}}$) suprime su necesidad de adoptar una estrategia defensiva crítica ($Z_{\texttt{str2\_5}}$). Esto constituye una inestabilidad estratégica activa. El pronóstico se basa en la medición de $\langle\hat{\mathcal{H}}_{best}\rangle$: un $E_{\min}\approx -0.102$ constante confirma la persistencia de esta amenaza estratégica condicional. 
+
+El pronóstico requiere medir $\langle\hat{\mathcal{H}}_{best}\rangle$: un valor cercano a $E_{\min}\approx -0.102$ confirma la persistencia de esta inestabilidad condicional, mientras que un cambio hacia cero (pérdida de correlación inversa) señalaría una transición de fase en la estrategia viral, requiriendo intervención. 
+
+Al igual que en el escenario TB, el operador $Z\otimes Z$ requiere un presupuesto considerable para un pronóstico de alta fiabilidad. Los $10^7$ disparos de búsqueda sirven nuevamente como un paso de optimización de alta fidelidad. El presupuesto operativo se calcula para $\varepsilon = 10^{-3}$: 
+
+$$n_{expect} = \frac{(-0.102438)^2}{(10^{-3})^2}\approx 10494.$$ 
+
+Este requerimiento aproximado de 10,500 shots cuantifica el costo de medir la inestabilidad introducida por la resistencia a los fármacos. Para el monitoreo rutinario, reducir la precisión a $\varepsilon = 10^{-2}$ reduce drásticamente el presupuesto de shots: 
+
+$$n_{expect} = \frac{(-0.102438)^2}{(10^{-2})^2}\approx 105.$$ 
+
+Esto ilustra que el Hamiltoniano clínico proporciona a los médicos un mecanismo directo y cuantificable para elegir la estrategia de costo-efectividad en función de la tolerancia al riesgo requerida $\varepsilon$.
+
+\begin{table}%[H] 
+\caption{Hamiltoniano clínico basado en datos para el escenario de resistencia a fármacos (GR). El procedimiento VQE inverso converge a un acoplamiento negativo $Z\otimes Z$, lo que indica una interacción antagónica modulada por la aptitud entre las estrategias asociadas a la resistencia y el estado clínico codificado del paciente. El coeficiente $C$ representa la ponderación óptima basada en datos que neutraliza las señales de aptitud competitivas en la búsqueda de Hamiltonianos, capturando la firma energética de la presión de resistencia a fármacos. Esta tabla detalla el Hamiltoniano resultante, las codificaciones de características específicas del paciente, la interacción latente entre estrategia y aptitud y los requisitos de hardware para estimar de forma fiable el término de riesgo $ZZ$ asociado en entornos NISQ.\label{tab:gr_results}}
+\begin{tabularx}{\textwidth}{CCCC} 
+\toprule 
+\textbf{Métrica} & \textbf{Valor} & \textbf{Parámetro de Búsqueda} & \textbf{Implicación Clinica} \\ 
+\midrule 
+\multicolumn{4}{C}{} \\ 
+Hamiltoniano Óptimo & $-0.102438\cdot Z\otimes Z$ & 1 term & Define la energía de pago condicional de la inestabilidad ($E_{\min}$) \\ 
+Delta Analítica ($\Delta$) & $1.11\times 10^{-6}$ & N/A & Alineación aproximada \\ 
+Delta Mín. (Comp.) & $1.73\times 10^{-4}$ & $10^7$ shots & Error mínimo \\ 
+Codificación Qubit 1 & $\theta_1\approx 2.69,\phi_1\approx 1.77$ & N/A & Inestable, dinámica activa \\ 
+Codificación Qubit 2 & $\theta_2\approx 0,\phi_2\approx 2\pi$ & N/A & Cambio de estado mínimo \\ 
+\midrule 
+\multicolumn{4}{C}{} \\ 
+Coeficiente de Interacción $C$ & $-0.102438$ & Cor(str2\_5,payoffs) & Correlación inversa \\ 
+Característica $Z_1$ & $\texttt{str2\_5}$ (estrategia $X$ de alta replicación) & $\texttt{str2\_5=0}$ (alta replicación juega $I$) & Amenaza estratégica defensiva latente \\ 
+Característica $Z_2$ & payoffs (Aptitud viral) & $\approx -0.165$ & Biomarcador activo proxy de la capacidad reproductiva \\ 
+\midrule 
+\multicolumn{4}{C}{} \\ 
+Shots para Prognosis $n_{expect}$($\varepsilon =10{-3}$) & $\approx 10494$ & ZZ varianza $\approx 1$ & Presupuesto para pronóstico clínico de alta seguridad \\ 
+Shots de Prognóstico $n_{expect}$ ($\varepsilon =10^{-2}$) & $\approx 105$ & $n_{expect}=C^2/\varepsilon^2$ & Presupuesto para un seguimiento NISQ rentable \\ 
+\bottomrule 
+\end{tabularx} 
+\end{table}
+
+### Puntuación Energética VQE para el Pronóstico
+
+Esta sección explica cómo se utiliza el Hamiltoniano descubierto para la predicción y presenta el resultado clínico principal: la puntuación de energía VQE (Algoritmo \ref{alg:global_classifier}). Esta puntuación es una métrica compacta, de un solo valor e interpretable, derivada de la simulación cuántica, que constituye su principal ventaja frente a los clasificadores clásicos complejos.
+
+El marco VQE multi-qubit se implementó como clasificador binario global para predecir dos estados clínicos críticos: estado de resistencia genotípica a fármacos ($\texttt{GR\_1=1}$) y coinfección por tuberculosis ($\texttt{TB\_1}$). El algoritmo utiliza un Hamiltoniano de un solo término ($N=1$) $\hat{\mathcal{H}}^*=C_1\cdot \hat{P}_1$, optimizado en $M=$ 10,000 iteraciones para minimizar la función de pérdida de la clasificación elegida. En ambos escenarios, el conjunto de datos presenta un desequilibrio considerable, por lo que la precisión equilibrada es la métrica clave de rendimiento.
+
+La clase objetivo, $\texttt{GR\_1}$, consta de 8 casos positivos de 176 pacientes (prevalencia aproximada del 4.5%). Las cuatro características codificadas en el ansatz de dos qubits fueron: $\texttt{vl\_diff}$, $\texttt{cd\_diff}$, $\texttt{TB\_1}$ y $\texttt{nearest\_payoff}$.
+
+El clasificador cuántico multi-qubit se optimizó para minimizar tres funciones de pérdida distintas: error simple, error balanceado y error penalizado. El rendimiento del clasificador óptimo $(\hat{\mathcal{H}}^*,\tau^*)$ para cada función de pérdida se presenta en la Tabla \ref{tab3}.
+
+\begin{table}[H] %% Table in wide page
+\caption{Métricas de rendimiento del Hamiltoniano clínico VQE óptimo de un solo término ($N=1$) que predice el estado genotípico de resistencia a fármacos ($\texttt{GR\_1}$). La tabla muestra la precisión, la sensibilidad, la especificidad y la precisión equilibrada de los clasificadores optimizados bajo tres funciones de pérdida: simple, equilibrada y penalizada. La precisión equilibrada destaca el rendimiento en condiciones de desequilibrio de clases severo e identifica el mejor modelo predictivo. \label{tab3}}
+	\begin{tabularx}{\textwidth}{CCCCC}
+		\toprule
+		\textbf{Función de Pérdida}	& \textbf{Precisión} & \textbf{Sensibilidad (TPR)} & \textbf{Especificidad (TNR)} & \textbf{Precisión Balanceada}\\
+		\midrule
+		Error Simple		& 0.960			& 0.125			& 1.000 & 0.563.\\
+		Error Balanceado	& 0.909			& 0.875			& 0.923 & 0.899\\
+		Error	Penalizado	& 0.955			& 0.375			& 0.982 & 0.679\\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+El clasificador optimizado con la función de pérdida de error balanceada obtuvo el mejor rendimiento, alcanzando una precisión balanceada del 89.9%. Este modelo identificó correctamente a 7 de los 8 pacientes farmacorresistentes (Sensibilidad=0.875), manteniendo una alta tasa de verdaderos negativos (Especificidad=0.923). El bajo rendimiento del modelo de error simple (Sensibilidad=0.125) resalta la necesidad de utilizar funciones de pérdida robustas al desequilibrio de clases en el diagnóstico médico.
+
+La segunda tarea tuvo como objetivo predecir el estado de coinfección $\texttt{TB\_1}$, que es aún más desequilibrado, con solo 6 casos positivos de 176 pacientes (prevalencia $\approx 3.4\%$). Para esta predicción, las características codificadas se modificaron para ser $\texttt{vl\_diff}$, $\texttt{cd\_diff}$, $\texttt{GR\_1}$ (usando el estado final como predictor) y $\texttt{nearest\_payoff}$. El rendimiento del clasificador óptimo $(\hat{\mathcal{H}}^*,\tau^*)$ para la predicción $\texttt{TB\_1}$ se muestra en la Tabla \ref{tab4}.
+
+\begin{table}[H] %% Table in wide page
+\caption{Métricas de rendimiento para el Hamiltoniano clínico VQE óptimo de un solo término ($N=1$) que predice el estado de coinfección por TB ($\texttt{TB\_1}$). Las métricas incluyen precisión, sensibilidad, especificidad y precisión equilibrada para clasificadores optimizados mediante funciones de pérdida simples, equilibradas y penalizadas. La función de pérdida de error equilibrada alcanza la máxima precisión equilibrada, lo que demuestra una predicción robusta en condiciones de desequilibrio de clases extremo.\label{tab4}}
+	\begin{tabularx}{\textwidth}{CCCCC}
+		\toprule
+		\textbf{Función de Pérdida}	& \textbf{Precisión}	& \textbf{Sensibilidad (TPR)}	& \textbf{Especificidad (TNR)}	& \textbf{Precisión Balanceada}\\
+		\midrule
+		Error Simple		& 0.972  			& 0.167			& 1.000 & 0.583.\\
+		Error Balanceado 		& 0.881			& 0.667			& 0.894 & 0.827\\
+		Error Penalizado		& 0.977			& 0.333			& 1.000 & 0.667\\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+De manera similar al escenario $\texttt{GR\_1}$, el clasificador optimizado para el error simple arrojó una precisión engañosa $>0,97$, pero presentó una sensibilidad baja (0.167), identificando correctamente solo a uno de los seis pacientes coinfectados con tuberculosis. El error penalizado tampoco logró una sensibilidad robusta (Sensibilidad$=0.333$).
+
+El mejor rendimiento predictivo para $\texttt{TB\_1}$ se logró utilizando la función de pérdida de error balanceada, con una precisión balanceada del $82.7\%$. Este modelo identificó con éxito a 4 de 6 pacientes coinfectados (sensibilidad$=0.667$), manteniendo una alta especificidad de 0.894.
+
+Aunque la precisión equilibrada para $\texttt{TB\_1}$ ($82.7\%$) es menor que para $\texttt{GR\_1}$ ($89.9\%$), este resultado es altamente significativo dado el desequilibrio extremo y la dificultad de predecir la coinfección por TB utilizando marcadores clínicos estándar. El clasificador cuántico de un solo término demuestra la capacidad de aprovechar las características codificadas cuánticamente y sus correlaciones para distinguir entre las clases minoritarias y mayoritarias con un poder predictivo considerable.
+
+### Análisis Comparativo con Modelación Clásica
+
+Para evaluar rigurosamente la solidez del enfoque VQE, se comparó su rendimiento con modelos clásicos estándar (LogReg y MLP) entrenados con ponderaciones de clase inversas para imitar la optimización del "Error Equilibrado" y mitigar el desequilibrio de clases. Los resultados de estos modelos clásicos se resumen en la Tabla \ref{tab5}.
+
+\begin{table}[H]
+	\caption{Rendimiento comparativo con modelos clásicos ponderados (LogReg y MLP) frente al modelo VQE óptimo de un solo término (error equilibrado) para predecir los estados clínicos de $\texttt{GR\_1}$ y $\texttt{TB\_1}$. Las métricas incluyen precisión, sensibilidad, especificidad y precisión equilibrada. La tabla destaca las limitaciones de los modelos clásicos en condiciones de desequilibrio de clases grave y la capacidad del clasificador VQE para lograr una alta precisión equilibrada mediante la identificación correcta de los casos de clases minoritarias, preservando la especificidad. \label{tab5}}
+	\begin{tabularx}{\textwidth}{CCCCCC}
+		\toprule
+		\textbf{Objetivo}	& \textbf{Modelo}	& \textbf{Precisión}	& \textbf{Sensibilidad (TPR)}	& \textbf{Especificidad (TNR)}	& \textbf{Precisión Balanc.}\\
+		\midrule
+			& LogReg (Ponderado)	& 0.906  & 0.000  & 0.960 & 0.480\\
+		$\texttt{GR\_1}$	& MLP (Ponderado)	& 0.925  & 0.000  & 0.980 & 0.490\\
+		    & VQE (Error Balanceado)    & 0.950  & 0.840  & 0.960 & 0.900\\
+		\midrule
+			& LogReg (Ponderado)	& 0.774  & 0.333  & 0.800 & 0.567\\
+        $\texttt{TB\_1}$	& MLP (Ponderado)	& 0.623  & 0.667  & 0.620 & 0.644\\
+        	& VQE (Error Balanceado) & 0.881  & 0.667  & 0.894 & 0.827\\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+Los modelos clásicos demostraron una alta precisión general ($\geq 90\%$ para $\texttt{GR\_1}$ y entre $62.3\%$ y $77.4\%$ para $\texttt{TB\_1}$), pero mostraron un sesgo significativo hacia la clase mayoritaria para $\texttt{GR\_1}$. Específicamente, para la variable $\texttt{GR\_1}$, tanto LogReg como MLP no lograron identificar correctamente a ningún paciente de la clase minoritaria (Sensibilidad $= 0.000$), lo que resultó en una Precisión Balanceada por debajo del nivel de probabilidad aleatoria ($50\%$).
+
+Para la variable $\texttt{TB\_1}$, los modelos clásicos mostraron un rendimiento mejor, aunque aún limitado. El LogReg logró una Precisión Balanceada del $56.7\%$, mientras que el MLP alcanzó el $64.4\%$. Si bien el MLP alcanzó la misma Sensibilidad ($0.667$) que el VQE, esto se logró sacrificando significativamente la Especificidad ($0.620$). Por el contrario, el modelo VQE con pérdida de error de balance superó significativamente a todos los métodos clásicos, logrando una Precisión Balanceada del $82.7\%$, manteniendo una Sensibilidad ($0.667$) y una Especificidad ($0.894$) altas. Estos resultados sugieren que el enfoque VQE utiliza eficazmente características clínicas complejas y de origen cuántico para resolver mejor la clase minoritaria sin comprometer la correcta clasificación de la clase mayoritaria, un requisito clave para una puntuación de riesgo clínico fiable.
+
+Aunque la precisión equilibrada para $\texttt{TB\_1}$ ($82.7\%$) es inferior a la de $\texttt{GR\_1}$ ($90.0\%$), el rendimiento superior consistente y significativo del modelo VQE en todas las líneas base clásicas, ambas con objetivos no equilibrados, valida la utilidad de las características derivadas de la mecánica cuántica en este ámbito clínico. La capacidad del VQE para mantener una alta sensibilidad y, al mismo tiempo, una alta especificidad sugiere que la codificación de características y el aprendizaje mediante Hamiltonianos capturan con éxito correlaciones latentes y clínicamente relevantes que son inaccesibles para los modelos convencionales, lo que proporciona una base superior para una puntuación de riesgo clínico fiable.
+
+### Análisis de Complejidad Computacional de Algoritmos Cuánticos
+
+El coste computacional del método VQE inverso propuesto se distribuye entre operaciones cuánticas (preparación de estados, medición) y optimización clásica (búsqueda de Hamiltonianos, clasificación). A continuación, se presenta un desglose son rigor asintótico, definiendo las variables clave:
+
+\begin{itemize}
+\item $N$: Número de qubits (que codifican $2N$ características de los pacientes en este estudio).
+\item $L$: Número máximo de términos de Pauli en un Hamiltoniano de prueba ($L_{\text{best}}$ para el Hamiltoniano final).
+\item $M$: Número total de pacientes en el conjunto de datos.
+\item $T$: Número total de iteraciones de optimización (para el bucle de búsqueda clásico).
+\item $S$: Número de shots de medición utilizados para la estimación del valor esperado.
+\end{itemize}
+
+El Algoritmo \ref{alg:sampling} define la preparación del estado cuántico codificado por el paciente $|\psi_{patient}\rangle$ y se ejecuta una vez por paciente para calcular la puntuación energética. Su complejidad depende principalmente del número de puertas en el circuito fijo de codificación de datos superficial (Tabla \ref{tab:complexity_algo1_encode}).
+
+El Algoritmo \ref{alg:clinical_search} es la rutina central de optimización clásica que se ejecuta durante $T$ iteraciones en el conjunto de datos $M$ para encontrar el Hamiltoniano óptimo $\hat{\mathcal{H}}_{best}$ (Tabla \ref{tab:complexity_algo2_search}).
+
+El Algoritmo \ref{alg:global_classifier} utiliza el $\hat{\mathcal{H}}_{\text{best}}$ final para clasificar todas las $M$ muestras calculando su puntuación de energía VQE $E_{\text{score}}$. Esta es la fase de inferencia (Tabla \ref{tab:complexity_algo3_classify}).
+
+La complejidad general revela compensaciones críticas para la escalabilidad futura. El tiempo de ejecución cuántica (preparación del estado y medición para un término) escala $\mathcal{O(\text{poly}(N))}$ en un dispositivo cuántico y linealmente con los shots de medición $S$. La fase de inferencia de clasificación (Algoritmo \ref{alg:global_classifier}) escala linealmente con el tamaño del conjunto de datos $M$ y el número de términos $L_{\text{best}}$, validando su viabilidad para puntuar pacientes a gran escala una vez que se encuentra el 
+Hamiltoniano. La fase de búsqueda de Hamiltonianos (Algoritmo \ref{alg:clinical_search}) tiene una dependencia $\mathcal{O($8 $^N)}$ debido al cálculo clásico del autovalor mínimo $E_{\text{min}}(\hat{\mathcal{H}}_{\text{trial}})$. Este es el principal cuello de botella clásico y limita el método actual a sistemas de bajo número de qubits ($N \le 4$).
+
+Para pequeños conjuntos de datos clínicamente relevantes ($M \sim 100{-}200$) y una pequeña cantidad de qubits ($N=2$), el VQE inverso es computacionalmente práctico en simuladores clásicos, al tiempo que mantiene un fuerte poder predictivo y resultados interpretables.
+
+\begin{table}[h!]
+    \centering
+    \caption{Complejidad computacional del Algoritmo \ref{alg:sampling}. La complejidad es polinómica en el número de qubits ($N$) en un dispositivo cuántico debido a la poca profundidad del circuito, lo que hace que la preparación de estados sea escalable.}
+    \label{tab:complexity_algo1_encode}
+    \small
+    \begin{tabular}{l p{2.5cm} c p{2.5cm}}
+        \toprule
+        \textbf{Componente} & \textbf{Descripción} & \textbf{Complejidad} & \textbf{Nota} \\
+        \midrule
+        Pre-procesamiento Clásico & Normalización de características y cálculo de ángulos ($\theta_i$). & $\mathcal{O}(N)$ & Lineal en el número de características ($2N$) codificadas. \\
+        \addlinespace
+        Preparación de Estado Cuántico & Consiste de $2N$ puertas de rotación y $N-1$ puertas CNOT (para entrelazamiento). & $\mathcal{O}(\text{poly}(N))$ & Exponencial en $N$ ($\mathcal{O}(2^N)$) usando simulación de vector de estado, pero polinomial en $N$ en un dispositivo cuántico real pues la profundidad del circuito es $\mathcal{O}(N)$. \\
+        \midrule
+        Complejidad Total (Por Paciente) & Tiempo para preparar un estado $|\psi_{\text{patient}}\rangle$. & $\mathcal{O(\text{poly}(N))}$ & Dominado por la codificación superficial de profundidad del circuito. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[h!]
+    \centering
+    \caption{Complejidad Computacional del Algoritmo \ref{alg:clinical_search}. El término $\mathcal{O($ 8$^N)}$ (eigenvalor mínimo) es el principal cuello de botella clásico, limitando la escalabilidad en el número de qubits ($N$).}
+    \label{tab:complexity_algo2_search}
+    \small
+    \begin{tabular}{l p{2.5cm} c p{2.5cm}}
+        \toprule
+        \textbf{Componente} & \textbf{Descripción} & \textbf{Complejidad} & \textbf{Nota} \\
+        \midrule
+        Bucle Externo & Número total de iteraciones. & $\mathcal{O}(T)$ & $T$ pequeño (v.gr., $T \sim 1000$ a $2000$). \\
+        \addlinespace
+        Generación de Hamiltoniano de Prueba & Construir $\hat{\mathcal{H}}_{\text{trial}}=\sum_j c_j P_j$ (incluye correlación). & $\mathcal{O}(L \cdot M)$ & Dominado por correlación de características $L$ sobre los $M$ pacientes. \\
+        \addlinespace
+        Cálculo de Valor Esperado & Calcular $\langle \psi_{\text{patient}} | \hat{\mathcal{H}}_{\text{trial}} | \psi_{\text{patient}} \rangle$. $\hat{\mathcal{H}}_{\text{trial}}$ tiene $L$ términos. & $\mathcal{O}(L \cdot S)$ & Usa muestreo para $L$ términos por paciente. \\
+        \addlinespace
+        Cálculo de Eigenvalor Mínimo & Encontrar $E_{\text{min}}(\hat{\mathcal{H}}_{\text{trial}})$ clásicamente para la matriz de $2^N \times 2^N$. & $\mathcal{O}($ 8$^{N})$ & Para matriz general, esto es $\mathcal{O}((2^N)^3)$. Para el caso 2-qubits ($N=2$), esto es $\mathcal{O}(4^3)$, constante. \\
+        \midrule
+        Complejidad Total & Combinar $T$ iteraciones en $M$ pacientes. & $\mathcal{O(T \cdot M \cdot (L \cdot S + $ 8$^{N}))}$ & Término $\mathcal{0}($ 8 $^{N}}$ cuelolo de botella para $N$ grande. Implementación $N=2$ polinomial en tamaño de datos $M$ e iteraciones $T$. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[h!]
+    \centering
+    \caption{Complejidad computacional del Algoritmo \ref{alg:global_classifier}. La complejidad total $\mathcal{O(M \cdot L_{\text{best}} \cdot S)}$ escala linealmente con el tamaño del conjunto de datos ($M$), lo que demuestra una inferencia eficiente para grandes cohortes clínicas.}
+    \label{tab:complexity_algo3_classify}
+    \small
+    \begin{tabular}{l p{2.5cm} c p{2.5cm}}
+        \toprule
+        \textbf{Componente} & \textbf{Descripción} & \textbf{Complejidad} & \textbf{Nota} \\
+        \midrule
+        Cálcular Score (Por Paciente) & Calcular $E_{\text{score}} = \langle \psi_{\text{patient}} | \hat{\mathcal{H}}_{\text{best}} | \psi_{\text{patient}} \rangle$. $\hat{\mathcal{H}}_{\text{best}}$ tiene $L_{\text{best}}$ términos. & $\mathcal{O}(L_{\text{best}} \cdot S)$ & Dominado por $L_{\text{best}}$ valores esperados. \\
+        \addlinespace
+       Complejidad Total (inferencia) & Cálculo de la puntuación para todos los $M$ pacientes en el conjunto de datos. & $\mathcal{O(M \cdot L_{\text{mejor}} \cdot S)}$ & Esta complejidad es lineal en el tamaño del conjunto de datos ($M$) y la cantidad de términos $L_{\text{mejor}}$, lo que la hace muy deseable para grandes conjuntos de datos clínicos. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+## Discusión
+
+El enfoque cuántico variacional, extendido aquí a un marco multi-qubit, ha demostrado un potencial significativo como herramienta interpretable de descubrimiento y clasificación de características para datos clínicos complejos, específicamente en el dominio altamente desafiante de la coinfección VIH/TB y la resistencia a los medicamentos.
+
+El presente capítulo amplía con éxito la metodología propuesta en análisis previos de un solo qubit, que se limitaban a codificar únicamente dos características clínicas en los parámetros de un estado $|\psi(\theta,\phi)\rangle$ \citep{AcunaGonzalez2025_VQE_Biomarkers}. Si bien el modelo de un solo qubit validó la idea central de que el estado fundamental de un Hamiltoniano clínicamente informado puede actuar como límite de clasificación, su utilidad práctica se vio limitada por la limitada capacidad descriptiva de un solo qubit. Con solo dos amplitudes, el modelo no puede codificar ni desentrañar las relaciones multivariadas y no lineales que caracterizan los sistemas biológicos reales.
+
+La transición a un ansatz multi-qubit con una puerta $CNOT$ entrelazada (como se muestra en el Algoritmo \ref{alg:clinical_search}) aborda esta limitación. Al codificar cuatro características clínicas ($\texttt{vl\_diff}$, $\texttt{cd\_diff}$, $\texttt{nearest\_payoff}$ y $\texttt{TB\_1}$ o $\texttt{GR\_1}$) en el estado $|\psi(\theta_1,\phi_1,\theta_2,\phi_2)\rangle$, el modelo explora un espacio de Hilbert mucho más rico. La introducción de la puerta $CNOT$ entrelazada es crucial, ya que permite que el estado cuántico codifique correlaciones no lineales entre características, que se consideran esenciales para la predicción precisa de enfermedades multifactoriales y la farmacorresistencia. Esta expansión arquitectónica es el paso crítico que permite la identificación de un operador de Pauli de un solo término, $\hat{\mathcal{H}}^*=C_1\cdot \hat{P}_1$, que actúa como un clasificador robusto.
+
+El éxito del modelo multi-qubit está estrechamente vinculado a la ingeniería avanzada de características derivada del juego cuántico de fenotipos infecciosos \citep{Ozluer_Baser2022-ys}. Al convertir dinámicas biológicas complejas, como la competencia de fenotipos del VIH-1, en variables únicas, clínicamente significativas y codificadas one-hot (v.gr., $\texttt{nearest\_payoff}$, $\texttt{str1\_3}$ o $\texttt{str2\_5}$), el modelo logra dos objetivos principales. El primero es interpretable mediante la reducción de dimensionalidad. Esta abstracción limita el espacio de características efectivo, lo que permite determinar el Hamiltoniano óptimo como un operador mínimo de un solo término. Un Hamiltoniano como $-0.1041764\cdot Z\otimes Z$ (para el escenario de tuberculosis) o $0.2171959\cdot I\otimes I$ (para el paciente estable) es altamente interpretable, ya que su término único y coeficiente indican inmediatamente la combinación clave de biomarcadores clínicos que impulsa el estado del paciente hacia la energía mínima. El segundo objetivo se relaciona con la identificación de biomarcadores clínicos. Los resultados del modelo multi-qubit (Tablas \ref{tab:stable_results}, \ref{tab:tb_results} y \ref{tab:gr_results}) demuestran cómo el modelo identifica el par específico y más relevante de características clínicas y cuánticas que definen el estado del paciente (es decir, las variables acopladas por el operador óptimo de Pauli $\hat{P}_1$).
+
+Un aspecto clave que permite el alto rendimiento de este modelo es la incorporación de una característica derivada de la teoría de juegos cuánticos: el beneficio más cercano (\texttt{nearest\_payoff}). Este es un ejemplo eficaz de ingeniería de características, donde la información compleja y multidimensional (en concreto, la dinámica competitiva entre fenotipos del VIH-1) se abstrae en una única medida clínicamente relevante.
+
+Al incluir esta estrategia cuántica de codificación one-hot (como característica derivada cuántica), se mantiene bajo el número total de características clínicas necesarias para una clasificación robusta, lo que a su vez limita la complejidad del Hamiltoniano óptimo encontrado por el algoritmo de búsqueda de Hamiltonianos clínicos óptimos. Esta reducción en el espacio de características para el Hamiltoniano mejora las interpretaciones clínicas, destacando directamente la correlación pareada más influyente para el resultado objetivo, ofreciendo un biomarcador claramente interpretable. Menos términos en el Hamiltoniano dan como resultado menos mediciones necesarias para estimar el valor esperado $\langle\psi_{patient}|\hat{\mathcal{H}}_{trial}|\psi_{patient}\rangle$, lo que minimiza los efectos del error de muestreo, un desafío crítico en la era NISQ \citep{Crawford2021efficientquantum}.
+
+Los resultados de la clasificación validaron la eficacia del modelo multi-qubit. Dado el grave desequilibrio de clase en el conjunto de datos (los casos positivos fueron aproximadamente del 4.5% para $\texttt{GR\_1}$ y del 3.4% para $\texttt{TB\_1}$), la función de pérdida de error simple estándar resultó clínicamente engañosa, favoreciendo una alta precisión y especificidad a costa de una sensibilidad casi nula (p. ej., Sensibilidad=0.125 para $\texttt{GR\_1}$).
+
+La optimización basada en la función de pérdida de error balanceada arrojó resultados diagnósticos altamente relevantes. Para el estado $\texttt{GR\_1}$, una precisión balanceada del 89.9% identificó con éxito a 7/8 pacientes farmacorresistentes (Sensibilidad=$0.875$). Para el estado $\texttt{TB\_1}$, una precisión equilibrada de $82.7$ identificó con éxito a 4/6 pacientes coinfectados (Sensibilidad$=0.667$).
+
+Este rendimiento confirma que el clasificador cuántico propuesto puede distinguir eficazmente entre clases minoritarias y mayoritarias al centrarse en las correlaciones de características subyacentes, lo que proporciona un resultado clínicamente valioso que supera las limitaciones de los modelos tradicionales en entornos desequilibrados.
+
+Si bien las métricas de rendimiento validan la metodología híbrida cuántico-clásica, es fundamental reconocer las limitaciones específicas de la cohorte clínica y el proceso de recopilación de datos. En primer lugar, el conjunto de datos proviene exclusivamente de una única clínica regional de VIH en Guerrero, México. Esta homogeneidad, si bien es útil para controlar el tratamiento local y los factores epidemiológicos durante el entrenamiento, limita inherentemente la generalización (validez externa) del modelo final. Los valores numéricos precisos de los coeficientes Hamiltonianos óptimos pueden ser específicos de las variantes de cepas regionales o de los protocolos clínicos locales, y podrían no ser directamente aplicables a cohortes de otras áreas geográficas.
+
+En segundo lugar, el uso de registros clínicos longitudinales (2018-2024) introduce posibles sesgos de selección. Los pacientes que mantienen un seguimiento constante y permanecen en la cohorte durante períodos prolongados tienden a ser más adherentes al tratamiento o pueden representar una subpoblación con mejores resultados a largo plazo. Además, el proceso de depuración de datos necesario, que excluyó los registros sin múltiples mediciones longitudinales, limitó aún más la base analítica final a aquellos pacientes con dinámica temporal documentada, lo que podría sesgar el modelo hacia individuos que cumplen con el tratamiento y realizan múltiples visitas.
+
+El riguroso análisis de la complejidad computacional (Tablas \ref{tab:complexity_algo1_encode}, \ref{tab:complexity_algo2_search} y \ref{tab:complexity_algo3_classify}) destaca la crucial naturaleza híbrida del coste computacional inverso del VQE.
+
+La fase de inferencia (Algoritmo \ref{alg:global_classifier}), que realiza la clasificación en nuevos pacientes, presenta un excelente escalamiento: $\mathcal{O}(M\cdot L_{best}\cdot S)$, lo que lo hace lineal en el tamaño de la cohorte clínica $M$. Esto confirma la eficiencia del método para su implementación práctica a gran escala una vez determinado el Hamiltoniano.
+
+Por el contrario, la fase de búsqueda de Hamiltonianos (Algoritmo \ref{alg:clinical_search}), que se realiza solo una vez durante el entrenamiento, se enfrenta a un importante cuello de botella clásico. Esto se debe a la necesidad de calcular el autovalor mínimo, $E_{\min}(\mathcal{\hat{H}}_{trial})$, que requiere diagonalización clásica y escala exponencialmente como $\mathcal{O}($ 8$^N)$. Si bien el modelo actual $N=2$ sigue siendo computacionalmente práctico, este escalamiento exponencial es el principal factor que limita la metodología actual a sistemas de pocos qubits. Los trabajos futuros deben abordar este componente clásico para permitir una búsqueda de más qubits totalmente escalable.
+
+Para abordar estas limitaciones, el trabajo futuro inmediato se centrará en la validación externa del modelo entrenado. El siguiente paso es probar la validez estructural del biomarcador cuántico descubierto, es decir, el par específico de características clínicas y el operador de Pauli que produce la clasificación óptima (v. gr., el acoplamiento $Z\otimes Z$ $\texttt{vl\_diff}$ y $\texttt{nearest\_payoff}$ para la tuberculosis). El plan es aplicar el clasificador entrenado a cohortes independientes distintas de otros estados de México o de repositorios públicos internacionales, como los disponibles a través del NIH. Esta validación externa confirmará si las relaciones de características identificadas ($\hat{P}_i$) son biomarcadores clínicos universales o son simplemente artefactos de la cohorte de entrenamiento local, estableciendo así la verdadera confiabilidad externa del modelo para aplicaciones de medicina de precisión.
+
+La aplicación exitosa de este ansatz de entrelazamiento multi-qubit a un problema de clasificación biomédica desequilibrada en el mundo real es una sólida demostración del potencial de los algoritmos cuánticos variacionales en la era NISQ. El modelo aprovecha las fortalezas de la computación cuántica, la capacidad de preparación expresiva de estados y la estimación eficiente de los valores esperados Hamiltonianos, manteniendo al mínimo la profundidad del circuito y el número de qubits requeridos.
+
+Para abordar el cuello de botella computacional, el trabajo futuro debe centrarse en mitigar el paso de diagonalización clásica $\mathcal{O}($ 8$^N)$ para permitir una búsqueda de qubit alto totalmente escalable, como reemplazar la diagonalización clásica con un QPE o una variante del propio VQE para encontrar $E_{\min}$ directamente en un dispositivo cuántico, o desarrollar nuevas heurísticas clásicas que eviten la diagonalización completa, como usar una aproximación de bajo rango de $\mathcal{\hat{H}}$ o enfocar la búsqueda en Hamiltonianos preseleccionados y muy dispersos.
+
+La función $\texttt{classify\_global\_GR\_multi\_qubit}$ implementa el bucle de entrenamiento principal para el VQE inverso. La estrategia de paralelización actual está bien elegida, pero presenta claras limitaciones y oportunidades de aceleración.
+
+La única porción explícitamente paralelizada de la rutina es el Paso 2: Calcular scores en paralelo, utilizando la función `mclapply`. El cálculo de la puntuación de cada paciente es independiente, lo que lo convierte en un candidato ideal para la ejecución en paralelo en múltiples núcleos de CPU. Para un solo paciente, el cálculo se iteró secuencialmente a través de cada término Hamiltoniano ($k$ en 1 a $\texttt{num\_hamiltonian\_terms}$). Cada término requiere simulación y medición cuánticas independientes.
+
+Para superar las limitaciones de las CPU multinúcleo locales, el enfoque debe centrarse en optimizar este bucle interno. La simulación de vectores de estado en la función auxiliar, que se basa en gran medida en la multiplicación de matrices, es muy susceptible a la aceleración multi-GPU. Esto traslada la carga principal del álgebra lineal de la CPU a la GPU, ofreciendo una posible aceleración de órdenes de magnitud en el componente $\mathcal{O}(2^N)$ del tiempo de simulación, lo que permite un procesamiento más rápido de todo el lote de pacientes.
+
+A medida que el hardware cuántico continúa mejorando, la transición de este sistema de dos qubits a modelos con $n>2$ qubits allanará el camino para modelos más precisos. Un mayor número de qubits permitirá la codificación de aún más características clínicas y ómicas, mientras que el principio fundamental de Hamiltoniano clínico seguirá sirviendo como un potente motor para identificar combinaciones de biomarcadores óptimas, interpretables y precisas. Este enfoque híbrido cuántico-clásico representa, por lo tanto, una dirección prometedora para lograr el objetivo de la medicina de precisión mediante el aprendizaje automático cuántico.
+
+Las funciones requeridas empleando el ecosistema Qvirus para llevar a cabo los algoritmos de búsqueda introducidos en la sección anterior vienen dadas por:
+
+```{r vqeicd, echo=TRUE, eval=TRUE}
+create_pauli_matrices <- function() {
+  PauliX <- matrix(c(0, 1, 1, 0), 2, 2)
+  PauliY <- matrix(c(0, -1i, 1i, 0), 2, 2)
+  PauliZ <- matrix(c(1, 0, 0, -1), 2, 2)
+  Identity <- diag(2)
+
+  pauli_matrices <- list(
+    "II" = kronecker(Identity, Identity),
+    "XI" = kronecker(PauliX, Identity),
+    "YI" = kronecker(PauliY, Identity),
+    "ZI" = kronecker(PauliZ, Identity),
+    "IX" = kronecker(Identity, PauliX),
+    "IY" = kronecker(Identity, PauliY),
+    "IZ" = kronecker(Identity, PauliZ),
+    "XX" = kronecker(PauliX, PauliX),
+    "YY" = kronecker(PauliY, PauliY),
+    "ZZ" = kronecker(PauliZ, PauliZ),
+    "XY" = kronecker(PauliX, PauliY),
+    "XZ" = kronecker(PauliX, PauliZ),
+    "YX" = kronecker(PauliY, PauliX),
+    "ZX" = kronecker(PauliZ, PauliX),
+    "YZ" = kronecker(PauliY, PauliZ),
+    "ZY" = kronecker(PauliZ, PauliY)
+  )
+  return(pauli_matrices)
+}
+```
+
+```{r esvqe, echo=TRUE, eval=TRUE}
+classify_global_GR_multi_qubit <- function(data_corr, data_enc,
+target, threshold_grid, max_iter = 2000,
+loss_fn = c("simple", "balanced", "penalized"), ncores = 2,
+num_hamiltonian_terms = 4,  shots = 1000,
+vlm, vlM, cdm, cdM, tbm, tbM, c4m, c4M) {
+
+    # Validacióm de parámetros
+    loss_fn <- match.arg(loss_fn)
+    feature_names <- names(data_corr)
+
+    # Aplicar create_pauli_matrices()
+    pauli_terms_available <- names(create_pauli_matrices())[-1]
+    # Excluye "II"
+
+    min_error <- Inf
+    best_threshold <- NULL
+    final_pred <- rep(0, length(target))
+    best_hamiltonian_terms <- NULL
+    # Inicializar para evitar errores si min_error no está actualizado
+
+    for (i in 1:max_iter) {
+
+    # 1. Seleccionar Hamiltoniano (Términos Pauli y Coeficientes)
+    selected_paulis <- sample(pauli_terms_available,
+    num_hamiltonian_terms, replace = FALSE)
+
+    P_terms <- list()
+    C_coeffs <- numeric(num_hamiltonian_terms)
+
+    for (k in 1:num_hamiltonian_terms) {
+      term <- selected_paulis[k]
+      feature_pair <- sample(feature_names, 2, replace = FALSE)
+      # Calcular correlación
+      coeff <- cor(data_corr[[feature_pair[1]]],
+      data_corr[[feature_pair[2]]],
+      use = "complete.obs")
+
+      P_terms[[k]] <- list(term = term,
+      feature_pair = feature_pair,
+      coefficient = coeff)
+      C_coeffs[k] <- coeff
+    }
+
+    # 2. Calcular Scores en Paralelo
+    scores <- unlist(mclapply(1:nrow(data_enc), function(j) {
+
+      # 2a: Codificar registro en ángulos
+      angles_df <- encode_record_multi(data_enc[j,],
+      vlm, vlM, cdm, cdM, tbm, tbM, c4m, c4M)
+
+      # 2b: Generar ansatz
+      qc_ansatz <- two_qubit_ansatz(angles_df$theta1_new,
+      angles_df$phi1_new, angles_df$theta2_new,
+      angles_df$phi2_new)
+
+      current_score <- 0
+
+      # 2c: Sumar valores esperados
+      for (k in 1:num_hamiltonian_terms) {
+        term <- selected_paulis[k]
+        coeff <- C_coeffs[k]
+
+        basis_changed_qc <- qc_ansatz
+
+        # --- Cambio de Base ---
+
+        # Qubit 0
+        if (substr(term, 1, 1) == "X") {
+          basis_changed_qc <- h.qc(basis_changed_qc, 0)
+          # Aplicar Hadamard para medición en X
+        } else if (substr(term, 1, 1) == "Y") {
+          basis_changed_qc <- sdag.qc(basis_changed_qc, 0)
+          # Aplicar S_dagger
+          basis_changed_qc <- h.qc(basis_changed_qc, 0)
+          # Aplicar Hadamard para medición en Y
+        }
+
+        # Qubit 1
+        if (substr(term, 2, 2) == "X") {
+          basis_changed_qc <-
+          h.qc(basis_changed_qc, 1)
+          # Aplicar Hadamard para medición en X
+        } else if (substr(term, 2, 2) == "Y") {
+          basis_changed_qc <-
+          sdag.qc(basis_changed_qc, 1) # Aplicar S_dagger
+          basis_changed_qc <- h.qc(basis_changed_qc, 1)
+          # Aplicar Hadamard para medición en Y
+        }
+
+        # Calcular valor esperado
+        term_expectation <- coeff *
+        two_qubit_pauli_expectation(basis_changed_qc, term,
+        shots)
+        current_score <- current_score + term_expectation
+      }
+
+      return(current_score)
+    }, mc.cores = ncores))
+
+    # 3. Evaluar umbrales
+    errors <- sapply(threshold_grid, function(th) {
+      pred <- ifelse(scores >= th, 1, 0)
+      TP <- sum(pred == 1 & target == 1)
+      TN <- sum(pred == 0 & target == 0)
+      FP <- sum(pred == 1 & target == 0)
+      FN <- sum(pred == 0 & target == 1)
+
+      if (loss_fn == "simple") {
+        return(mean(pred != target))
+      } else if (loss_fn == "balanced") {
+        # División por cero
+        sens <- ifelse(TP + FN > 0, TP / (TP + FN), 0)
+        spec <- ifelse(TN + FP > 0, TN / (TN + FP), 0)
+        return(1 - 0.5 * (sens + spec))
+      } else if (loss_fn == "penalized") {
+        return((2 * FN + FP) / length(target))
+      }
+    })
+
+    best_idx <- which.min(errors)
+    current_error <- errors[best_idx]
+
+    if (current_error < min_error) {
+      min_error <- current_error
+      best_threshold <- threshold_grid[best_idx]
+      best_hamiltonian_terms <- P_terms
+      final_pred <- ifelse(scores >= best_threshold, 1, 0)
+     }
+    }
+    return(list(
+    min_error = min_error,
+    best_hamiltonian_terms = best_hamiltonian_terms,
+    best_threshold = best_threshold,
+    predictions = final_pred,
+    loss_fn = loss_fn
+  ))
+
+}
+```
+
+Para el problema de TB:
+
+```{r esvqe_r, echo=TRUE, eval=FALSE}
+library(parallel)
+library(qvirus)
+qphen_data <- qphen
+target_data <- qphen_data$TB_1
+vlm <- min(qphen_data$vl_diff)
+vlM <- max(qphen_data$vl_diff)
+cdm <- min(qphen_data$cd_diff)
+cdM <- max(qphen_data$cd_diff)
+tbm <- min(qphen_data$nearest_payoff)
+tbM <- max(qphen_data$nearest_payoff)
+c4m <- min(qphen_data$GR_1)
+c4M <- max(qphen_data$GR_1)
+#c4m <- min(qphen_data$TB_1)
+#c4M <- max(qphen_data$TB_1)
+data_corr<-qphen_data[,-c(1,23)]
+#data_corr<-qphen_data[,-c(1,24)]
+data_enc<-data_corr
+threshold_grid <- seq(-1, 1, length.out = 1000)
+system.time({result <- classify_global_GR_multi_qubit(
+  data_corr = data_corr,
+  data_enc = data_enc,
+  target = target_data,
+  threshold_grid = threshold_grid,
+  max_iter = #2250
+    10,
+  loss_fn = "balanced",
+  ncores = #3
+    1,
+  num_hamiltonian_terms = 1, shots = #150
+    10,
+  vlm = vlm, vlM = vlM, cdm = cdm, cdM = cdM,
+  tbm = tbm, tbM = tbM, c4m = c4m, c4M = c4M
+)})
+result
+```
+
+<!-- ```{r acce, echo=TRUE, eval=TRUE} -->
+<!-- dyn.load("libhadamard_cuda.so") -->
+<!-- dyn.load("libcontrolled_gate_cuda.so") -->
+<!-- ``` -->
+
+<!-- ```{r acce2, echo=TRUE, eval=FALSE} -->
+<!-- nbits_benchmark <- 14 -->
+<!-- qubit_benchmark <- sample(0:(nbits_benchmark-1), 1) -->
+<!-- total <- bitwShiftL(1, nbits_benchmark) -->
+<!-- psi <- complex(real = c(1, rep(0, total - 1)), imaginary = rep(0, total)) -->
+<!-- gate <- as.complex(c(1/sqrt(2), 1/sqrt(2), 1/sqrt(2), -1/sqrt(2))) -->
+<!-- ``` -->
+
+<!-- ```{r acce3, echo=TRUE, eval=FALSE} -->
+<!-- apply_single_hadamard_h2_r_fast <- function() { -->
+<!--    qc_instance <- qc('benchmark_fast') -->
+<!--    qc_instance <- zeros.qc(qc_instance, nbits_benchmark) -->
+<!--    qc_instance <- h2.qc(qc_instance, qubit_benchmark) -->
+<!--    invisible(qc_instance) -->
+<!--  } -->
+<!-- system.time(apply_single_hadamard_h2_r_fast())[1] -->
+<!-- system.time({ -->
+<!--   psi_out <- .Call("apply1_cuda", psi, gate, -->
+<!--                    as.integer(nbits_benchmark), -->
+<!--                    as.integer(qubit_benchmark), -->
+<!--                    PACKAGE = "libhadamard_cuda") -->
+<!-- })[1] -->
+<!-- ``` -->
+
+<!-- ```{r vqe_cuda, echo=TRUE, eval=TRUE} -->
+<!-- two_qubit_ansatz_cuda <- function(theta1, phi1, theta2, phi2) { -->
+<!--   # Define tamaño del sistema -->
+<!--   n_bits <- 2 -->
+<!--   total <- bitwShiftL(1, n_bits) # Total de estados = 2^2 = 4 -->
+
+<!--   # Inicializar vector de estado a |00> (parte real 1 en índice 1, resto 0) -->
+<!--   psi_out <- complex( -->
+<!--     real = c(1, rep(0, total - 1)), -->
+<!--     imaginary = rep(0, total) -->
+<!--   ) -->
+
+<!--   # 1. Define Puertas de Rotación para Qubit 0 -->
+<!--   # RX(theta) = [[cos(t/2), -i*sin(t/2)], [-i*sin(t/2), cos(t/2)]] -->
+<!--   gate_rx_q0 <- matrix(c(cos(theta1/2), -1i*sin(theta1/2), -->
+<!--                          -1i*sin(theta1/2), cos(theta1/2)), 2, 2, byrow = TRUE) -->
+
+<!--   # RY(phi) = [[cos(p/2), -sin(p/2)], [sin(p/2), cos(p/2)]] -->
+<!--   gate_ry_q0 <- matrix(c(cos(phi1/2), -sin(phi1/2), -->
+<!--                          sin(phi1/2), cos(phi1/2)), 2, 2, byrow = TRUE) -->
+
+<!--   # 2. Define Puertas de Rotación para Qubit 1 -->
+<!--   gate_rx_q1 <- matrix(c(cos(theta2/2), -1i*sin(theta2/2), -->
+<!--                          -1i*sin(theta2/2), cos(theta2/2)), 2, 2, byrow = TRUE) -->
+
+<!--   gate_ry_q1 <- matrix(c(cos(phi2/2), -sin(phi2/2), -->
+<!--                          sin(phi2/2), cos(phi2/2)), 2, 2, byrow = TRUE) -->
+
+<!--   # 3. Define Puerta Pauli-X para CNOT -->
+<!--   gate_x <- matrix(c(0, 1, 1, 0), 2, 2, byrow = TRUE) -->
+
+<!--   # --- Aplicar Puertas via CUDA --- -->
+
+<!--   # Aplicar rotaciones a Qubit 0 -->
+<!--   psi_out <- .Call("apply1_cuda", psi_out, gate_rx_q0, -->
+<!--                    as.integer(n_bits), as.integer(0), -->
+<!--                    PACKAGE = "libhadamard_cuda") -->
+
+<!--   psi_out <- .Call("apply1_cuda", psi_out, gate_ry_q0, -->
+<!--                    as.integer(n_bits), as.integer(0), -->
+<!--                    PACKAGE = "libhadamard_cuda") -->
+
+<!--   # Aplicar rotaciones a Qubit 1 -->
+<!--   psi_out <- .Call("apply1_cuda", psi_out, gate_rx_q1, -->
+<!--                    as.integer(n_bits), as.integer(1), -->
+<!--                    PACKAGE = "libhadamard_cuda") -->
+
+<!--   psi_out <- .Call("apply1_cuda", psi_out, gate_ry_q1, -->
+<!--                    as.integer(n_bits), as.integer(1), -->
+<!--                    PACKAGE = "libhadamard_cuda") -->
+
+<!--   # Aplicar Entrelazamiento (CNOT): Control=0, Target=1 -->
+<!--   psi_out <- .Call("applyc_cuda", psi_out, gate_x, -->
+<!--                    as.integer(n_bits), -->
+<!--                    as.integer(0), # control -->
+<!--                    as.integer(1), # target -->
+<!--                    PACKAGE = "libcontrolled_gate_cuda") -->
+
+<!--   return(psi_out) -->
+<!-- } -->
+
+<!-- two_qubit_pauli_expectation_cuda <- function(psi_out, pauli_op_string, -->
+<!-- shots = 1000) { -->
+<!-- # psi1 <- psi_out -->
+<!-- probabilities <- abs(psi_out)**2 -->
+
+<!-- eigenvalues_list <- list( -->
+<!-- "II" = c(1, 1, 1, 1), -->
+<!-- "XI" = c(1, 1, -1, -1), -->
+<!-- "YI" = c(1, 1, -1, -1), -->
+<!-- "ZI" = c(1, 1, -1, -1), -->
+<!-- "IX" = c(1, -1, 1, -1), -->
+<!-- "IY" = c(1, -1, 1, -1), -->
+<!-- "IZ" = c(1, -1, 1, -1), -->
+<!-- "XX" = c(1, -1, -1, 1), -->
+<!-- "YY" = c(1, -1, -1, 1), -->
+<!-- "ZZ" = c(1, -1, -1, 1), -->
+<!-- "XY" = c(-1, 1, 1, -1), -->
+<!-- "XZ" = c(1, -1, -1, 1), -->
+<!-- "YX" = c(-1, 1, 1, -1), -->
+<!-- "ZX" = c(1, -1, -1, 1), -->
+<!-- "YZ" = c(-1, 1, 1, -1), -->
+<!-- "ZY" = c(-1, 1, 1, -1) -->
+<!-- ) -->
+<!-- eigenvalues <- eigenvalues_list[[pauli_op_string]] -->
+<!-- if (is.null(eigenvalues)) { -->
+<!-- stop("Invalid Pauli operator string.") -->
+<!-- } -->
+<!-- # Muestreo vectorizado y conteo -->
+<!-- outcomes <- sample(0:3, size = shots, replace = TRUE, -->
+<!-- prob = probabilities) -->
+<!-- counts <- table(factor(outcomes, levels = 0:3)) -->
+<!-- # Calcular valor esperado a partir de conteos y eigenvalores. -->
+<!-- expectation_value <- sum(eigenvalues * (counts / shots)) -->
+<!-- return(expectation_value) -->
+<!-- } -->
+
+<!-- classify_global_multi_qubit_cuda <- function( -->
+<!--   data_corr, data_enc, target, threshold_grid, -->
+<!--   max_iter = 2000, -->
+<!--   loss_fn = c("simple", "balanced", "penalized"), -->
+<!--   ncores = 2, -->
+<!--   num_hamiltonian_terms = 4, -->
+<!--   shots = 1000, -->
+<!--   vlm, vlM, cdm, cdM, tbm, tbM, c4m, c4M -->
+<!-- ) { -->
+
+<!--   # --- Define puertas faltantes para cambio de bases --- -->
+<!--   gate <- matrix(c(1, 1, 1, -1)/sqrt(2), 2, 2)         # Puerta Hadamard -->
+<!--   gate_sdag <- matrix(c(1, 0, 0, -1i), 2, 2)           # Puerta S-dagger -->
+
+<!--   # Validación de Parámetros -->
+<!--   loss_fn <- match.arg(loss_fn) -->
+<!--   feature_names <- names(data_corr) -->
+
+<!--   # Aplicar create_pauli_matrices() -->
+<!--   pauli_terms_available <- names(create_pauli_matrices())[-1] -->
+<!--   # excluye "II" -->
+
+<!--   min_error <- Inf -->
+<!--   best_threshold <- NULL -->
+<!--   final_pred <- rep(0, length(target)) -->
+<!--   best_hamiltonian_terms <- NULL -->
+
+<!--   for (i in 1:max_iter) { -->
+
+<!--     # 1. Seleccionar Términos de Hamiltoniano -->
+<!--     selected_paulis <- sample( -->
+<!--       pauli_terms_available, -->
+<!--       num_hamiltonian_terms, -->
+<!--       replace = FALSE -->
+<!--     ) -->
+
+<!--     P_terms <- vector("list", num_hamiltonian_terms) -->
+<!--     C_coeffs <- numeric(num_hamiltonian_terms) -->
+
+<!--     for (k in 1:num_hamiltonian_terms) { -->
+<!--       term <- selected_paulis[k] -->
+<!--       feature_pair <- sample(feature_names, 2, replace = FALSE) -->
+
+<!--       coeff <- cor( -->
+<!--         data_corr[[feature_pair[1]]], -->
+<!--         data_corr[[feature_pair[2]]], -->
+<!--         use = "complete.obs" -->
+<!--       ) -->
+
+<!--       P_terms[[k]] <- list( -->
+<!--         term = term, -->
+<!--         feature_pair = feature_pair, -->
+<!--         coefficient = coeff -->
+<!--       ) -->
+
+<!--       C_coeffs[k] <- coeff -->
+<!--     } -->
+
+<!--     # 2. Calcular scores en paralelo -->
+<!--     scores <- unlist( -->
+<!--       mclapply(1:nrow(data_enc), function(j) { -->
+
+<!--         # 2a. Codificar registro -->
+<!--         angles_df <- encode_record_multi( -->
+<!--           data_enc[j, ], -->
+<!--           vlm, vlM, cdm, cdM, tbm, tbM, c4m, c4M -->
+<!--         ) -->
+
+<!--         # 2b. Ansatz -->
+<!--         qc_ansatz <- two_qubit_ansatz_cuda( -->
+<!--           angles_df$theta1_new, -->
+<!--           angles_df$phi1_new, -->
+<!--           angles_df$theta2_new, -->
+<!--           angles_df$phi2_new -->
+<!--         ) -->
+
+<!--         current_score <- 0 -->
+
+<!--         # 2c. Valor Esperado del Hamiltoniano -->
+<!--         for (k in 1:num_hamiltonian_terms) { -->
+
+<!--           term <- selected_paulis[k] -->
+<!--           coeff <- C_coeffs[k] -->
+<!--           basis_changed_qc <- qc_ansatz -->
+
+<!--           # --- Cambio de Base qubit 0 --- -->
+<!--           if (substr(term, 1, 1) == "X") { -->
+<!--             basis_changed_qc <- .Call( -->
+<!--               "apply1_cuda", basis_changed_qc, gate, -->
+<!--               as.integer(2), as.integer(0), -->
+<!--               PACKAGE = "libhadamard_cuda" -->
+<!--             ) -->
+<!--           } else if (substr(term, 1, 1) == "Y") { -->
+<!--             basis_changed_qc <- .Call( -->
+<!--               "apply1_cuda", basis_changed_qc, gate_sdag, -->
+<!--               as.integer(2), as.integer(0), -->
+<!--               PACKAGE = "libhadamard_cuda" -->
+<!--             ) -->
+<!--             basis_changed_qc <- .Call( -->
+<!--               "apply1_cuda", basis_changed_qc, gate, -->
+<!--               as.integer(2), as.integer(0), -->
+<!--               PACKAGE = "libhadamard_cuda" -->
+<!--             ) -->
+<!--           } -->
+
+<!--           # --- Cambio de Base qubit 1 --- -->
+<!--           if (substr(term, 2, 2) == "X") { -->
+<!--             basis_changed_qc <- .Call( -->
+<!--               "apply1_cuda", basis_changed_qc, gate, -->
+<!--               as.integer(2), as.integer(1), -->
+<!--               PACKAGE = "libhadamard_cuda" -->
+<!--             ) -->
+<!--           } else if (substr(term, 2, 2) == "Y") { -->
+<!--             basis_changed_qc <- .Call( -->
+<!--               "apply1_cuda", basis_changed_qc, gate_sdag, -->
+<!--               as.integer(2), as.integer(1), -->
+<!--               PACKAGE = "libhadamard_cuda" -->
+<!--             ) -->
+<!--             basis_changed_qc <- .Call( -->
+<!--               "apply1_cuda", basis_changed_qc, gate, -->
+<!--               as.integer(2), as.integer(1), -->
+<!--               PACKAGE = "libhadamard_cuda" -->
+<!--             ) -->
+<!--           } -->
+
+<!--           term_expectation <- coeff * -->
+<!--             two_qubit_pauli_expectation_cuda( -->
+<!--               basis_changed_qc, term, shots -->
+<!--             ) -->
+
+<!--           current_score <- current_score + term_expectation -->
+<!--         } -->
+
+<!--         current_score -->
+<!--       }, mc.cores = ncores) -->
+<!--     ) -->
+
+<!--     # 3. Evaluación Umbral -->
+<!--     errors <- sapply(threshold_grid, function(th) { -->
+
+<!--       pred <- ifelse(scores >= th, 1, 0) -->
+
+<!--       TP <- sum(pred == 1 & target == 1) -->
+<!--       TN <- sum(pred == 0 & target == 0) -->
+<!--       FP <- sum(pred == 1 & target == 0) -->
+<!--       FN <- sum(pred == 0 & target == 1) -->
+
+<!--       if (loss_fn == "simple") { -->
+<!--         mean(pred != target) -->
+
+<!--       } else if (loss_fn == "balanced") { -->
+<!--         sens <- ifelse(TP + FN > 0, TP / (TP + FN), 0) -->
+<!--         spec <- ifelse(TN + FP > 0, TN / (TN + FP), 0) -->
+<!--         1 - 0.5 * (sens + spec) -->
+
+<!--       } else { -->
+<!--         (2 * FN + FP) / length(target) -->
+<!--       } -->
+<!--     }) -->
+
+<!--     best_idx <- which.min(errors) -->
+<!--     current_error <- errors[best_idx] -->
+
+<!--     if (current_error < min_error) { -->
+<!--       min_error <- current_error -->
+<!--       best_threshold <- threshold_grid[best_idx] -->
+<!--       best_hamiltonian_terms <- P_terms -->
+<!--       final_pred <- ifelse(scores >= best_threshold, 1, 0) -->
+<!--     } -->
+<!--   } -->
+
+<!--   list( -->
+<!--     min_error = min_error, -->
+<!--     best_hamiltonian_terms = best_hamiltonian_terms, -->
+<!--     best_threshold = best_threshold, -->
+<!--     predictions = final_pred, -->
+<!--     loss_fn = loss_fn -->
+<!--   ) -->
+<!-- } -->
+<!-- ``` -->
+
+<!-- ```{r vqe_cuda_impl, echo=TRUE, eval=TRUE} -->
+<!-- library(parallel) -->
+<!-- library(qvirus) -->
+<!-- qphen_data <- qphen -->
+<!-- target_data <- qphen_data$TB_1 -->
+<!-- vlm <- min(qphen_data$vl_diff) -->
+<!-- vlM <- max(qphen_data$vl_diff) -->
+<!-- cdm <- min(qphen_data$cd_diff) -->
+<!-- cdM <- max(qphen_data$cd_diff) -->
+<!-- tbm <- min(qphen_data$nearest_payoff) -->
+<!-- tbM <- max(qphen_data$nearest_payoff) -->
+<!-- c4m <- min(qphen_data$GR_1) -->
+<!-- c4M <- max(qphen_data$GR_1) -->
+<!-- #c4m <- min(qphen_data$TB_1) -->
+<!-- #c4M <- max(qphen_data$TB_1) -->
+<!-- data_corr<-qphen_data[,-c(1,23)] -->
+<!-- #data_corr<-qphen_data[,-c(1,24)] -->
+<!-- data_enc<-data_corr -->
+<!-- threshold_grid <- seq(-1, 1, length.out = 2000) -->
+<!-- system.time({result <- classify_global_multi_qubit_cuda( -->
+<!--   data_corr = data_corr, -->
+<!--   data_enc = data_enc, -->
+<!--   target = target_data, -->
+<!--   threshold_grid = threshold_grid, -->
+<!--   max_iter = 50000, -->
+<!--   loss_fn = "balanced", -->
+<!--   ncores = 12, -->
+<!--   num_hamiltonian_terms = 7, shots = 5500, -->
+<!--   vlm = vlm, vlM = vlM, cdm = cdm, cdM = cdM, -->
+<!--   tbm = tbm, tbM = tbM, c4m = c4m, c4M = c4M -->
+<!-- )})[1] -->
+<!-- result -->
+<!-- ``` -->
+
+<!-- ```{r vqe_cuda_dyn, echo=TRUE, eval=TRUE} -->
+<!-- dyn.load("libqgates_cuda.so") -->
+<!-- ``` -->
+
+<!-- ```{r vqe_cuda_3, echo=TRUE, eval=TRUE} -->
+<!-- three_qubit_ansatz_cuda <- function(params_df) { -->
+<!--   # Concatenate params into a single numeric vector -->
+<!--   params_vec <- as.numeric(c( -->
+<!--     params_df$theta1, params_df$phi1,  -->
+<!--     params_df$theta2, params_df$phi2,  -->
+<!--     params_df$theta3, params_df$phi3 -->
+<!--   )) -->
+
+<!--   # Single GPU call for the entire circuit -->
+<!--   psi_out <- .Call("apply_full_ansatz_fused_cuda",  -->
+<!--                    params_vec,  -->
+<!--                    as.integer(3),  -->
+<!--                    PACKAGE="libqgates_cuda") -->
+
+<!--   return(psi_out) -->
+<!-- } -->
+
+<!-- normalize_angle <- function(val, range_vec, scale_factor = 2 * pi) { -->
+<!--   # range_vec should be c(min_val, max_val) -->
+<!--   min_v <- range_vec[1] -->
+<!--   max_v <- range_vec[2] -->
+
+<!--   # Avoid division by zero if max == min -->
+<!--   if (max_v == min_v) { -->
+<!--     return(0)  -->
+<!--   } -->
+
+<!--   # Clamp value to range to avoid out-of-bounds angles -->
+<!--   val_clamped <- max(min(val, max_v), min_v) -->
+
+<!--   # Min-Max Scaling -> Angle -->
+<!--   angle <- ((val_clamped - min_v) / (max_v - min_v)) * scale_factor -->
+
+<!--   return(angle) -->
+<!-- } -->
+
+<!-- encode_immunometabolic_record <- function(record, ranges) { -->
+
+<!--   theta1 <- normalize_angle(record[1], ranges[1:2]) -->
+<!--   phi1   <- normalize_angle(record[2], ranges[3:4]) -->
+
+<!--   theta2 <- normalize_angle(record[3], ranges[5:6])  -->
+<!--   phi2   <- normalize_angle(record[4], ranges[7:8]) -->
+
+<!--   theta3 <- normalize_angle(record[5], ranges[9:10]) -->
+<!--   phi3   <- normalize_angle(record[6], ranges[11:12]) -->
+
+<!--   return(data.frame(theta1, phi1, theta2, phi2, theta3, phi3)) -->
+<!-- } -->
+
+<!-- generate_3q_eigenvalues <- function(pauli_string) { -->
+<!--   # 1. Split the Pauli string (e.g., "ZIX") into individual characters -->
+<!--   chars <- strsplit(pauli_string, "")[[1]] -->
+
+<!--   if (length(chars) != 3) { -->
+<!--     stop("Error: Pauli string must be exactly 3 characters long for a 3-qubit system.") -->
+<!--   } -->
+
+<!--   # 2. Define eigenvalues for single-qubit operators in the measurement basis -->
+<!--   # I -> Always +1 -->
+<!--   # X, Y, Z -> +1 for state |0>, -1 for state |1>  -->
+<!--   # (Note: X and Y assume prior basis rotation in the ansatz step) -->
+<!--   eig_map <- list( -->
+<!--     "I" = c(1, 1), -->
+<!--     "X" = c(1, -1), -->
+<!--     "Y" = c(1, -1), -->
+<!--     "Z" = c(1, -1) -->
+<!--   ) -->
+
+<!--   # 3. Retrieve eigenvalues for each qubit position -->
+<!--   # Assuming Pauli string order matches qubit order q0, q1, q2 -->
+<!--   e_q0 <- eig_map[[chars[1]]] -->
+<!--   e_q1 <- eig_map[[chars[2]]] -->
+<!--   e_q2 <- eig_map[[chars[3]]] -->
+
+<!--   # 4. Compute the Tensor Product (Kronecker Product) -->
+<!--   # This expands the individual eigenvalues into the full 8-state diagonal -->
+<!--   # Order: q0 (x) q1 (x) q2 -->
+<!--   eigenvalues <- kronecker(e_q0, kronecker(e_q1, e_q2)) -->
+
+<!--   return(eigenvalues) -->
+<!-- } -->
+
+<!-- three_qubit_pauli_expectation_cuda <- function(psi_out, pauli_string, shots = 1000) { -->
+<!--   probabilities <- abs(psi_out)^2 -->
+
+<!--   # Eigenvalues for 3-qubit operators (8 states) -->
+<!--   # Example: ZZI eigenvalues = kronecker(Z, kronecker(Z, I)) -->
+<!--   # This can be generated dynamically or looked up from a 64-item list -->
+<!--   eigenvalues <- generate_3q_eigenvalues(pauli_string) -->
+
+<!--   outcomes <- sample(0:7, size = shots, replace = TRUE, prob = probabilities) -->
+<!--   counts <- table(factor(outcomes, levels = 0:7)) -->
+
+<!--   expectation_value <- sum(eigenvalues * (counts / shots)) -->
+<!--   return(expectation_value) -->
+<!-- } -->
+
+<!-- optimize_threshold_grid <- function(scores, target, threshold_grid, loss_fn) { -->
+<!--   # Initialize tracking variables -->
+<!--   best_metric <- -Inf -->
+<!--   best_threshold <- NA -->
+<!--   best_results <- list() -->
+
+<!--   # Ensure target is a factor for classification metrics -->
+<!--   target_factor <- as.factor(target) -->
+
+<!--   for (threshold in threshold_grid) { -->
+<!--     # Apply binary classification based on current threshold -->
+<!--     predictions <- ifelse(scores >= threshold, 1, 0) -->
+<!--     pred_factor <- factor(predictions, levels = c(0, 1)) -->
+
+<!--     # Calculate confusion matrix components -->
+<!--     tp <- sum(predictions == 1 & target == 1) -->
+<!--     tn <- sum(predictions == 0 & target == 0) -->
+<!--     fp <- sum(predictions == 1 & target == 0) -->
+<!--     fn <- sum(predictions == 0 & target == 1) -->
+
+<!--     # Calculate Sensitivity and Specificity -->
+<!--     sensitivity <- tp / (tp + fn) -->
+<!--     specificity <- tn / (tn + fp) -->
+
+<!--     # Handle NAs in cases of zero denominators -->
+<!--     sensitivity <- ifelse(is.na(sensitivity), 0, sensitivity) -->
+<!--     specificity <- ifelse(is.na(specificity), 0, specificity) -->
+
+<!--     # Selection logic based on the chosen loss function -->
+<!--     current_metric <- switch(loss_fn, -->
+<!--       "simple"   = (tp + tn) / length(target), # Standard Accuracy -->
+<!--       "balanced" = (sensitivity + specificity) / 2, # Balanced Accuracy -->
+<!--       "penalized" = { -->
+<!--         # Custom logic: weighted more heavily towards sensitivity to avoid missing TB cases -->
+<!--         (0.7 * sensitivity) + (0.3 * specificity) -->
+<!--       } -->
+<!--     ) -->
+
+<!--     # Update best metrics if improvement is found -->
+<!--     if (current_metric > best_metric) { -->
+<!--       best_metric <- current_metric -->
+<!--       best_threshold <- threshold -->
+<!--       best_results <- list( -->
+<!--         threshold = threshold, -->
+<!--         balanced_acc = (sensitivity + specificity) / 2, -->
+<!--         sensitivity = sensitivity, -->
+<!--         specificity = specificity, -->
+<!--         tp = tp, tn = tn, fp = fp, fn = fn -->
+<!--       ) -->
+<!--     } -->
+<!--   } -->
+
+<!--   return(best_results) -->
+<!-- } -->
+
+<!-- classify_global_multi_qubit_cuda_3q_optimized <- function( -->
+<!--   data_corr,  -->
+<!--   data_enc,  -->
+<!--   target,  -->
+<!--   threshold_grid = seq(-0.8, 0.8, by = 0.05), -->
+<!--   max_iter = 2000, -->
+<!--   loss_fn = c("simple", "balanced", "penalized"), -->
+<!--   num_hamiltonian_terms = 4, -->
+<!--   shots = 1000, -->
+<!--   ranges -->
+<!-- ) { -->
+<!--   loss_fn <- match.arg(loss_fn) -->
+<!--   feature_names <- colnames(data_corr) -->
+<!--   num_patients <- nrow(data_enc) -->
+
+<!--   # Pre-calculation of rotation angles (CPU side) -->
+<!--   cat("Pre-calculating rotation angles...\n") -->
+<!--   precalc_angles <- do.call(rbind, lapply(1:num_patients, function(j) { -->
+<!--     as.numeric(encode_immunometabolic_record(data_enc[j, ], ranges)) -->
+<!--   })) -->
+
+<!--   # Prepare Pauli Strings -->
+<!--   pauli_chars <- c("I", "X", "Y", "Z") -->
+<!--   pauli_terms_available <- apply(expand.grid(pauli_chars, pauli_chars, pauli_chars), 1, paste, collapse="") -->
+<!--   pauli_terms_available <- pauli_terms_available[pauli_terms_available != "III"] -->
+
+<!--   # Tracking best model -->
+<!--   best_global_metrics <- list(balanced_acc = -Inf) -->
+<!--   best_hamiltonian_terms <- NULL -->
+
+<!--   for (i in 1:max_iter) { -->
+
+<!--     # --- 1. Structured Hamiltonian Construction --- -->
+<!--     # We create a list that mimics your former P_terms structure -->
+<!--     P_terms <- vector("list", num_hamiltonian_terms) -->
+<!--     selected_paulis <- sample(pauli_terms_available, num_hamiltonian_terms, replace = FALSE) -->
+<!--     C_coeffs <- numeric(num_hamiltonian_terms) -->
+
+<!--     for (k in 1:num_hamiltonian_terms) { -->
+<!--       term <- selected_paulis[k] -->
+<!--       feature_pair <- sample(feature_names, 2, replace = FALSE) -->
+
+<!--       coeff <- cor(data_corr[[feature_pair[1]]],  -->
+<!--                    data_corr[[feature_pair[2]]],  -->
+<!--                    use = "complete.obs") -->
+
+<!--       # If correlation is NA, use a small random noise to keep the term active -->
+<!--       coeff <- ifelse(is.na(coeff), runif(1, -0.1, 0.1), coeff) -->
+
+<!--       P_terms[[k]] <- list( -->
+<!--         term = term, -->
+<!--         feature_pair = feature_pair, -->
+<!--         coefficient = coeff -->
+<!--       ) -->
+<!--       C_coeffs[k] <- coeff -->
+<!--     } -->
+
+<!--     # --- 2. CUDA Scoring (Vectorized on GPU) --- -->
+<!--     scores <- unlist(lapply(1:num_patients, function(j) { -->
+<!--       # Fused Ansatz -->
+<!--       psi <- .Call("apply_full_ansatz_fused_cuda",  -->
+<!--                    precalc_angles[j, ],  -->
+<!--                    as.integer(3),  -->
+<!--                    PACKAGE="libqgates_cuda") -->
+
+<!--       # Batched Measurement (calculates sum(coeff_k * <P_k>) on GPU) -->
+<!--       patient_energy <- .Call("compute_hamiltonian_expectation_cuda",  -->
+<!--                                psi,  -->
+<!--                                selected_paulis,  -->
+<!--                                C_coeffs,  -->
+<!--                                as.integer(shots),  -->
+<!--                                PACKAGE = "libqgates_cuda") -->
+<!--       return(patient_energy) -->
+<!--     })) -->
+
+<!--     # --- 3. Evaluation --- -->
+<!--     current_metrics <- optimize_threshold_grid(scores, target, threshold_grid, loss_fn) -->
+
+<!--     # --- 4. Store Best Results --- -->
+<!--     if (current_metrics$balanced_acc > best_global_metrics$balanced_acc) { -->
+<!--       best_global_metrics <- current_metrics -->
+<!--       best_global_metrics$iteration <- i -->
+<!--       best_hamiltonian_terms <- P_terms  # The crucial mapping update -->
+
+<!--       cat(sprintf("\nIter %d | New Best B-Acc: %.4f | Hamiltonian: %s",  -->
+<!--                   i, best_global_metrics$balanced_acc,  -->
+<!--                   paste(selected_paulis, collapse=", "))) -->
+<!--     } -->
+
+<!--     if (i %% 50 == 0) cat(".") -->
+<!--   } -->
+
+<!--   return(list( -->
+<!--     metrics = best_global_metrics, -->
+<!--     best_hamiltonian_terms = best_hamiltonian_terms -->
+<!--   )) -->
+<!-- } -->
+<!-- ``` -->
+
