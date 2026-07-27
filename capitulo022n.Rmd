@@ -247,10 +247,9 @@ La Tabla \ref{tab:tablarev} presenta la comparacion entre los 176 pacientes incl
 en el analisis y la base de datos original de 213 con 37 registros excluidos por insuficiencia de datos longitudinales. Los grupos
 *Incluido* y *Excluido* no mostraron diferencias estadisticamente significativas ($p > 0.05$)
 en los recuentos basales de CD4 ni en la carga viral basal, segun las pruebas de
-Mann-Whitney y Kolmogorov-Smirnov, lo que es consistente con los resultados reportados en
-la Tabla  para las variables de desenlace principal.
+Mann-Whitney y Kolmogorov-Smirnov.
 
-La unica diferencia estructural esperada entre grupos es el numero de observaciones longitudinales disponibles: las observaciones excluido contienen pacientes con una sola medicion registrada, lo que impide el cálculo de las diferencias temporales requeridas por el modelo de competencia fenotipica. Esta exclusion refleja una limitacion del diseño de seguimiento —no necesariamente del estado clinico del paciente— y es la unica fuente de sesgo potencial reconocida en .
+La unica diferencia estructural esperada entre grupos es el numero de observaciones longitudinales disponibles: las observaciones excluidas contienen pacientes con una sola medicion registrada, lo que impide el cálculo de las diferencias temporales requeridas por el modelo de competencia fenotipica. Esta exclusion refleja una limitacion del diseño de seguimiento —no necesariamente del estado clinico del paciente— y es la unica fuente de sesgo potencial.
 
 ```{r n-obs-distribucion, eval=TRUE, echo=FALSE, fig.height=3, fig.width=6, message=FALSE, warning=FALSE, fig.cap="Distribución de la frecuencia de registros longitudinales de linfocitos T CD4 por grupo de estudio. El histograma muestra la disparidad en la cantidad de mediciones disponibles entre los pacientes incluidos en el análisis (que permiten el cálculo de dinámicas temporales) y los excluidos por presentar un registro único."}
 library(ggplot2)

@@ -1,6 +1,6 @@
 ---
 output:
-  pdf_document:
+  bookdown::pdf_document2:
     keep_tex: yes
     number_sections: yes
     citation_package: natbib  # comentado usa: pandoc-citeproc
@@ -291,11 +291,115 @@ A partir de estos avances, el grupo de Roosan demostró además el poder de un m
 
 ## Planteamiento del Problema
 
-La falta de datos clínicos completos en la atención médica de PLWH dificulta la toma de decisiones médicas fundamentadas, lo que puede llevar a diagnósticos incompletos y tratamientos inadecuados. La medición precisa de linfocitos T CD4 y la carga viral es esencial para guiar las decisiones clínicas. Por lo tanto, es necesario desarrollar modelos que permitan la estimación de valores faltantes y la mejora de la precisión de las evaluaciones clínicas. Los algoritmos de clasificación cuántica ofrecen una alternativa prometedora a los enfoques clásicos, ya que pueden manejar problemas de optimización y aprendizaje de manera más eficiente.    
+La falta de datos clínicos completos en la atención médica de PLWH dificulta la toma de decisiones médicas fundamentadas, lo que puede llevar a diagnósticos incompletos y tratamientos inadecuados. La medición precisa de linfocitos T CD4 y la carga viral es esencial para guiar las decisiones clínicas. Por lo tanto, es necesario desarrollar modelos que permitan la estimación de valores faltantes y la mejora de la precisión de las evaluaciones clínicas. Los algoritmos de clasificación cuántica ofrecen una alternativa prometedora a los enfoques clásicos, ya que pueden manejar problemas de optimización y aprendizaje de manera más eficiente.  
+
+En la cohorte de PLWH analizada en esta tesis, con $n=213$ y calculando NAs/213 por periodo, muestra que el panorama es más severo de lo que una cohorte con datos faltantes sugiere habitualmente en la literatura, como se ilustra en la Tabla \ref{tab:cdcd}. En promedio, se cuenta con 80.8\% (CD4) y 81.9\% (CV) de faltantes por periodo. Solo 2-3 de 17 periodos bajan de 50%. 12 de 17 periodos (70.6\%) superan el 80% en ambos marcadores. Y 8 de 17 periodos por marcador tienen n válido $\leq 8$ (incluyendo dos con n=1 y varios con n=2).
+
+
+```{r cdcd, eval=TRUE, echo=FALSE, tab.cap="Resumen de porcentajes de faltantes y recuentos válidos para CD4 y carga viral."}
+library(dplyr)
+library(tidyr)
+library(knitr)
+library(kableExtra)
+library(qvirus)
+
+df_faltantes <- data.frame(
+  Periodo = c("2018_1", "2018_2", "2019_1", "2019_2", "2020_1", 
+              "2021_1", "2021_2", "2021_3", "2022_1", "2022_2", 
+              "2022_3", "2023_1", "2023_2", "2023_3", "2024_1", 
+              "2024_2", "2024_3"),
+  CD4_Porc_Falt = c("99.1%", "99.5%", "99.1%", "99.1%", "82.2%", 
+                    "85.4%", "60.6%", "99.1%", "82.2%", "38.0%", 
+                    "96.2%", "96.2%", "72.8%", "26.8%", "47.9%", 
+                    "91.5%", "97.2%"),
+  CD4_N_Valido = c(29, 19, 29, 29, 38, 
+                   31, 84, 2, 38, 132, 
+                   8, 8, 58, 156, 111, 
+                   18, 6),
+  CV_Porc_Falt = c("99.1%", "99.5%", "99.1%", "99.1%", "82.2%", 
+                   "86.4%", "63.8%", "99.1%", "83.1%", "42.3%", 
+                   "98.1%", "97.7%", "72.3%", "29.6%", "52.1%", 
+                   "91.1%", "98.6%"),
+  CV_N_Valido = c(29, 19, 29, 29, 38, 
+                  29, 77, 2, 36, 123, 
+                  4, 5, 59, 150, 102, 
+                  19, 3))
+
+knitr::kable(df_faltantes,
+  format = "latex",
+  booktabs = TRUE,col.names = c("Periodo", "% Falt. CD4", "N Válido CD4", "% Falt. CV", "N Válido CV"),align = "c"
+)
+```
+
+La literatura sobre imputación de datos faltantes en cohortes clínicas de VIH converge en tres
+familias de métodos, cada una con limitaciones documentadas que resultan directamente
+relevantes para los registros longitudinales de CD4 y carga viral analizados en este trabajo.
+
+La imputación múltiple por ecuaciones encadenadas (MICE) es el enfoque más establecido
+\citep{jakobsen2017}. \citet{jakobsen2017} señalan que el análisis de casos completos solo es
+defendible con menos del 5\% de valores faltantes, y que proporciones superiores al 40\% sobre
+variables importantes reducen los resultados a un carácter meramente generador de hipótesis.
+\citet{brummel2022} aplicaron MICE mediante un modelo mixto lineal longitudinal (intercepto y
+pendiente aleatorios por edad y esquema antirretroviral) para imputar carga viral en la cohorte
+pediátrica PHACS-AMP, recurriendo a su vez a ecuaciones encadenadas para el conteo de CD4 como
+covariable auxiliar; su estudio de simulación muestra que el sesgo bajo MCAR y MAR se reduce
+prácticamente a cero con un modelo de imputación correctamente especificado, pero que bajo MNAR
+el sesgo persiste incluso con dicho modelo (por ejemplo, $-62.4\%$ para la edad de carga viral
+máxima usando solo datos observados, frente a $7.9\%$ con el modelo correcto). En un contexto
+distinto, \citet{mendoza2024} compararon MICE con Hmisc, Amelia y missForest para predecir
+estado serológico de VIH en Uganda, encontrando que las imputaciones por MICE y Hmisc produjeron
+mayor sensibilidad y exactitud predictiva que missForest, con menor variabilidad entre corridas.
+
+Los métodos basados en árboles (missForest, y por extensión Hmisc/Amelia en su comparación con
+MICE) ilustran una disociación importante entre precisión de imputación y utilidad del análisis
+posterior. \citet{mendoza2024} muestran que missForest generó los valores más cercanos a los
+observados (menor NRMSE), pero esto no se tradujo en mejores modelos predictivos: el mejor
+desempeño en exactitud y sensibilidad correspondió a MICE y Hmisc. \citet{dong2021} confirman
+además que el costo computacional de missForest escala de forma prohibitiva con el tamaño de
+muestra (1300 minutos para $n=50\,000$, frente a 32 minutos de una red generativa antagónica).
+
+Las redes generativas antagónicas de imputación (GAIN) muestran mejor desempeño que MICE y
+missForest cuando la tasa de valores faltantes es alta y el tamaño de muestra es grande
+\citep{dong2021}: en datasets clínicos de 50\,000 y 10\,000 casos completos, GAIN superó a
+missForest específicamente al 50\% de datos faltantes y para variables sesgadas o
+categóricas desbalanceadas. Sin embargo, los propios autores acotan dos límites relevantes para
+esta tesis: (i) no simularon tasas de valores faltantes superiores al 50\%, señalando que "algunos investigadores han sugerido que una tasa de valores faltantes superior al 50\% no es
+aceptable para estudios clínicos"; y (ii) su evaluación se restringió a datos transversales, de
+modo que sus resultados "pueden no ser generalizables a problemas de datos faltantes en
+estudios longitudinales con observaciones repetidas" \citep{dong2021}.
+
+Un cuarto problema, específico de la carga viral, es la censura por límite de detección: los
+valores registrados por debajo del umbral del ensayo no son mediciones sino códigos de censura,
+y su sustitución simple por el límite de detección o su mitad sesga tanto las estimaciones como
+sus errores estándar \citep{soret2018}. \citeauthor{soret2018} desarrollan un estimador
+Buckley-James con regularización Lasso para carga viral censurada por la izquierda en presencia
+de predictores de alta dimensión, mostrando que este enfoque supera a la imputación simple; no
+obstante, documentan que el algoritmo exhibe comportamiento oscilante en el 82.5\% y el 95.0\%
+de las réplicas bajo tasas de censura del 50\% y 70\% respectivamente, es decir, que incluso el
+método diseñado específicamente para este problema pierde estabilidad numérica antes de alcanzar
+los niveles de censura observados en los periodos más tempranos de carga viral.
+
+Al contrastar estos techos con los datos de la cohorte, el vacío se hace explícito. El límite
+más permisivo reportado en los cinco estudios revisados --- 60\% en \citet{mendoza2024}, con
+inestabilidad de convergencia ya documentada desde el 50\% por \citet{soret2018}, y una
+disponibilidad mínima del 18\% (82\% de datos faltantes) en el corte etario más desfavorable de
+la cohorte pediátrica real de \citet{brummel2022} --- es superado por 12 de los 17 periodos
+tanto de CD4 como de carga viral en esta cohorte, con ocho periodos por marcador cuyo número de
+observaciones válidas es igual o inferior a ocho. Ninguno de los cuatro métodos revisados fue
+validado, ni siquiera en su versión más favorable a datos faltantes extremos, en este régimen.
+
+Además se comparte un supuesto estructural común: la imputación es tratada como la estimación de un modelo condicional o la minimización de una función de pérdida escalar (NRMSE, PFC, error cuadrático de predicción, verosimilitud) sobre cada variable o desenlace por
+separado --- incluso en GAIN, donde el componente "antagónico" es una heurística de entrenamiento (generador contra discriminador) y no una modelización explícita de la interacción biológica entre CD4 y carga viral como procesos que compiten por un mismo desenlace
+inmunológico. Frente a este vacío, el marco de teoría de juegos cuántica con VQE inverso propuesto en esta tesis no se plantea como sustituto directo de MICE, missForest o GAIN, sino como una perspectiva complementaria: en lugar de imputar CD4 y carga viral como objetivos
+separados dentro del mismo esquema de ecuaciones encadenadas, ambos marcadores se modelan como
+estrategias interdependientes de un juego cuyo equilibrio se estima variacionalmente, sin exigir
+la reconstrucción completa de la rejilla temporal de 17 sub-periodos por paciente. Esta reformulación no elimina el problema de los valores faltantes, pero desplaza la
+pregunta de "cómo imputar una columna con 80--99\% de valores faltantes" a "qué estrategia de equilibrio es consistente con la información parcial disponible en ambos marcadores conjuntamente".
+
 
 ## Justificación
 
-Esta investigación se centra en la evaluación de algoritmos de clasificación cuántica en comparación con los clásicos en el análisis de datos clínicos del VIH. Se observa que los enfoques cuánticos mejoran la precisión, estabilidad y escalabilidad de los modelos de clasificación, contribuyendo al desarrollo de herramientas computacionales avanzadas para la medicina personalizada.
+Esta investigación se centra en la evaluación de algoritmos de clasificación cuántica en comparación con los clásicos en el análisis de datos clínicos del VIH. Se espera que los enfoques cuánticos ofrezcan ventajas que mejoren la precisión, estabilidad y escalabilidad de los modelos de clasificación, contribuyendo al desarrollo de herramientas computacionales avanzadas para la medicina personalizada.
 
 ## Objetivos
 
@@ -307,9 +411,7 @@ Objetivo General: Desarrollar una metodología de análisis de datos clínicos d
 
 Los objetivos específicos de la investigación son:
 
-  * Revisión de la literatura científica sobre los algoritmos de clasificación implementables en computación cuántica, con énfasis en técnicas variacionales.
-
-  * Identificación de algoritmos relevantes para el análisis de datos biomédicos, considerando métodos bioinspirados.
+  * Identificar y comparar los algoritmos de clasificación cuántica más relevantes en la literatura (2019-2026) mediante revisión sistemática, con criterio de selección PICOS documentado.
 
   * Selección de conjuntos de datos adecuados para la evaluación de los algoritmos de clasificación, con énfasis en datos clínicos de VIH.
 
