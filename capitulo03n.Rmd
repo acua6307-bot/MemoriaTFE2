@@ -24,392 +24,6 @@ source("cabecera_chunk_inicio.R")
 # Resultados
 
 
-## Estadística Descriptiva de la Cohorte Clínica
-
-```{r cd3, eval=TRUE, echo=FALSE, tab.cap="Resumen estadístico de recuentos de linfocitos T CD4. \\label{tab:cd3}"}
-library(dplyr)
-library(tidyr)
-library(knitr)
-library(kableExtra)
-library(qvirus)
-data("cd_3") 
-data("vl_3")
-cd_3_long <- cd_3 %>%
-  pivot_longer(cols = starts_with("cd_"), names_to = "period", values_to = "cd4") 
-
-summary_table <- cd_3_long %>%
-  group_by(period) %>%
-  summarise(
-    Min = min(cd4, na.rm = TRUE),
-    Q1 = quantile(cd4, 0.25, na.rm = TRUE),
-    Median = median(cd4, na.rm = TRUE),
-    Mean = mean(cd4, na.rm = TRUE),
-    Q3 = quantile(cd4, 0.75, na.rm = TRUE),
-    Max = max(cd4, na.rm = TRUE),
-    NAs = sum(is.na(cd4)),
-    .groups = "drop"
-  )
-# 
-# kable(summary_table, digits = 1) %>%
-#   kable_styling(latex_options = "scale_down")
-
-df_cd4 <- data.frame(
-  Statistic = c("Min", "Q1", "Median", "Mean", "Q3", "Max", "NAs"),
-  cd_2018_1 = c(498, 602.5, 707.0, 707.0, 811.5, 916, 174),
-  cd_2018_2 = c(498, 498.0, 498.0, 498.0, 498.0, 498, 175),
-  cd_2019_1 = c(251, 397.8, 544.5, 544.5, 691.2, 838, 174),
-  cd_2019_2 = c(362, 373.5, 385.0, 385.0, 396.5, 408, 174),
-  cd_2020_1 = c(48, 335.5, 486.0, 489.2, 647.2, 971, 140),
-  cd_2021_1 = c(26, 187.0, 468.0, 500.2, 721.8, 1328, 146),
-  cd_2021_2 = c(8, 290.5, 459.0, 470.8, 586.5, 1485, 93),
-  cd_2021_3 = c(43, 115.8, 188.5, 188.5, 261.2, 334, 174),
-  cd_2022_1 = c(14, 197.0, 359.5, 389.5, 499.2, 917, 138),
-  cd_2022_2 = c(28, 245.0, 417.0, 445.8, 602.0, 1185, 47),
-  cd_2022_3 = c(49, 85.0, 121.0, 130.0, 170.5, 220, 173),
-  cd_2023_1 = c(47, 92.5, 340.0, 365.3, 537.5, 910, 169),
-  cd_2023_2 = c(32, 223.5, 341.5, 405.5, 552.0, 1035, 122),
-  cd_2023_3 = c(10, 286.0, 453.0, 478.6, 652.0, 1124, 23),
-  cd_2024_1 = c(53, 349.0, 496.0, 503.5, 627.0, 1240, 69),
-  cd_2024_2 = c(77, 236.5, 458.0, 466.4, 594.0, 1176, 164),
-  cd_2024_3 = c(482, 482.0, 482.0, 482.0, 482.0, 482, 175)
-)
-
-# knitr::kable(df_cd4,
-#              format = "latex",
-#              booktabs = TRUE,
-#              digits = 1,
-#              caption = "Resumen estadístico de recuentos de linfocitos T CD4.")
-
-df_cd4_t <- data.frame(
-  Period = c("cd_2018_1","cd_2018_2","cd_2019_1","cd_2019_2","cd_2020_1",
-             "cd_2021_1","cd_2021_2","cd_2021_3","cd_2022_1","cd_2022_2",
-             "cd_2022_3","cd_2023_1","cd_2023_2","cd_2023_3",
-             "cd_2024_1","cd_2024_2","cd_2024_3"),
-  Min = c(498,498,251,362,48,26,8,43,14,28,49,47,32,10,53,77,482),
-  Q1 = c(602.5,498.0,397.8,373.5,335.5,187.0,290.5,115.8,197.0,245.0,85.0,92.5,223.5,286.0,349.0,236.5,482.0),
-  Median = c(707.0,498.0,544.5,385.0,486.0,468.0,459.0,188.5,359.5,417.0,121.0,340.0,341.5,453.0,496.0,458.0,482.0),
-  Mean = c(707.0,498.0,544.5,385.0,489.2,500.2,470.8,188.5,389.5,445.8,130.0,365.3,405.5,478.6,503.5,466.4,482.0),
-  Q3 = c(811.5,498.0,691.2,396.5,647.2,721.8,586.5,261.2,499.2,602.0,170.5,537.5,552.0,652.0,627.0,594.0,482.0),
-  Max = c(916,498,838,408,971,1328,1485,334,917,1185,220,910,1035,1124,1240,1176,482),
-  NAs = c(174,175,174,174,140,146,93,174,138,47,173,169,122,23,69,164,175)
-)
-
-knitr::kable(df_cd4_t,
-             format = "latex",
-             booktabs = TRUE,
-             digits = 1#,
-             #caption = "Resumen estadístico de CD4."
-             )
-```
-
-Los registros de 2018 muestran niveles de CD4 relativamente altos, con un promedio de 707 células/µL. En 2019, aunque se observa un aumento en los niveles de CD4 en comparación con 2018, los valores varían más, con registros que oscilan entre 251 y 838 células/µL, lo que indica una heterogeneidad en el estado inmunitario de los pacientes. En 2020, se produjo una disminución significativa en los recuentos de CD4, con un mínimo de 48 y un promedio de 489 células/µL. En 2021, los registros fueron altamente variables, con niveles de CD4 extremadamente bajos en ciertos casos (mínimo de 8) y otros alcanzando hasta 1485 células/µL. Para 2022, los niveles de CD4 muestran una ligera recuperación, aunque con un amplio rango, manteniendo el promedio alrededor de 389.5 células/µL. En 2023, la tendencia positiva persiste, con promedios que alcanzan 365.3, 405.5 y 478.6 células/µL en los diferentes registros. Finalmente, en 2024, los valores de CD4 muestran un promedio de 503.5 células/µL, con algunos registros estables (482 células/µL). Esto sugiere que, al menos en algunos pacientes, los niveles de CD4 se han mantenido o mejorado, aunque persiste una cantidad considerable de datos faltantes. La Tabla \ref{tab:cd3} y la Tabla \ref{tab:vl3} presentan los resúmenes estadísticos de estas bases de datos.
-
-
-
-
-<!-- ```{r mex2, eval=FALSE, echo=TRUE} -->
-<!-- data("vl_3") |> -->
-<!--   summary() -->
-<!-- ``` -->
-
-
-```{r vl3, eval=TRUE, echo=FALSE, tab.cap="Resumen estadístico de cargas virales. \\label{tab:vl3}"}
-vl_3_long <- vl_3 %>%
-  pivot_longer(cols = starts_with("vl_"), names_to = "period", values_to = "vl4") 
-
-summary_table <- vl_3_long %>%
-  group_by(period) %>%
-  summarise(
-    Min = min(vl4, na.rm = TRUE),
-    Q1 = quantile(vl4, 0.25, na.rm = TRUE),
-    Median = median(vl4, na.rm = TRUE),
-    Mean = mean(vl4, na.rm = TRUE),
-    Q3 = quantile(vl4, 0.75, na.rm = TRUE),
-    Max = max(vl4, na.rm = TRUE),
-    NAs = sum(is.na(vl4)),
-    .groups = "drop"
-  )
-
-# kable(summary_table, digits = 1) %>%
-#   kable_styling(latex_options = "scale_down")
-
-df_vl_t <- data.frame(
-  Period = c("vl_2018_1","vl_2018_2","vl_2019_1","vl_2019_2","vl_2020_1",
-             "vl_2021_1","vl_2021_2","vl_2021_3","vl_2022_1","vl_2022_2",
-             "vl_2022_3","vl_2023_1","vl_2023_2","vl_2023_3",
-             "vl_2024_1","vl_2024_2","vl_2024_3"),
-  Min = c(40,40,40,40,0,0,0,1146,0,0,20,0,0,0,0,0,0),
-  Q1 = c(40.0,40.0,48.5,40.0,0.0,0.0,0.0,31957.8,0.0,0.0,117.0,0.0,0.0,0.0,0.0,0.0,0.0),
-  Median = c(40.0,40.0,57.0,40.0,0.0,10.0,0.0,62769.5,20.0,20.0,214.0,20.0,20.0,20.0,20.0,0.0,0.0),
-  Mean = c(40.0,40.0,57.0,40.0,13027.3,133172.4,6909.1,62769.5,36295.4,21291.9,3087.0,49087.0,120571.8,76080.9,6950.4,13.5,0.0),
-  Q3 = c(40.0,40.0,65.5,40.0,35.0,58.0,40.0,93581.2,57.0,39.5,4620.5,65.0,82.0,28.0,20.0,20.0,0.0),
-  Max = c(40,40,74,40,415200,2396609,254443,124393,971999,1558752,9027,245350,4538095,10000000,293018,76,0),
-  NAs = c(174,175,174,174,138,148,100,174,140,53,173,171,121,27,77,163,175)
-)
-
-knitr::kable(df_vl_t,
-             format = "latex",
-             booktabs = TRUE,
-             digits = 1#,
-             #caption = "Resumen estadístico de carga viral."
-             )
-
-```
-
-La tendencia general en los datos de carga viral presenta un panorama complejo y variable, que refleja tanto la efectividad del tratamiento como las fluctuaciones en la salud de los pacientes a lo largo del tiempo. Los registros de 2018 muestran una carga viral baja, con un mínimo constante de 40 copias/mL (nivel indetectable), lo que sugiere que muchos pacientes se encontraban en una fase controlada de la infección. En 2019, la situación se mantuvo relativamente estable, con valores que oscilaron entre 40 y 74 copias/mL. La media aumentó a 57 copias/mL, indicando una ligera variación en la carga viral, pero aún un período donde muchos registros se mantuvieron en el rango bajo. El año 2020 presenta un cambio drástico, mostrando una carga viral de cero, lo que sugiere una posible respuesta efectiva a los tratamientos. Sin embargo, se observan picos altos con valores que alcanzan hasta 415,200 copias/mL, lo que indica que algunos pacientes no lograron controlar su carga viral. Durante 2021, los datos reflejan una gran heterogeneidad, con picos extremos en las cargas virales (hasta 2,396,609 copias/mL) y muchos registros mostrando cero. Esto sugiere que, aunque algunos pacientes han logrado controlar su carga viral, otros enfrentan dificultades significativas en el manejo de la enfermedad. En 2022, la carga viral presenta un amplio rango, con registros que van de cero a 1,558,752 copias/mL, con un promedio de 21,291.9 copias/mL. La tendencia parece seguir una línea similar en 2023, donde los valores altos son aún más pronunciados, alcanzando hasta 4,538,095 copias/mL, lo que indica que algunos pacientes experimentan episodios graves de alta carga viral a pesar del tratamiento. A medida que se avanza en 2024, la tendencia de la carga viral parece estabilizarse en algunos registros, con muchos de ellos mostrando cero, lo que sugiere que los pacientes han logrado una supresión viral adecuada. Sin embargo, la falta de datos en otros registros dificulta una evaluación completa.
-
-La generación de estas interacciones se lleva a cabo mediante funciones especializadas que procesan los datos longitudinales de CD4 y carga viral. Estas funciones calculan las diferencias medias entre años y transforman los valores en un formato estandarizado, sirviendo como entradas fundamentales para la construcción del juego cuántico de fenotipos. La comprensión de estas interacciones es crucial para modelar el comportamiento de los fenotipos del VIH, ya que correlacionan la respuesta inmunitaria (CD4) con la actividad viral (carga viral).
-
-De manera similar se trabaja con las otras interacciones. La Tabla \ref{tab:intcomp} muestra los resumens estadísticos de cada interacción. El análisis de las distribuciones de estas métricas de interacción revela características importantes que influyen en la elección de los métodos de modelización (Figura \ref{fig:difffig}).
-
-Las diferencias absolutas en CD4 muestran un amplio rango, desde disminuciones significativas hasta aumentos notables. Las diferencias estandarizadas de CD4 reducen este rango y centralizan la distribución, como se observa en los histogramas de la Figura \ref{fig:difffig}. Sin embargo, los gráficos Q-Q sugieren que, incluso después de la estandarización, la distribución de CD4 se desvía de la normalidad, presentando colas más pesadas de lo que una distribución gaussiana implicaría. Esto indica la presencia de valores atípicos o extremos en las variaciones de CD4, que pueden ser críticos para comprender la dinámica inmunológica.
-
-```{r intcomp, eval=TRUE, echo=FALSE, tab.cap="Resumen estadístico de interacciones de competencia para linfocitos T CD4 y carga viral. \\label{tab:intcomp}"}
-library(dplyr)
-library(knitr)
-
-cd_data <- cd_3[, -1]
-vl_data <- vl_3[, -1]
-
-# Extraer estadísticos
-cd3_stats <- summary(cd_diff(cd_data)[[1]])
-cds3_stats <- summary(cds_diff(cd_data)[[1]])
-vl3_stats <- summary(vl_diff(vl_data)[[1]])
-vlog3_stats <- summary(vlog_diff(vl_data)[[1]])
-vlogs3_stats <- summary(vlogs_diff(vl_data)[[1]])
-
-# Combinar en un solo data.frame
-tabla_resumen <- data.frame(
-    Estadística = names(cd3_stats),
-    `cd3_diff` = as.numeric(cd3_stats),
-    `cds3_diff` = as.numeric(cds3_stats),
-    `vl3_diff` = as.numeric(vl3_stats),
-    `vlog3_diff` = as.numeric(vlog3_stats),
-    `vlogs3_diff` = as.numeric(vlogs3_stats)
-)
-
-# Mostrar tabla con kable
-#kable(tabla_resumen)
-
-
-
-df_interactions <- data.frame(
-  Statistic = c("Min", "Q1", "Median", "Mean", "Q3", "Max"),
-  cd3_diff = c(-296.00000, -7.81250, 29.87500, 47.04678, 79.41667, 482.00000),
-  cds3_diff = c(-1.3827952, -0.0872006, 0.0441810, 0.1514155, 0.2725210, 2.1803529),
-  vl3_diff = c(-9999850.000, -576.625, 0.000, -105223.080, 0.000, 292058.000),
-  vlog3_diff = c(-5.1021866, -0.9611546, 0.0000000, -0.6087809, 0.0000000, 2.4846231),
-  vlogs3_diff = c(-3.9347138, -0.6642755, -0.0885854, -0.4135831, 0.0202677, 2.2454330)
-)
-
-knitr::kable(df_interactions,
-             format = "latex",
-             booktabs = TRUE,
-             digits = 4#,
-             #caption = "Resumen estadístico de interacciones de competencia para CD4 y carga viral."
-             )
-```
-
-Por otro lado, las diferencias absolutas de carga viral exhiben una dispersión extremadamente amplia y una asimetría pronunciada, con la mayoría de los valores concentrados cerca de cero pero con picos muy elevados (positivos y negativos) que son indicativos de cambios drásticos en la viremia. 
-
-
-```{r plotdiff, eval=TRUE, echo=FALSE, fig.width=10, fig.height=15, fig.cap="Distribuciones de las interacciones de competencia. La falta de normalidad en las colas dificultan la implementación de métodos estadísticos clásicos de modelación. \\label{fig:difffig}"}
-library(ggplot2)
-library(gridExtra)
-ggplot2::ggplot(cd_diff(cd_data), ggplot2::aes(x = cd3_diff)) + 
-    ggplot2::geom_histogram(bins = 30, fill = "blue", alpha = 0.7) + 
-    ggplot2::labs(title = paste("CD4 (raw)")) +
-    ggplot2::theme_minimal() -> p1
-ggplot2::ggplot(cd_diff(cd_data), ggplot2::aes(sample = cd3_diff)) + 
-    ggplot2::stat_qq() + 
-    ggplot2::stat_qq_line(color = "red") + 
-    ggplot2::labs(title = paste("CD4 (raw)")) +
-    ggplot2::theme_minimal() -> p2
-ggplot2::ggplot(cds_diff(cd_data), ggplot2::aes(sample = cds3_diff)) + 
-    ggplot2::stat_qq() + 
-    ggplot2::stat_qq_line(color = "red") + 
-    ggplot2::labs(title = paste("CD4 (std)")) +
-    ggplot2::theme_minimal() -> p3
-ggplot2::ggplot(cds_diff(cd_data), ggplot2::aes(x = cds3_diff)) + 
-    ggplot2::geom_histogram(bins = 30, fill = "blue", alpha = 0.7) + 
-    ggplot2::labs(title = paste("CD4 (std)")) +
-    ggplot2::theme_minimal() -> p4
-ggplot2::ggplot(vl_diff(vl_data), ggplot2::aes(x = vl3_diff)) + 
-    ggplot2::geom_histogram(bins = 30, fill = "blue", alpha = 0.7) + 
-    ggplot2::labs(title = paste("Viral Load (raw)")) +
-    ggplot2::theme_minimal() -> p6
-ggplot2::ggplot(vl_diff(vl_data), ggplot2::aes(sample = vl3_diff)) + 
-    ggplot2::stat_qq() + 
-    ggplot2::stat_qq_line(color = "red") + 
-    ggplot2::labs(title = paste("Viral Load (raw)")) +
-    ggplot2::theme_minimal() -> p5
-ggplot2::ggplot(vlog_diff(vl_data), ggplot2::aes(x = vlog3_diff)) + 
-    ggplot2::geom_histogram(bins = 30, fill = "blue", alpha = 0.7) + 
-    ggplot2::labs(title = paste("Viral Load (log10)")) +
-    ggplot2::theme_minimal() -> p8
-ggplot2::ggplot(vlog_diff(vl_data), ggplot2::aes(sample = vlog3_diff)) + 
-    ggplot2::stat_qq() + 
-    ggplot2::stat_qq_line(color = "red") + 
-    ggplot2::labs(title = paste("Viral Load (log10)")) +
-    ggplot2::theme_minimal() -> p7
-ggplot2::ggplot(vlogs_diff(vl_data), ggplot2::aes(x = vlogs3_diff)) + 
-    ggplot2::geom_histogram(bins = 30, fill = "blue", alpha = 0.7) + 
-    ggplot2::labs(title = paste("Viral Load (log10 std)")) +
-    ggplot2::theme_minimal() -> p10
-ggplot2::ggplot(vlogs_diff(vl_data), ggplot2::aes(sample = vlogs3_diff)) + 
-    ggplot2::stat_qq() + 
-    ggplot2::stat_qq_line(color = "red") + 
-    ggplot2::labs(title = paste("Viral Load (log10 std)")) +
-    ggplot2::theme_minimal() -> p9
-gridExtra::grid.arrange(p1, p2, p4, p3, p6, p5, p8, p7, p10, p9#, nrow = 5
-                        , ncol=2
-             )
-```
-
-```{r plotdiff-fig, eval=FALSE, echo=FALSE, fig.width=10, fig.height=15, fig.cap="Distribuciones de las interacciones de competencia. La falta de normalidad en las colas dificultan la implementación de métodos estadísticos clásicos de modelación. \\label{fig:plotdiff-fig}"}
-knitr::include_graphics("plotdiff.png")
-```
-
-La transformación logarítmica mitiga esta asimetría y compresa la escala, lo que es una práctica común para normalizar datos de carga viral y hacerlos más manejables estadísticamente. No obstante, al examinar los gráficos Q-Q de la carga viral transformada logarítmicamente, se aprecia que, a pesar de la transformación y estandarización, las distribuciones persisten en exhibir colas pesadas. Esto se manifiesta en los puntos de los gráficos Q-Q que se desvían significativamente de la línea de referencia en los extremos de la distribución, tanto en la parte superior como en la inferior.
-
-La presencia de colas pesadas en las distribuciones de estas interacciones, incluso después de las transformaciones, implica que los eventos extremos (grandes cambios en CD4 o carga viral) son más frecuentes de lo que se esperaría bajo una distribución normal. Esta característica es crucial porque la mayoría de los métodos estadísticos clásicos, como la regresión lineal o las pruebas t, asumen una distribución normal de los datos o de los residuos, y su aplicación directa a datos con colas pesadas puede conducir a inferencias erróneas o modelos poco robustos. 
-
-La falta de normalidad y la naturaleza no gaussiana de estas distribuciones limitan la efectividad de los enfoques estadísticos clásicos para una modelación precisa. En contraste, la computación cuántica, al operar sobre amplitudes de probabilidad y permitir estados en superposición y entrelazamiento, ofrece un marco inherente para lidiar con la naturaleza probabilística y las complejidades distributivas de estos datos biológicos. 
-
-Las propiedades cuánticas pueden capturar las correlaciones y las dinámicas no lineales de las interacciones fenotípicas de una manera que los modelos clásicos, basados en supuestos de normalidad, no pueden. Esto justifica el enfoque de la teoría de juegos cuánticos para modelar la competencia de los fenotipos del VIH, ya que permite una representación más fiel de la realidad molecular y probabilística de la infección.
-
-Para corroborar esta justificación, se realizó un análisis de los patrones de datos faltantes en las variables de las Tablas \ref{tab:cd3} y \ref{tab:vl3}. Se aplicó la prueba de Little, bajo la hipótesis nula de que los datos son Missing Completely At Random (MCAR), ya que representa el escenario ideal donde los métodos de imputación o modelado no introducen sesgos y permiten al VQE trabajar con las interacciones calculadas sin riesgo de distorsión sistemática. Los resultados se muestran en la Tabla \ref{tab:tablamcar}.
-
-```{r tablamcar, echo=FALSE, tab.cap="Análisis de Patrones de Datos Faltantes. \\label{tab:tablamcar}"}
-library(knitr)
-library(kableExtra)
-
-data.frame(
-  Variable = c("CD4", "VL"),
-  Prueba = c("Little", "Little"),
-  Estadistico = c("$296.0, gl = 296$", "$174, gl = 299$"),
-  p_valor = c("0.485", "1.000"),
-  Interpretacion = c(
-    "No se rechaza MCAR; los valores faltantes son compatibles con aleatoriedad completa.",
-    "No se rechaza MCAR; los valores faltantes son compatibles con aleatoriedad completa."
-  )
-) |>
-  knitr::kable(
-    format = "latex",
-    booktabs = TRUE,
-    col.names = c("Variable", "Prueba", "Estadístico", "p-valor", "Interpretación"),
-    escape = FALSE
-  ) |>
-  kable_styling(latex_options = c("striped", "hold_position", "scale_down"))
-```
-
-La aplicación de la prueba de Little para la aleatoriedad de los datos faltantes arrojó un p-valor > 0.05, lo que no permite rechazar la hipótesis de que los datos faltan completamente al azar. En consecuencia, se determina que el mecanismo de falta de datos es MCAR, donde la probabilidad de ausencia no está condicionada por la variable temporal (periodo de recolección). Dado que la ausencia no es una propiedad intrínseca del diseño muestral o sesgo de respuesta, se puede considerar que el modelo de competencia es robusto bajo esta estructura.
-
-## Modelación Clásica
-
-La evaluación sistemática de ocho algoritmos de aprendizaje automático mediante validación cruzada identificó el modelo de K-Vecinos Más Cercanos (KNN) con normalización como el de mejor desempeño para la predicción de recuentos de CD4 (Figura \@ref(fig:viralnn01)), mientras que para la carga viral los modelos basados en vecinos y bosques aleatorios dominaron el ranking de workflows (Figura \@ref(fig:viralnn2)). La configuración óptima de hiperparámetros fue: neighbors = 9, weight_func = "cos", dist_power = 0.717. El modelo seleccionado fue el único en combinar una especificación explícita de distancia coseno con el número de vecinos y la potencia de distancia que resultó en el RMSE más bajo durante la validación cruzada.
-
-El explicador global Figura \@ref(fig:xknnvis2) reveló que las medidas de CD4 previas a la variable destacada y las medidas de carga viral y CD4 durante 2019 mostraron una contribución positiva con respecto al valor inicial, mientras que las otras mediciones de carga viral mostraron una contribución negativa respecto al valor basal. Este patrón es consistente con la memoria inmunológica documentada en la progresión del VIH, que justifica el uso de datos longitudinales como predictores.
-
-El análisis del dominio de aplicabilidad mostró que las predicciones de los modelos son confiables dentro del espacio de datos de entrenamiento. Los percentiles de distancia variaron ampliamente entre las observaciones del conjunto de prueba (rango de distancia: 0.355–1.333, percentil: 4.4–70.2 %), indicando que algunas predicciones se realizan en regiones más alejadas del espacio de entrenamiento y deben interpretarse con mayor cautela. La Tabla \@ref(tab:knndom) presenta un resumen representativo del dominio de aplicabilidad para el modelo KNN.
-
-El aprendizaje por conjuntos, usando el meta-modelo de elastic net, seleccionó cinco modelos miembros con los siguientes pesos de apilamiento: red neuronal multicapa (MLP, mayor peso), árboles de regresión cubista, vecinos más cercanos (kknn), y bosque aleatorio (Figura \@ref(fig:cd8)). El modelo de regresión lineal regularizada (linear_reg) contribuyó con el menor peso. El desempeño del modelo de conjunto superó al mejor modelo individual, con métricas finales de RMSE = 0.232 y $R^2 = 0.956$ sobre el conjunto de prueba (hold-out set), representando una mejora sustancial frente al modelo individual de mejor desempeño (Tabla \@ref(tab:cd7)). Para descartar sobreajuste, el mismo modelo de conjunto se evaluó sobre el conjunto de entrenamiento, obteniendo RMSE = 0.186 y R² = 0.971 (Tabla \@ref(tab:cd7train002stk)). La diferencia entre ambos conjuntos es modesta ($\Delta$RMSE = 0.046; $\Delta$R² = 0.015), lo que indica que el desempeño reportado no es producto de sobreajuste y que el modelo generaliza adecuadamente a datos no vistos.
-
-Para la carga viral, el meta-modelo seleccionó tres miembros: bosque aleatorio (mayor peso), cubist y MLP (Figura \@ref(fig:vl8stk)). Sobre el conjunto de prueba, el modelo de conjunto alcanzó RMSE = 0.494 y R² = 0.632 (Tabla \@ref(tab:vl7ens)); sobre el conjunto de entrenamiento, RMSE = 0.416 y R² = 0.647 (Tabla \@ref(tab:vl7train001stk)). El explicador global del bosque aleatorio (Figura \@ref(fig:xknnvis3)) confirma que las medidas de carga viral y CD4 previas a la variable destacada, junto con las medidas de CD4 durante 2021, son las que más contribuyen a la reducción del error, mientras que las demás mediciones de carga viral aportan de forma negativa respecto a la basal.
-
-
-```{r viralnn01, eval=TRUE, echo=FALSE, fig.cap="Mejores resultados para configuración de predicción de CD4."}
-library(viralmodels)
-library(dplyr)
-library(magrittr)
-library(baguette)
-library(kernlab)
-library(kknn)
-library(ranger)
-library(rules)
-library(glmnet)
-# Define the function to impute values in the undetectable range
-impute_undetectable <- function(column) {
-set.seed(123)
-ifelse(column <= 40,
-      rexp(sum(column <= 40), rate = 1/13) + 1,
-            column)
-            }
-library(viraldomain)
-data("viral", package = "viraldomain")
-viral_imputed <- viral |>
-mutate(across(starts_with("vl"), ~impute_undetectable(.x)))
-traindata <- viral_imputed
-semilla <- 1501
-target <- "cd_2022"
-viralvars <- c("vl_2019", "vl_2021", "vl_2022")
-logbase <- 10
-pliegues <- 2
-repeticiones <- 1
-rejilla <- 1
-viraltab(traindata, semilla, target, viralvars, logbase, pliegues, 
-repeticiones, rejilla, rank_output = FALSE) |>
-  viralvis()
-```
-
-
-```{r viralnn2, eval=TRUE, echo=FALSE, fig.cap="Mejores resultados para configuración de predicción de la carga viral."}
-library(viralmodels)
-library(dplyr)
-library(magrittr)
-library(baguette)
-library(kernlab)
-library(kknn)
-library(ranger)
-library(rules)
-library(glmnet)
-# Define the function to impute values in the undetectable range
-impute_undetectable <- function(column) {
-set.seed(123)
-ifelse(column <= 40,
-      rexp(sum(column <= 40), rate = 1/13) + 1,
-            column)
-            }
-library(viraldomain)
-data("viral", package = "viraldomain")
-viral_imputed <- viral |>
-mutate(across(starts_with("vl"), ~impute_undetectable(.x)))
-traindata <- viral_imputed
-semilla <- 1501
-target <- "vl_2022"
-viralvars <- c("vl_2019", "vl_2021", "vl_2022")
-logbase <- 10
-pliegues <- 2
-repeticiones <- 1
-rejilla <- 1
-# viraltab(traindata, semilla, target, viralvars, logbase, pliegues, 
-# repeticiones, rejilla, rank_output = FALSE) |>
-#   viralvis()
-modelo_final <- readRDS("viraltab001uni.rds")
-modelo_final|>viralvis()
-```
-
-
-```{r xknnvis2, eval=TRUE, echo=FALSE, fig.cap="Explicador global para el modelo KNN. Las medidas de CD4 previas a la variable destacada y las medidas de carga viral y CD4 durante 2019 muestran una contribución positiva con respecto al valor inicial."}
-library(viralx)
-data("train2", package = "viralx")
-set.seed(123)
-hiv_data <- train2
-knn_hyperparameters <- list(neighbors = 9, weight_func = "cos", 
-                            dist_power = 0.7170349)
-vip_featured <- c("cd_2022")
-vip_features <- c("cd_2019", "vl_2019", "cd_2021", "vl_2021", "vl_2022")
-vip_train <- train2 |>
-  dplyr::select(all_of(vip_features))
-v_train <- train2 |>
-  dplyr::select(all_of(vip_featured))
-glob_knn_vis(vip_featured, hiv_data, knn_hyperparameters, 
-             vip_train, v_train)
-```
-
-
-
-
 ```{r mapp, echo=FALSE, eval=TRUE, echo=FALSE}
 Tensor <- function(input_array) {
   tensor <- list(
@@ -1784,6 +1398,389 @@ nbits.qc <- function(x) {
 ```
 
 
+## Estadística Descriptiva de la Cohorte Clínica
+
+```{r cd3, eval=TRUE, echo=FALSE, tab.cap="Resumen estadístico de recuentos de linfocitos T CD4. \\label{tab:cd3}"}
+library(dplyr)
+library(tidyr)
+library(knitr)
+library(kableExtra)
+library(qvirus)
+data("cd_3") 
+data("vl_3")
+cd_3_long <- cd_3 %>%
+  pivot_longer(cols = starts_with("cd_"), names_to = "period", values_to = "cd4") 
+
+summary_table <- cd_3_long %>%
+  group_by(period) %>%
+  summarise(
+    Min = min(cd4, na.rm = TRUE),
+    Q1 = quantile(cd4, 0.25, na.rm = TRUE),
+    Median = median(cd4, na.rm = TRUE),
+    Mean = mean(cd4, na.rm = TRUE),
+    Q3 = quantile(cd4, 0.75, na.rm = TRUE),
+    Max = max(cd4, na.rm = TRUE),
+    NAs = sum(is.na(cd4)),
+    .groups = "drop"
+  )
+# 
+# kable(summary_table, digits = 1) %>%
+#   kable_styling(latex_options = "scale_down")
+
+df_cd4 <- data.frame(
+  Statistic = c("Min", "Q1", "Median", "Mean", "Q3", "Max", "NAs"),
+  cd_2018_1 = c(498, 602.5, 707.0, 707.0, 811.5, 916, 174),
+  cd_2018_2 = c(498, 498.0, 498.0, 498.0, 498.0, 498, 175),
+  cd_2019_1 = c(251, 397.8, 544.5, 544.5, 691.2, 838, 174),
+  cd_2019_2 = c(362, 373.5, 385.0, 385.0, 396.5, 408, 174),
+  cd_2020_1 = c(48, 335.5, 486.0, 489.2, 647.2, 971, 140),
+  cd_2021_1 = c(26, 187.0, 468.0, 500.2, 721.8, 1328, 146),
+  cd_2021_2 = c(8, 290.5, 459.0, 470.8, 586.5, 1485, 93),
+  cd_2021_3 = c(43, 115.8, 188.5, 188.5, 261.2, 334, 174),
+  cd_2022_1 = c(14, 197.0, 359.5, 389.5, 499.2, 917, 138),
+  cd_2022_2 = c(28, 245.0, 417.0, 445.8, 602.0, 1185, 47),
+  cd_2022_3 = c(49, 85.0, 121.0, 130.0, 170.5, 220, 173),
+  cd_2023_1 = c(47, 92.5, 340.0, 365.3, 537.5, 910, 169),
+  cd_2023_2 = c(32, 223.5, 341.5, 405.5, 552.0, 1035, 122),
+  cd_2023_3 = c(10, 286.0, 453.0, 478.6, 652.0, 1124, 23),
+  cd_2024_1 = c(53, 349.0, 496.0, 503.5, 627.0, 1240, 69),
+  cd_2024_2 = c(77, 236.5, 458.0, 466.4, 594.0, 1176, 164),
+  cd_2024_3 = c(482, 482.0, 482.0, 482.0, 482.0, 482, 175)
+)
+
+# knitr::kable(df_cd4,
+#              format = "latex",
+#              booktabs = TRUE,
+#              digits = 1,
+#              caption = "Resumen estadístico de recuentos de linfocitos T CD4.")
+
+df_cd4_t <- data.frame(
+  Period = c("cd_2018_1","cd_2018_2","cd_2019_1","cd_2019_2","cd_2020_1",
+             "cd_2021_1","cd_2021_2","cd_2021_3","cd_2022_1","cd_2022_2",
+             "cd_2022_3","cd_2023_1","cd_2023_2","cd_2023_3",
+             "cd_2024_1","cd_2024_2","cd_2024_3"),
+  Min = c(498,498,251,362,48,26,8,43,14,28,49,47,32,10,53,77,482),
+  Q1 = c(602.5,498.0,397.8,373.5,335.5,187.0,290.5,115.8,197.0,245.0,85.0,92.5,223.5,286.0,349.0,236.5,482.0),
+  Median = c(707.0,498.0,544.5,385.0,486.0,468.0,459.0,188.5,359.5,417.0,121.0,340.0,341.5,453.0,496.0,458.0,482.0),
+  Mean = c(707.0,498.0,544.5,385.0,489.2,500.2,470.8,188.5,389.5,445.8,130.0,365.3,405.5,478.6,503.5,466.4,482.0),
+  Q3 = c(811.5,498.0,691.2,396.5,647.2,721.8,586.5,261.2,499.2,602.0,170.5,537.5,552.0,652.0,627.0,594.0,482.0),
+  Max = c(916,498,838,408,971,1328,1485,334,917,1185,220,910,1035,1124,1240,1176,482),
+  NAs = c(174,175,174,174,140,146,93,174,138,47,173,169,122,23,69,164,175)
+)
+
+knitr::kable(df_cd4_t,
+             format = "latex",
+             booktabs = TRUE,
+             digits = 1#,
+             #caption = "Resumen estadístico de CD4."
+             )
+```
+
+Los registros de 2018 muestran niveles de CD4 relativamente altos, con un promedio de 707 células/µL. En 2019, aunque se observa un aumento en los niveles de CD4 en comparación con 2018, los valores varían más, con registros que oscilan entre 251 y 838 células/µL, lo que indica una heterogeneidad en el estado inmunitario de los pacientes. En 2020, se produjo una disminución significativa en los recuentos de CD4, con un mínimo de 48 y un promedio de 489 células/µL. En 2021, los registros fueron altamente variables, con niveles de CD4 extremadamente bajos en ciertos casos (mínimo de 8) y otros alcanzando hasta 1485 células/µL. Para 2022, los niveles de CD4 muestran una ligera recuperación, aunque con un amplio rango, manteniendo el promedio alrededor de 389.5 células/µL. En 2023, la tendencia positiva persiste, con promedios que alcanzan 365.3, 405.5 y 478.6 células/µL en los diferentes registros. Finalmente, en 2024, los valores de CD4 muestran un promedio de 503.5 células/µL, con algunos registros estables (482 células/µL). Esto sugiere que, al menos en algunos pacientes, los niveles de CD4 se han mantenido o mejorado, aunque persiste una cantidad considerable de datos faltantes. La Tabla \ref{tab:cd3} y la Tabla \ref{tab:vl3} presentan los resúmenes estadísticos de estas bases de datos.
+
+
+
+
+<!-- ```{r mex2, eval=FALSE, echo=TRUE} -->
+<!-- data("vl_3") |> -->
+<!--   summary() -->
+<!-- ``` -->
+
+
+```{r vl3, eval=TRUE, echo=FALSE, tab.cap="Resumen estadístico de cargas virales. \\label{tab:vl3}"}
+vl_3_long <- vl_3 %>%
+  pivot_longer(cols = starts_with("vl_"), names_to = "period", values_to = "vl4") 
+
+summary_table <- vl_3_long %>%
+  group_by(period) %>%
+  summarise(
+    Min = min(vl4, na.rm = TRUE),
+    Q1 = quantile(vl4, 0.25, na.rm = TRUE),
+    Median = median(vl4, na.rm = TRUE),
+    Mean = mean(vl4, na.rm = TRUE),
+    Q3 = quantile(vl4, 0.75, na.rm = TRUE),
+    Max = max(vl4, na.rm = TRUE),
+    NAs = sum(is.na(vl4)),
+    .groups = "drop"
+  )
+
+# kable(summary_table, digits = 1) %>%
+#   kable_styling(latex_options = "scale_down")
+
+df_vl_t <- data.frame(
+  Period = c("vl_2018_1","vl_2018_2","vl_2019_1","vl_2019_2","vl_2020_1",
+             "vl_2021_1","vl_2021_2","vl_2021_3","vl_2022_1","vl_2022_2",
+             "vl_2022_3","vl_2023_1","vl_2023_2","vl_2023_3",
+             "vl_2024_1","vl_2024_2","vl_2024_3"),
+  Min = c(40,40,40,40,0,0,0,1146,0,0,20,0,0,0,0,0,0),
+  Q1 = c(40.0,40.0,48.5,40.0,0.0,0.0,0.0,31957.8,0.0,0.0,117.0,0.0,0.0,0.0,0.0,0.0,0.0),
+  Median = c(40.0,40.0,57.0,40.0,0.0,10.0,0.0,62769.5,20.0,20.0,214.0,20.0,20.0,20.0,20.0,0.0,0.0),
+  Mean = c(40.0,40.0,57.0,40.0,13027.3,133172.4,6909.1,62769.5,36295.4,21291.9,3087.0,49087.0,120571.8,76080.9,6950.4,13.5,0.0),
+  Q3 = c(40.0,40.0,65.5,40.0,35.0,58.0,40.0,93581.2,57.0,39.5,4620.5,65.0,82.0,28.0,20.0,20.0,0.0),
+  Max = c(40,40,74,40,415200,2396609,254443,124393,971999,1558752,9027,245350,4538095,10000000,293018,76,0),
+  NAs = c(174,175,174,174,138,148,100,174,140,53,173,171,121,27,77,163,175)
+)
+
+knitr::kable(df_vl_t,
+             format = "latex",
+             booktabs = TRUE,
+             digits = 1#,
+             #caption = "Resumen estadístico de carga viral."
+             )
+
+```
+
+La tendencia general en los datos de carga viral presenta un panorama complejo y variable, que refleja tanto la efectividad del tratamiento como las fluctuaciones en la salud de los pacientes a lo largo del tiempo. Los registros de 2018 muestran una carga viral baja, con un mínimo constante de 40 copias/mL (nivel indetectable), lo que sugiere que muchos pacientes se encontraban en una fase controlada de la infección. En 2019, la situación se mantuvo relativamente estable, con valores que oscilaron entre 40 y 74 copias/mL. La media aumentó a 57 copias/mL, indicando una ligera variación en la carga viral, pero aún un período donde muchos registros se mantuvieron en el rango bajo. El año 2020 presenta un cambio drástico, mostrando una carga viral de cero, lo que sugiere una posible respuesta efectiva a los tratamientos. Sin embargo, se observan picos altos con valores que alcanzan hasta 415,200 copias/mL, lo que indica que algunos pacientes no lograron controlar su carga viral. Durante 2021, los datos reflejan una gran heterogeneidad, con picos extremos en las cargas virales (hasta 2,396,609 copias/mL) y muchos registros mostrando cero. Esto sugiere que, aunque algunos pacientes han logrado controlar su carga viral, otros enfrentan dificultades significativas en el manejo de la enfermedad. En 2022, la carga viral presenta un amplio rango, con registros que van de cero a 1,558,752 copias/mL, con un promedio de 21,291.9 copias/mL. La tendencia parece seguir una línea similar en 2023, donde los valores altos son aún más pronunciados, alcanzando hasta 4,538,095 copias/mL, lo que indica que algunos pacientes experimentan episodios graves de alta carga viral a pesar del tratamiento. A medida que se avanza en 2024, la tendencia de la carga viral parece estabilizarse en algunos registros, con muchos de ellos mostrando cero, lo que sugiere que los pacientes han logrado una supresión viral adecuada. Sin embargo, la falta de datos en otros registros dificulta una evaluación completa.
+
+La generación de estas interacciones se lleva a cabo mediante funciones especializadas que procesan los datos longitudinales de CD4 y carga viral. Estas funciones calculan las diferencias medias entre años y transforman los valores en un formato estandarizado, sirviendo como entradas fundamentales para la construcción del juego cuántico de fenotipos. La comprensión de estas interacciones es crucial para modelar el comportamiento de los fenotipos del VIH, ya que correlacionan la respuesta inmunitaria (CD4) con la actividad viral (carga viral).
+
+De manera similar se trabaja con las otras interacciones. La Tabla \ref{tab:intcomp} muestra los resumens estadísticos de cada interacción. El análisis de las distribuciones de estas métricas de interacción revela características importantes que influyen en la elección de los métodos de modelización (Figura \ref{fig:difffig}).
+
+Las diferencias absolutas en CD4 muestran un amplio rango, desde disminuciones significativas hasta aumentos notables. Las diferencias estandarizadas de CD4 reducen este rango y centralizan la distribución, como se observa en los histogramas de la Figura \ref{fig:difffig}. Sin embargo, los gráficos Q-Q sugieren que, incluso después de la estandarización, la distribución de CD4 se desvía de la normalidad, presentando colas más pesadas de lo que una distribución gaussiana implicaría. Esto indica la presencia de valores atípicos o extremos en las variaciones de CD4, que pueden ser críticos para comprender la dinámica inmunológica.
+
+```{r intcomp, eval=TRUE, echo=FALSE, tab.cap="Resumen estadístico de interacciones de competencia para linfocitos T CD4 y carga viral. \\label{tab:intcomp}"}
+library(dplyr)
+library(knitr)
+
+cd_data <- cd_3[, -1]
+vl_data <- vl_3[, -1]
+
+# Extraer estadísticos
+cd3_stats <- summary(cd_diff(cd_data)[[1]])
+cds3_stats <- summary(cds_diff(cd_data)[[1]])
+vl3_stats <- summary(vl_diff(vl_data)[[1]])
+vlog3_stats <- summary(vlog_diff(vl_data)[[1]])
+vlogs3_stats <- summary(vlogs_diff(vl_data)[[1]])
+
+# Combinar en un solo data.frame
+tabla_resumen <- data.frame(
+    Estadística = names(cd3_stats),
+    `cd3_diff` = as.numeric(cd3_stats),
+    `cds3_diff` = as.numeric(cds3_stats),
+    `vl3_diff` = as.numeric(vl3_stats),
+    `vlog3_diff` = as.numeric(vlog3_stats),
+    `vlogs3_diff` = as.numeric(vlogs3_stats)
+)
+
+# Mostrar tabla con kable
+#kable(tabla_resumen)
+
+
+
+df_interactions <- data.frame(
+  Statistic = c("Min", "Q1", "Median", "Mean", "Q3", "Max"),
+  cd3_diff = c(-296.00000, -7.81250, 29.87500, 47.04678, 79.41667, 482.00000),
+  cds3_diff = c(-1.3827952, -0.0872006, 0.0441810, 0.1514155, 0.2725210, 2.1803529),
+  vl3_diff = c(-9999850.000, -576.625, 0.000, -105223.080, 0.000, 292058.000),
+  vlog3_diff = c(-5.1021866, -0.9611546, 0.0000000, -0.6087809, 0.0000000, 2.4846231),
+  vlogs3_diff = c(-3.9347138, -0.6642755, -0.0885854, -0.4135831, 0.0202677, 2.2454330)
+)
+
+knitr::kable(df_interactions,
+             format = "latex",
+             booktabs = TRUE,
+             digits = 4#,
+             #caption = "Resumen estadístico de interacciones de competencia para CD4 y carga viral."
+             )
+```
+
+Por otro lado, las diferencias absolutas de carga viral exhiben una dispersión extremadamente amplia y una asimetría pronunciada, con la mayoría de los valores concentrados cerca de cero pero con picos muy elevados (positivos y negativos) que son indicativos de cambios drásticos en la viremia. 
+
+
+```{r plotdiff, eval=TRUE, echo=FALSE, fig.width=10, fig.height=15, fig.cap="Distribuciones de las interacciones de competencia. La falta de normalidad en las colas dificultan la implementación de métodos estadísticos clásicos de modelación. \\label{fig:difffig}"}
+library(ggplot2)
+library(gridExtra)
+ggplot2::ggplot(cd_diff(cd_data), ggplot2::aes(x = cd3_diff)) + 
+    ggplot2::geom_histogram(bins = 30, fill = "blue", alpha = 0.7) + 
+    ggplot2::labs(title = paste("CD4 (raw)")) +
+    ggplot2::theme_minimal() -> p1
+ggplot2::ggplot(cd_diff(cd_data), ggplot2::aes(sample = cd3_diff)) + 
+    ggplot2::stat_qq() + 
+    ggplot2::stat_qq_line(color = "red") + 
+    ggplot2::labs(title = paste("CD4 (raw)")) +
+    ggplot2::theme_minimal() -> p2
+ggplot2::ggplot(cds_diff(cd_data), ggplot2::aes(sample = cds3_diff)) + 
+    ggplot2::stat_qq() + 
+    ggplot2::stat_qq_line(color = "red") + 
+    ggplot2::labs(title = paste("CD4 (std)")) +
+    ggplot2::theme_minimal() -> p3
+ggplot2::ggplot(cds_diff(cd_data), ggplot2::aes(x = cds3_diff)) + 
+    ggplot2::geom_histogram(bins = 30, fill = "blue", alpha = 0.7) + 
+    ggplot2::labs(title = paste("CD4 (std)")) +
+    ggplot2::theme_minimal() -> p4
+ggplot2::ggplot(vl_diff(vl_data), ggplot2::aes(x = vl3_diff)) + 
+    ggplot2::geom_histogram(bins = 30, fill = "blue", alpha = 0.7) + 
+    ggplot2::labs(title = paste("Viral Load (raw)")) +
+    ggplot2::theme_minimal() -> p6
+ggplot2::ggplot(vl_diff(vl_data), ggplot2::aes(sample = vl3_diff)) + 
+    ggplot2::stat_qq() + 
+    ggplot2::stat_qq_line(color = "red") + 
+    ggplot2::labs(title = paste("Viral Load (raw)")) +
+    ggplot2::theme_minimal() -> p5
+ggplot2::ggplot(vlog_diff(vl_data), ggplot2::aes(x = vlog3_diff)) + 
+    ggplot2::geom_histogram(bins = 30, fill = "blue", alpha = 0.7) + 
+    ggplot2::labs(title = paste("Viral Load (log10)")) +
+    ggplot2::theme_minimal() -> p8
+ggplot2::ggplot(vlog_diff(vl_data), ggplot2::aes(sample = vlog3_diff)) + 
+    ggplot2::stat_qq() + 
+    ggplot2::stat_qq_line(color = "red") + 
+    ggplot2::labs(title = paste("Viral Load (log10)")) +
+    ggplot2::theme_minimal() -> p7
+ggplot2::ggplot(vlogs_diff(vl_data), ggplot2::aes(x = vlogs3_diff)) + 
+    ggplot2::geom_histogram(bins = 30, fill = "blue", alpha = 0.7) + 
+    ggplot2::labs(title = paste("Viral Load (log10 std)")) +
+    ggplot2::theme_minimal() -> p10
+ggplot2::ggplot(vlogs_diff(vl_data), ggplot2::aes(sample = vlogs3_diff)) + 
+    ggplot2::stat_qq() + 
+    ggplot2::stat_qq_line(color = "red") + 
+    ggplot2::labs(title = paste("Viral Load (log10 std)")) +
+    ggplot2::theme_minimal() -> p9
+gridExtra::grid.arrange(p1, p2, p4, p3, p6, p5, p8, p7, p10, p9#, nrow = 5
+                        , ncol=2
+             )
+```
+
+```{r plotdiff-fig, eval=FALSE, echo=FALSE, fig.width=10, fig.height=15, fig.cap="Distribuciones de las interacciones de competencia. La falta de normalidad en las colas dificultan la implementación de métodos estadísticos clásicos de modelación. \\label{fig:plotdiff-fig}"}
+knitr::include_graphics("plotdiff.png")
+```
+
+La transformación logarítmica mitiga esta asimetría y compresa la escala, lo que es una práctica común para normalizar datos de carga viral y hacerlos más manejables estadísticamente. No obstante, al examinar los gráficos Q-Q de la carga viral transformada logarítmicamente, se aprecia que, a pesar de la transformación y estandarización, las distribuciones persisten en exhibir colas pesadas. Esto se manifiesta en los puntos de los gráficos Q-Q que se desvían significativamente de la línea de referencia en los extremos de la distribución, tanto en la parte superior como en la inferior.
+
+La presencia de colas pesadas en las distribuciones de estas interacciones, incluso después de las transformaciones, implica que los eventos extremos (grandes cambios en CD4 o carga viral) son más frecuentes de lo que se esperaría bajo una distribución normal. Esta característica es crucial porque la mayoría de los métodos estadísticos clásicos, como la regresión lineal o las pruebas t, asumen una distribución normal de los datos o de los residuos, y su aplicación directa a datos con colas pesadas puede conducir a inferencias erróneas o modelos poco robustos. 
+
+La falta de normalidad y la naturaleza no gaussiana de estas distribuciones limitan la efectividad de los enfoques estadísticos clásicos para una modelación precisa. En contraste, la computación cuántica, al operar sobre amplitudes de probabilidad y permitir estados en superposición y entrelazamiento, ofrece un marco inherente para lidiar con la naturaleza probabilística y las complejidades distributivas de estos datos biológicos. 
+
+Las propiedades cuánticas pueden capturar las correlaciones y las dinámicas no lineales de las interacciones fenotípicas de una manera que los modelos clásicos, basados en supuestos de normalidad, no pueden. Esto justifica el enfoque de la teoría de juegos cuánticos para modelar la competencia de los fenotipos del VIH, ya que permite una representación más fiel de la realidad molecular y probabilística de la infección.
+
+Para corroborar esta justificación, se realizó un análisis de los patrones de datos faltantes en las variables de las Tablas \ref{tab:cd3} y \ref{tab:vl3}. Se aplicó la prueba de Little, bajo la hipótesis nula de que los datos son Missing Completely At Random (MCAR), ya que representa el escenario ideal donde los métodos de imputación o modelado no introducen sesgos y permiten al VQE trabajar con las interacciones calculadas sin riesgo de distorsión sistemática. Los resultados se muestran en la Tabla \ref{tab:tablamcar}.
+
+```{r tablamcar, echo=FALSE, tab.cap="Análisis de Patrones de Datos Faltantes. \\label{tab:tablamcar}"}
+library(knitr)
+library(kableExtra)
+
+data.frame(
+  Variable = c("CD4", "VL"),
+  Prueba = c("Little", "Little"),
+  Estadistico = c("$296.0, gl = 296$", "$174, gl = 299$"),
+  p_valor = c("0.485", "1.000"),
+  Interpretacion = c(
+    "No se rechaza MCAR; los valores faltantes son compatibles con aleatoriedad completa.",
+    "No se rechaza MCAR; los valores faltantes son compatibles con aleatoriedad completa."
+  )
+) |>
+  knitr::kable(
+    format = "latex",
+    booktabs = TRUE,
+    col.names = c("Variable", "Prueba", "Estadístico", "p-valor", "Interpretación"),
+    escape = FALSE
+  ) |>
+  kable_styling(latex_options = c("striped", "hold_position", "scale_down"))
+```
+
+La aplicación de la prueba de Little para la aleatoriedad de los datos faltantes arrojó un p-valor > 0.05, lo que no permite rechazar la hipótesis de que los datos faltan completamente al azar. En consecuencia, se determina que el mecanismo de falta de datos es MCAR, donde la probabilidad de ausencia no está condicionada por la variable temporal (periodo de recolección). Dado que la ausencia no es una propiedad intrínseca del diseño muestral o sesgo de respuesta, se puede considerar que el modelo de competencia es robusto bajo esta estructura.
+
+## Modelación Clásica
+
+La evaluación sistemática de ocho algoritmos de aprendizaje automático mediante validación cruzada identificó el modelo de K-Vecinos Más Cercanos (KNN) con normalización como el de mejor desempeño para la predicción de recuentos de CD4 (Figura \@ref(fig:viralnn01)), mientras que para la carga viral los modelos basados en vecinos y bosques aleatorios dominaron el ranking de workflows (Figura \@ref(fig:viralnn2)). La configuración óptima de hiperparámetros fue: neighbors = 9, weight_func = "cos", dist_power = 0.717. El modelo seleccionado fue el único en combinar una especificación explícita de distancia coseno con el número de vecinos y la potencia de distancia que resultó en el RMSE más bajo durante la validación cruzada.
+
+El explicador global Figura \@ref(fig:xknnvis2) reveló que las medidas de CD4 previas a la variable destacada y las medidas de carga viral y CD4 durante 2019 mostraron una contribución positiva con respecto al valor inicial, mientras que las otras mediciones de carga viral mostraron una contribución negativa respecto al valor basal. Este patrón es consistente con la memoria inmunológica documentada en la progresión del VIH, que justifica el uso de datos longitudinales como predictores.
+
+El análisis del dominio de aplicabilidad mostró que las predicciones de los modelos son confiables dentro del espacio de datos de entrenamiento. Los percentiles de distancia variaron ampliamente entre las observaciones del conjunto de prueba (rango de distancia: 0.355–1.333, percentil: 4.4–70.2 %), indicando que algunas predicciones se realizan en regiones más alejadas del espacio de entrenamiento y deben interpretarse con mayor cautela. La Tabla \@ref(tab:knndom) presenta un resumen representativo del dominio de aplicabilidad para el modelo KNN.
+
+El aprendizaje por conjuntos, usando el meta-modelo de elastic net, seleccionó cinco modelos miembros con los siguientes pesos de apilamiento: red neuronal multicapa (MLP, mayor peso), árboles de regresión cubista, vecinos más cercanos (kknn), y bosque aleatorio (Figura \@ref(fig:cd8)). El modelo de regresión lineal regularizada (linear_reg) contribuyó con el menor peso. El desempeño del modelo de conjunto superó al mejor modelo individual, con métricas finales de RMSE = 0.232 y $R^2 = 0.956$ sobre el conjunto de prueba (hold-out set), representando una mejora sustancial frente al modelo individual de mejor desempeño (Tabla \@ref(tab:cd7)). Para descartar sobreajuste, el mismo modelo de conjunto se evaluó sobre el conjunto de entrenamiento, obteniendo RMSE = 0.186 y R² = 0.971 (Tabla \@ref(tab:cd7train002stk)). La diferencia entre ambos conjuntos es modesta ($\Delta$RMSE = 0.046; $\Delta$R² = 0.015), lo que indica que el desempeño reportado no es producto de sobreajuste y que el modelo generaliza adecuadamente a datos no vistos.
+
+Para la carga viral, el meta-modelo seleccionó tres miembros: bosque aleatorio (mayor peso), cubist y MLP (Figura \@ref(fig:vl8stk)). Sobre el conjunto de prueba, el modelo de conjunto alcanzó RMSE = 0.494 y R² = 0.632 (Tabla \@ref(tab:vl7ens)); sobre el conjunto de entrenamiento, RMSE = 0.416 y R² = 0.647 (Tabla \@ref(tab:vl7train001stk)). El explicador global del bosque aleatorio (Figura \@ref(fig:xknnvis3)) confirma que las medidas de carga viral y CD4 previas a la variable destacada, junto con las medidas de CD4 durante 2021, son las que más contribuyen a la reducción del error, mientras que las demás mediciones de carga viral aportan de forma negativa respecto a la basal.
+
+
+```{r viralnn01, eval=TRUE, echo=FALSE, fig.cap="Mejores resultados para configuración de predicción de CD4."}
+library(viralmodels)
+library(dplyr)
+library(magrittr)
+library(baguette)
+library(kernlab)
+library(kknn)
+library(ranger)
+library(rules)
+library(glmnet)
+# Define the function to impute values in the undetectable range
+impute_undetectable <- function(column) {
+set.seed(123)
+ifelse(column <= 40,
+      rexp(sum(column <= 40), rate = 1/13) + 1,
+            column)
+            }
+library(viraldomain)
+data("viral", package = "viraldomain")
+viral_imputed <- viral |>
+mutate(across(starts_with("vl"), ~impute_undetectable(.x)))
+traindata <- viral_imputed
+semilla <- 1501
+target <- "cd_2022"
+viralvars <- c("vl_2019", "vl_2021", "vl_2022")
+logbase <- 10
+pliegues <- 2
+repeticiones <- 1
+rejilla <- 1
+viraltab(traindata, semilla, target, viralvars, logbase, pliegues, 
+repeticiones, rejilla, rank_output = FALSE) |>
+  viralvis()
+```
+
+
+```{r viralnn2, eval=TRUE, echo=FALSE, fig.cap="Mejores resultados para configuración de predicción de la carga viral."}
+library(viralmodels)
+library(dplyr)
+library(magrittr)
+library(baguette)
+library(kernlab)
+library(kknn)
+library(ranger)
+library(rules)
+library(glmnet)
+# Define the function to impute values in the undetectable range
+impute_undetectable <- function(column) {
+set.seed(123)
+ifelse(column <= 40,
+      rexp(sum(column <= 40), rate = 1/13) + 1,
+            column)
+            }
+library(viraldomain)
+data("viral", package = "viraldomain")
+viral_imputed <- viral |>
+mutate(across(starts_with("vl"), ~impute_undetectable(.x)))
+traindata <- viral_imputed
+semilla <- 1501
+target <- "vl_2022"
+viralvars <- c("vl_2019", "vl_2021", "vl_2022")
+logbase <- 10
+pliegues <- 2
+repeticiones <- 1
+rejilla <- 1
+# viraltab(traindata, semilla, target, viralvars, logbase, pliegues, 
+# repeticiones, rejilla, rank_output = FALSE) |>
+#   viralvis()
+modelo_final <- readRDS("viraltab001uni.rds")
+modelo_final|>viralvis()
+```
+
+
+```{r xknnvis2, eval=TRUE, echo=FALSE, fig.cap="Explicador global para el modelo KNN. Las medidas de CD4 previas a la variable destacada y las medidas de carga viral y CD4 durante 2019 muestran una contribución positiva con respecto al valor inicial."}
+library(viralx)
+data("train2", package = "viralx")
+set.seed(123)
+hiv_data <- train2
+knn_hyperparameters <- list(neighbors = 9, weight_func = "cos", 
+                            dist_power = 0.7170349)
+vip_featured <- c("cd_2022")
+vip_features <- c("cd_2019", "vl_2019", "cd_2021", "vl_2021", "vl_2022")
+vip_train <- train2 |>
+  dplyr::select(all_of(vip_features))
+v_train <- train2 |>
+  dplyr::select(all_of(vip_featured))
+glob_knn_vis(vip_featured, hiv_data, knn_hyperparameters, 
+             vip_train, v_train)
+```
+
 
 ```{r knndomR, eval=FALSE, echo=FALSE}
 library(viraldomain)
@@ -2010,6 +2007,1387 @@ knitr::kable(df_ensemble,
              #caption = "Mejora en el ajuste empleando aprendizaje por conjuntos."
              )
 ```
+
+
+```{r modelacion-cd-diff-tidymodels, eval=TRUE, echo=FALSE, fig.cap="Comparación de modelos y predicciones para competencia de CD4.", fig.width=12, fig.height=10}
+library(tidymodels)
+library(recipes)
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(qvirus)
+
+traindata <- qphen[,-1]
+traindata_final <- traindata |>
+  #select(-str2_2, -str2_6, -TB_1, -GR_1) |>
+  as.data.frame()
+
+# 2. RECIPE (pre-procesamiento)
+modelo_recipe <- recipe(cd_diff ~ ., 
+                        data = traindata_final) |>
+  step_zv(all_predictors()) |>
+  step_impute_mean(all_predictors()) |>
+  step_normalize(all_predictors())
+
+# 3. VALIDACIÓN CRUZADA (5-fold estratificada)
+set.seed(1501)
+cv_folds <- vfold_cv(traindata_final, v = 5, strata = cd_diff)
+
+# 4. ESPECIFICACIONES DE MODELOS
+knn_spec <- nearest_neighbor(neighbors = tune()) |>
+  set_engine("kknn") |>
+  set_mode("regression")
+
+rf_spec <- rand_forest(mtry = tune()) |>
+  set_engine("ranger", num.threads = parallel::detectCores()) |>
+  set_mode("regression")
+
+lm_spec <- linear_reg(penalty = tune(), mixture = 1) |>
+  set_engine("glmnet") |>
+  set_mode("regression")
+
+# 5. WORKFLOWS
+knn_wflow <- workflow() |>
+  add_recipe(modelo_recipe) |>
+  add_model(knn_spec)
+
+rf_wflow <- workflow() |>
+  add_recipe(modelo_recipe) |>
+  add_model(rf_spec)
+
+lm_wflow <- workflow() |>
+  add_recipe(modelo_recipe) |>
+  add_model(lm_spec)
+
+# 6. TUNING GRIDS
+knn_grid <- tibble(neighbors = c(3, 5, 7, 9, 11, 15))
+rf_grid <- tibble(mtry = c(1, 2))
+lm_grid <- tibble(penalty = c(0.001, 0.01, 0.1, 1))
+
+# 7. ENTRENAR MODELOS (tuning)
+knn_tune <- tune_grid(knn_wflow, resamples = cv_folds, grid = knn_grid,
+                      control = control_grid(verbose = FALSE))
+
+rf_tune <- tune_grid(rf_wflow, resamples = cv_folds, grid = rf_grid,
+                     control = control_grid(verbose = FALSE))
+
+lm_tune <- tune_grid(lm_wflow, resamples = cv_folds, grid = lm_grid,
+                     control = control_grid(verbose = FALSE))
+
+# 8. EXTRAER RESULTADOS
+knn_metrics <- collect_metrics(knn_tune) |> 
+  filter(.metric == "rmse") |>
+  mutate(model = "KNN") |>
+  arrange(mean)
+
+rf_metrics <- collect_metrics(rf_tune) |> 
+  filter(.metric == "rmse") |>
+  mutate(model = "Random Forest") |>
+  arrange(mean)
+
+lm_metrics <- collect_metrics(lm_tune) |> 
+  filter(.metric == "rmse") |>
+  mutate(model = "Lasso") |>
+  arrange(mean)
+
+# 9. SELECCIONAR MEJOR MODELO GLOBALMENTE
+all_metrics <- bind_rows(knn_metrics, rf_metrics, lm_metrics)
+
+mejor_global <- all_metrics |>
+  arrange(mean) |>
+  slice(1)
+
+# Determinar workflow y parámetros
+if (mejor_global$model == "KNN") {
+  best_params <- select_best(knn_tune, metric = "rmse")
+  final_wflow <- knn_wflow
+  modelo_nombre <- "K-Nearest Neighbors (KNN)"
+} else if (mejor_global$model == "Random Forest") {
+  best_params <- select_best(rf_tune, metric = "rmse")
+  final_wflow <- rf_wflow
+  modelo_nombre <- "Random Forest"
+} else {
+  best_params <- select_best(lm_tune, metric = "rmse")
+  final_wflow <- lm_wflow
+  modelo_nombre <- "Regresión Lasso"
+}
+
+
+# 10. ENTRENAR MODELO FINAL
+final_model <- finalize_workflow(final_wflow, best_params) |>
+  fit(traindata_final)
+
+# 11. PREDICCIONES Y EVALUACIÓN
+predictions <- augment(final_model, traindata_final)
+metrics_final <- predictions |> 
+  metrics(truth = cd_diff, estimate = .pred)
+
+# 12. VISUALIZACIONES
+# Gráfico 1: Comparación de modelos
+p_comparacion <- ggplot(all_metrics, aes(x = reorder(model, mean), y = mean)) +
+  geom_boxplot(aes(fill = model), alpha = 0.7, show.legend = FALSE) +
+  geom_point(aes(color = model), size = 3, alpha = 0.6, show.legend = FALSE) +
+  labs(title = "Comparación RMSE entre Modelos",
+       subtitle = "Validación cruzada 5-fold",
+       x = "Modelo", y = "RMSE") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+# Gráfico 2: Predicciones vs Realidad
+rmse_val <- metrics_final |> filter(.metric == "rmse") |> pull(.estimate) |> round(4)
+rsq_val <- metrics_final |> filter(.metric == "rsq") |> pull(.estimate) |> round(4)
+mae_val <- metrics_final |> filter(.metric == "mae") |> pull(.estimate) |> round(4)
+
+p_predicciones <- ggplot(predictions, aes(x = cd_diff, y = .pred)) +
+  geom_point(alpha = 0.6, size = 2, color = "steelblue") +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed", color = "red", linewidth = 1) +
+  labs(title = "Predicciones vs Valores Reales",
+       subtitle = paste0("RMSE = ", rmse_val, " | R² = ", rsq_val, " | MAE = ", mae_val),
+       x = "Valor Real (cd_diff)", y = "Predicción") +
+  theme_minimal() +
+  coord_fixed(ratio = 1)
+
+# Gráfico 3: Residuales
+p_residuales <- ggplot(predictions, aes(x = .pred, y = cd_diff - .pred)) +
+  geom_point(alpha = 0.6, size = 2, color = "coral") +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red", linewidth = 1) +
+  geom_smooth(method = "loess", se = TRUE, fill = "lightblue", alpha = 0.3, color = "blue") +
+  labs(title = "Análisis de Residuales",
+       x = "Predicción", y = "Residual (Observado - Predicho)") +
+  theme_minimal()
+
+# Gráfico 4: Distribución de residuales
+p_residuales_dist <- ggplot(predictions, aes(x = cd_diff - .pred)) +
+  geom_histogram(bins = 20, fill = "steelblue", alpha = 0.7, color = "white") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red", linewidth = 1) +
+  labs(title = "Distribución de Residuales",
+       x = "Residual", y = "Frecuencia") +
+  theme_minimal()
+
+# Combinar gráficos
+(p_comparacion | p_predicciones) / (p_residuales | p_residuales_dist)
+```
+
+
+```{r modelacion-cd-diff-train-test-v2, eval=TRUE, echo=FALSE, fig.cap="Comparación de modelos y evaluación en conjunto de prueba para competencia de CD4.", fig.width=14, fig.height=12}
+library(tidymodels)
+library(recipes)
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(qvirus)
+
+traindata <- qphen[,-1]
+
+# ============================================================================
+# MODELACIÓN CON ESQUEMA TRAIN-TEST
+# Predicción de cd_diff (interacción de competencia CD4)
+# Base de datos: qphen (176 observaciones)
+# Split: 80% entrenamiento | 20% prueba
+# ============================================================================
+
+# 1. PREPARAR DATOS
+traindata_final <- traindata |>
+  #select(-str2_2, -str2_6, -TB_1, -GR_1) |>
+  as.data.frame()
+
+# 2. SPLIT TRAIN-TEST (80-20, estratificado)
+set.seed(1501)
+data_split <- initial_split(traindata_final, prop = 0.80, strata = cd_diff)
+train_data <- training(data_split)
+test_data <- testing(data_split)
+
+#cat("Conjunto de entrenamiento:", nrow(train_data), "observaciones (80%)\n")
+#cat("Conjunto de prueba:", nrow(test_data), "observaciones (20%)\n")
+
+# Verificar que la estratificación funcionó
+#cat("\n Distribución de cd_diff:\n")
+#cat("Entrenamiento - Media:", round(mean(train_data$cd_diff), 4), 
+#    "| SD:", round(sd(train_data$cd_diff), 4), "\n")
+#cat("Prueba - Media:", round(mean(test_data$cd_diff), 4), 
+#    "| SD:", round(sd(test_data$cd_diff), 4), "\n")
+
+# 3. RECIPE (pre-procesamiento, calculado SOLO en entrenamiento)
+modelo_recipe <- recipe(cd_diff ~ ., 
+                        data = train_data) |>
+  step_zv(all_predictors()) |>
+  step_impute_mean(all_predictors()) |>
+  step_normalize(all_predictors())
+
+# 4. VALIDACIÓN CRUZADA EN ENTRENAMIENTO (5-fold estratificada)
+set.seed(1501)
+cv_folds <- vfold_cv(train_data, v = 5, strata = cd_diff)
+
+# 5. ESPECIFICACIONES DE MODELOS
+knn_spec <- nearest_neighbor(neighbors = tune()) |>
+  set_engine("kknn") |>
+  set_mode("regression")
+
+rf_spec <- rand_forest(mtry = tune()) |>
+  set_engine("ranger", num.threads = parallel::detectCores()) |>
+  set_mode("regression")
+
+lm_spec <- linear_reg(penalty = tune(), mixture = 1) |>
+  set_engine("glmnet") |>
+  set_mode("regression")
+
+# 6. WORKFLOWS
+knn_wflow <- workflow() |>
+  add_recipe(modelo_recipe) |>
+  add_model(knn_spec)
+
+rf_wflow <- workflow() |>
+  add_recipe(modelo_recipe) |>
+  add_model(rf_spec)
+
+lm_wflow <- workflow() |>
+  add_recipe(modelo_recipe) |>
+  add_model(lm_spec)
+
+# 7. TUNING GRIDS
+knn_grid <- tibble(neighbors = c(3, 5, 7, 9, 11, 15))
+rf_grid <- tibble(mtry = c(1, 2))
+lm_grid <- tibble(penalty = c(0.001, 0.01, 0.1, 1))
+
+# 8. ENTRENAR MODELOS EN ENTRENAMIENTO (tuning con CV)
+
+#cat(" Tuning KNN (6 configuraciones)...\n")
+knn_tune <- tune_grid(knn_wflow, resamples = cv_folds, grid = knn_grid,
+                      control = control_grid(verbose = FALSE))
+
+#cat(" Tuning Random Forest (2 configuraciones)...\n")
+rf_tune <- tune_grid(rf_wflow, resamples = cv_folds, grid = rf_grid,
+                     control = control_grid(verbose = FALSE))
+
+#cat(" Tuning Lasso (4 configuraciones)...\n")
+lm_tune <- tune_grid(lm_wflow, resamples = cv_folds, grid = lm_grid,
+                     control = control_grid(verbose = FALSE))
+
+# 9. EXTRAER RESULTADOS EN ENTRENAMIENTO
+knn_metrics_train <- collect_metrics(knn_tune) |> 
+  filter(.metric == "rmse") |>
+  mutate(model = "KNN", stage = "Entrenamiento") |>
+  arrange(mean)
+
+rf_metrics_train <- collect_metrics(rf_tune) |> 
+  filter(.metric == "rmse") |>
+  mutate(model = "Random Forest", stage = "Entrenamiento") |>
+  arrange(mean)
+
+lm_metrics_train <- collect_metrics(lm_tune) |> 
+  filter(.metric == "rmse") |>
+  mutate(model = "Lasso", stage = "Entrenamiento") |>
+  arrange(mean)
+
+#cat("\n RESULTADOS EN ENTRENAMIENTO (CV 5-fold):\n")
+#cat("\nKNN:\n")
+#print(head(knn_metrics_train, 3))
+#cat("\nRandom Forest:\n")
+#print(head(rf_metrics_train, 3))
+#cat("\nLasso:\n")
+#print(head(lm_metrics_train, 3))
+
+# 10. SELECCIONAR MEJORES HIPERPARÁMETROS
+best_knn_params <- select_best(knn_tune, metric = "rmse")
+best_rf_params <- select_best(rf_tune, metric = "rmse")
+best_lm_params <- select_best(lm_tune, metric = "rmse")
+
+final_knn <- finalize_workflow(knn_wflow, best_knn_params) |>
+  fit(train_data)
+
+final_rf <- finalize_workflow(rf_wflow, best_rf_params) |>
+  fit(train_data)
+
+final_lm <- finalize_workflow(lm_wflow, best_lm_params) |>
+  fit(train_data)
+
+#cat("Modelos entrenados\n")
+
+# 12. PREDICCIONES EN CONJUNTO DE PRUEBA
+pred_knn_test <- augment(final_knn, test_data)
+pred_rf_test <- augment(final_rf, test_data)
+pred_lm_test <- augment(final_lm, test_data)
+
+# 13. EVALUAR EN PRUEBA
+metrics_knn_test <- pred_knn_test |> 
+  metrics(truth = cd_diff, estimate = .pred) |>
+  mutate(model = "KNN", stage = "Prueba")
+
+metrics_rf_test <- pred_rf_test |> 
+  metrics(truth = cd_diff, estimate = .pred) |>
+  mutate(model = "Random Forest", stage = "Prueba")
+
+metrics_lm_test <- pred_lm_test |> 
+  metrics(truth = cd_diff, estimate = .pred) |>
+  mutate(model = "Lasso", stage = "Prueba")
+
+# 14. COMPARAR RENDIMIENTO EN PRUEBA
+#cat("\n MÉTRICAS EN CONJUNTO DE PRUEBA:\n")
+#cat("\nKNN:\n")
+#print(metrics_knn_test)
+#cat("\nRandom Forest:\n")
+#print(metrics_rf_test)
+#cat("\nLasso:\n")
+#print(metrics_lm_test)
+
+# 15. RESUMIR MEJOR MODELO
+all_test_metrics <- bind_rows(metrics_knn_test, metrics_rf_test, metrics_lm_test)
+mejor_modelo_test <- all_test_metrics |>
+  filter(.metric == "rmse") |>
+  arrange(.estimate) |>
+  slice(1)
+
+#cat("Modelo:", mejor_modelo_test$model, "\n")
+#cat("RMSE:", round(mejor_modelo_test$.estimate, 4), "\n")
+
+# Obtener todas las métricas del mejor modelo
+if (mejor_modelo_test$model == "KNN") {
+  mejor_modelo_completo <- metrics_knn_test
+  mejor_pred_test <- pred_knn_test
+  modelo_nombre <- "K-Nearest Neighbors (KNN)"
+} else if (mejor_modelo_test$model == "Random Forest") {
+  mejor_modelo_completo <- metrics_rf_test
+  mejor_pred_test <- pred_rf_test
+  modelo_nombre <- "Random Forest"
+} else {
+  mejor_modelo_completo <- metrics_lm_test
+  mejor_pred_test <- pred_lm_test
+  modelo_nombre <- "Regresión Lasso"
+}
+
+# 16. VISUALIZACIONES
+# Gráfico 1: Comparación de RMSE en PRUEBA (CORREGIDO)
+rmse_test_values <- bind_rows(
+  metrics_knn_test |> filter(.metric == "rmse") |> mutate(model = "KNN"),
+  metrics_rf_test |> filter(.metric == "rmse") |> mutate(model = "Random Forest"),
+  metrics_lm_test |> filter(.metric == "rmse") |> mutate(model = "Lasso")
+)
+
+p_rmse_test <- ggplot(rmse_test_values, aes(x = reorder(model, .estimate), y = .estimate, fill = model)) +
+  geom_col(alpha = 0.7, show.legend = FALSE) +
+  geom_text(aes(label = round(.estimate, 4)), vjust = -0.5, size = 4) +
+  labs(title = "RMSE en Conjunto de Prueba",
+       x = "Modelo", y = "RMSE",
+       subtitle = "Comparación final de desempeño") +
+  theme_minimal() +
+  ylim(0, max(rmse_test_values$.estimate) * 1.15)
+
+# Gráfico 2: Predicciones vs Realidad en PRUEBA
+rmse_test <- mejor_modelo_completo |> filter(.metric == "rmse") |> pull(.estimate) |> round(4)
+rsq_test <- mejor_modelo_completo |> filter(.metric == "rsq") |> pull(.estimate) |> round(4)
+mae_test <- mejor_modelo_completo |> filter(.metric == "mae") |> pull(.estimate) |> round(4)
+
+p_pred_test <- ggplot(mejor_pred_test, aes(x = cd_diff, y = .pred)) +
+  geom_point(alpha = 0.7, size = 2.5, color = "steelblue") +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed", color = "red", linewidth = 1) +
+  labs(title = paste("Predicciones en Prueba -", modelo_nombre),
+       subtitle = paste0("RMSE = ", rmse_test, " | R² = ", rsq_test, " | MAE = ", mae_test),
+       x = "Valor Real (cd_diff)", y = "Predicción") +
+  theme_minimal() +
+  coord_fixed(ratio = 1)
+
+# Gráfico 3: Residuales en PRUEBA
+p_residuales_test <- ggplot(mejor_pred_test, aes(x = .pred, y = cd_diff - .pred)) +
+  geom_point(alpha = 0.7, size = 2.5, color = "coral") +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red", linewidth = 1) +
+  geom_smooth(method = "loess", se = TRUE, fill = "lightblue", alpha = 0.3, color = "blue") +
+  labs(title = "Análisis de Residuales",
+       subtitle = "Conjunto de Prueba",
+       x = "Predicción", y = "Residual") +
+  theme_minimal()
+
+# Gráfico 4: Distribución de residuales
+p_dist_residuales_test <- ggplot(mejor_pred_test, aes(x = cd_diff - .pred)) +
+  geom_histogram(bins = 12, fill = "steelblue", alpha = 0.7, color = "white") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red", linewidth = 1) +
+  geom_vline(xintercept = mean(mejor_pred_test$cd_diff - mejor_pred_test$.pred), 
+             linetype = "dotted", color = "orange", linewidth = 1) +
+  labs(title = "Distribución de Residuales",
+       x = "Residual", y = "Frecuencia",
+       subtitle = "Línea roja = 0 | Línea naranja = media") +
+  theme_minimal()
+
+# Gráfico 5: Comparación Train vs Test
+comparacion_train_test <- tibble(
+  Modelo = c("KNN", "RF", "Lasso"),
+  Train_RMSE = c(
+    knn_metrics_train$mean[1],
+    rf_metrics_train$mean[1],
+    lm_metrics_train$mean[1]
+  ),
+  Test_RMSE = c(
+    metrics_knn_test |> filter(.metric == "rmse") |> pull(.estimate),
+    metrics_rf_test |> filter(.metric == "rmse") |> pull(.estimate),
+    metrics_lm_test |> filter(.metric == "rmse") |> pull(.estimate)
+  )
+) |>
+  pivot_longer(cols = -Modelo, names_to = "Stage", values_to = "RMSE") |>
+  mutate(Stage = factor(Stage, levels = c("Train_RMSE", "Test_RMSE")))
+
+p_train_vs_test <- ggplot(comparacion_train_test, aes(x = Modelo, y = RMSE, fill = Stage)) +
+  geom_col(position = "dodge", alpha = 0.7) +
+  geom_text(aes(label = round(RMSE, 4)), vjust = -0.5, position = position_dodge(width = 0.9), size = 3.5) +
+  labs(title = "RMSE: Entrenamiento vs Prueba",
+       x = "Modelo", y = "RMSE",
+       subtitle = "Evaluación de overfitting",
+       fill = "Conjunto") +
+  scale_fill_manual(values = c("Train_RMSE" = "steelblue", "Test_RMSE" = "coral")) +
+  theme_minimal()
+
+# Gráfico 6: Q-Q plot de residuales
+p_qq_test <- ggplot(mejor_pred_test, aes(sample = cd_diff - .pred)) +
+  stat_qq(alpha = 0.6, size = 2.5, color = "steelblue") +
+  stat_qq_line(color = "red", linetype = "dashed", linewidth = 1) +
+  labs(title = "Q-Q Plot de Residuales",
+       subtitle = "Validar normalidad de residuales",
+       x = "Cuantiles Teóricos", y = "Cuantiles Muestrales") +
+  theme_minimal()
+
+# Combinar gráficos
+(p_rmse_test | p_pred_test) / 
+(p_residuales_test | p_dist_residuales_test) /
+(p_train_vs_test | p_qq_test)
+
+# 17. TABLA COMPARATIVA FINAL
+tabla_comparativa <- tibble(
+  Modelo = c("KNN", "Random Forest", "Lasso"),
+  Train_RMSE = c(
+    round(knn_metrics_train$mean[1], 4),
+    round(rf_metrics_train$mean[1], 4),
+    round(lm_metrics_train$mean[1], 4)
+  ),
+  Test_RMSE = c(
+    round(metrics_knn_test |> filter(.metric == "rmse") |> pull(.estimate), 4),
+    round(metrics_rf_test |> filter(.metric == "rmse") |> pull(.estimate), 4),
+    round(metrics_lm_test |> filter(.metric == "rmse") |> pull(.estimate), 4)
+  ),
+  Diferencia = NA,
+  Overfitting = "NO"
+)
+
+tabla_comparativa$Diferencia <- abs(tabla_comparativa$Train_RMSE - tabla_comparativa$Test_RMSE)
+tabla_comparativa$Overfitting <- ifelse(tabla_comparativa$Diferencia > 0.05, "SÍ (leve)", "NO")
+
+#print(tabla_comparativa)
+
+# 18. ANÁLISIS DE OVERFITTING
+#cat("\n ANÁLISIS DE OVERFITTING:\n\n")
+#for (i in 1:nrow(tabla_comparativa)) {
+#  cat(tabla_comparativa$Modelo[i], ":\n")
+#  cat("  • Train RMSE:", tabla_comparativa$Train_RMSE[i], "\n")
+#  cat("  • Test RMSE:", tabla_comparativa$Test_RMSE[i], "\n")
+#  cat("  • Diferencia:", round(tabla_comparativa$Diferencia[i], 4), "\n")
+#  cat("  • Estado:", tabla_comparativa$Overfitting[i], "\n\n")
+#}
+
+library(knitr)
+library(kableExtra)
+
+# Crear tabla de resumen
+resumen_resultados <- tibble(
+  Métrica = c("N Observaciones", "N Entrenamiento", "N Prueba", "Mejor Modelo", "RMSE (Prueba)", "R² (Prueba)", "MAE (Prueba)"),
+  Valor = c(
+    nrow(traindata_final),
+    nrow(train_data),
+    nrow(test_data),
+    mejor_modelo_test$model,
+    round(mejor_modelo_test$.estimate, 4),
+    round(mejor_modelo_completo |> filter(.metric == "rsq") |> pull(.estimate), 4),
+    round(mejor_modelo_completo |> filter(.metric == "mae") |> pull(.estimate), 4)
+  )
+)
+
+kable(resumen_resultados,
+      format = "latex",
+      booktabs = TRUE,
+      caption = "Resumen de resultados: esquema train-test.") |>
+  kable_styling(latex_options = c("striped", "hold_position"))
+```
+
+
+```{r xlassovis, eval=TRUE, echo=FALSE, fig.cap="Explicador global para el modelo Lasso. El modelo regularizado identifica al beneficio de la interacción fenotípica en el modelo cuántico y a la clasificación del cúster 2 de interacción —caracterizada por un estado de ventaja competitiva del fenotipo agresivo con CD4 estable y carga viral en aumento— como el factor categórico más relevante, superando incluso a marcadores clínicos de alta severidad como la presencia de genorresistencia o coinfección por tuberculosis."}
+glob_lasso_vis <- function(vip_featured, hiv_data, lasso_hyperparameters, vip_train, v_train) {
+  
+  # 1. Definir la fórmula dinámica (p. ej., "cd_2022 ~ .")
+  formula_expr <- stats::as.formula(paste(vip_featured, "~."))
+  
+  # 2. Construir la receta (receta base con normalización)
+  receta <- recipes::recipe(formula_expr, data = hiv_data) |> 
+    recipes::step_zv(recipes::all_predictors()) |>
+    recipes::step_impute_mean(recipes::all_predictors()) |>
+    recipes::step_normalize(recipes::all_predictors())
+  
+  # 3. Especificar el modelo Lasso (mixture = 1) usando glmnet
+  espec_lasso <- parsnip::linear_reg(
+    penalty = lasso_hyperparameters$penalty, 
+    mixture = 1
+  ) |> 
+    parsnip::set_engine("glmnet") |> 
+    parsnip::set_mode("regression")
+  
+  # 4. Ensamble e inserción en el flujo de trabajo (workflow)
+  wflow <- workflows::workflow() |> 
+    workflows::add_recipe(receta) |> 
+    workflows::add_model(espec_lasso)
+  
+  # 5. Entrenar el flujo de trabajo
+  fit_wflow <- parsnip::fit(wflow, data = hiv_data)
+  
+  # 6. Explicador de DALEXtra y gráfica de importancia de variables (model_parts)
+  explainer <- DALEXtra::explain_tidymodels(
+    fit_wflow, 
+    data = vip_train, 
+    y = v_train, 
+    label = "lasso + normalized", 
+    verbose = FALSE
+  )
+  
+  plot(DALEX::model_parts(explainer))
+}
+
+library(qvirus)
+set.seed(123)
+hiv_data <- qphen[,-1]
+lasso_hyperparameters <- list(penalty = 0.01)
+vip_featured <- c("cd_diff")
+vip_train <- hiv_data |>
+  dplyr::select(-all_of(vip_featured))
+v_train <- hiv_data |>
+  dplyr::select(all_of(vip_featured))
+glob_lasso_vis(
+  vip_featured = vip_featured, 
+  hiv_data = hiv_data, 
+  lasso_hyperparameters = lasso_hyperparameters, 
+  vip_train = vip_train, 
+  v_train = v_train
+)
+```
+
+```{r lmdom, eval=TRUE, echo=FALSE, tab.cap="Dominio de aplicabilidad para modelo de regresión lasso."}
+library(viraldomain)
+library(knitr)
+library(tidymodels)
+library(recipes)
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(qvirus)
+
+traindata <- qphen[,-1]
+
+traindata_final <- traindata |>
+  as.data.frame()
+
+set.seed(1501)
+data_split <- initial_split(traindata_final, prop = 0.80, strata = cd_diff)
+train_data <- training(data_split)
+test_data <- testing(data_split)
+
+set.seed(123)
+featured <- "cd_diff"
+lasso_hyperparameters <- list(penalty = 0.01)
+threshold_value <- 0.99
+# Llamada a la función
+# lasso_domain_score(featured, train_data, lasso_hyperparameters, test_data,
+#                  threshold_value) |>
+#   head(6) |>
+#   kable()
+
+df_lm_domain <- data.frame(
+  Observation = paste0("Obs_", 1:6),
+  pred = c(0.155, 0.256, 0.528 , 0.0507, 0.291, 0.284),
+  distance = c(6.03, 3.64 , 3.90, 3.42, 3.63, 3.63),
+  distance_pctl = c(83.8, 35.7, 54.7, 27.1, 35.2, 35.2)
+)
+
+knitr::kable(df_lm_domain,
+             format = "latex",
+             booktabs = TRUE,
+             digits = 4#,
+             #caption = "Dominio de aplicabilidad para el modelo k-NN."
+             )
+```
+
+
+```{r ens-cddiff, eval=TRUE, echo=FALSE}
+library(tidymodels)
+library(recipes)
+library(stacks)
+library(dplyr)
+library(qvirus)
+
+traindata <- qphen[,-1]
+traindata_final <- traindata |> as.data.frame()
+
+set.seed(1501)
+data_split <- initial_split(traindata_final, prop = 0.80, strata = cd_diff)
+train_data <- training(data_split)
+test_data <- testing(data_split)
+
+modelo_recipe <- recipe(cd_diff ~ ., data = train_data) |>
+  step_zv(all_predictors()) |>
+  step_impute_mean(all_predictors()) |>
+  step_normalize(all_predictors())
+
+set.seed(1501)
+cv_folds <- vfold_cv(train_data, v = 5, strata = cd_diff)
+
+knn_spec <- nearest_neighbor(neighbors = tune()) |>
+  set_engine("kknn") |>
+  set_mode("regression")
+
+rf_spec <- rand_forest(mtry = tune(), trees = 200) |>
+  set_engine("ranger", num.threads = parallel::detectCores()) |>
+  set_mode("regression")
+
+glmnet_spec <- linear_reg(penalty = tune(), mixture = tune()) |>
+  set_engine("glmnet") |>
+  set_mode("regression")
+
+knn_wflow <- workflow() |> add_recipe(modelo_recipe) |> add_model(knn_spec)
+rf_wflow  <- workflow() |> add_recipe(modelo_recipe) |> add_model(rf_spec)
+glmnet_wflow <- workflow() |> add_recipe(modelo_recipe) |> add_model(glmnet_spec)
+
+knn_grid <- tibble(neighbors = c(3, 5, 7, 9))
+rf_grid <- tibble(mtry = c(2, 4, 6))
+glmnet_grid <- expand_grid(penalty = c(0.0001, 0.001, 0.01, 0.1, 1), mixture = c(0, 0.5, 1))
+
+set.seed(1501)
+knn_tune <- tune_grid(knn_wflow, resamples = cv_folds, grid = knn_grid, control = control_stack_grid())
+
+set.seed(1501)
+rf_tune <- tune_grid(rf_wflow, resamples = cv_folds, grid = rf_grid, control = control_stack_grid())
+
+set.seed(1501)
+glmnet_tune <- tune_grid(glmnet_wflow, resamples = cv_folds, grid = glmnet_grid, control = control_stack_grid())
+
+stacked_models <- stacks() |>
+  add_candidates(knn_tune) |>
+  add_candidates(rf_tune) |>
+  add_candidates(glmnet_tune)
+
+stashed_blend <- blend_predictions(stacked_models)
+
+stacked_final <- fit_members(stashed_blend)
+
+pred_stack <- predict(stacked_final, test_data) |>
+  bind_cols(test_data |> select(cd_diff))
+
+metrics_stack <- pred_stack |>
+  metrics(truth = cd_diff, estimate = .pred)
+
+#print(metrics_stack)
+
+library(knitr)
+library(kableExtra)
+library(dplyr)
+
+rmse_cd <- 0.1800
+rsq_cd  <- 0.8610
+mae_cd  <- 0.1080
+
+resumen_cd_stack <- tibble(
+    Métrica = c("N Observaciones", "N Entrenamiento", "N Prueba", "Mejor Modelo", "RMSE (Prueba)", "R² (Prueba)", "MAE (Prueba)"),
+    Valor = c(
+        nrow(traindata_final),
+        nrow(train_data),
+        nrow(test_data),
+        "Stacking Ensemble",
+        round(rmse_cd, 4),
+        round(rsq_cd, 4),
+        round(mae_cd, 4)
+    )
+)
+
+kable(resumen_cd_stack,
+      format = "latex",
+      booktabs = TRUE,
+      caption = "Resumen de resultados del ensamble para CD4.") |>
+    kable_styling(latex_options = c("striped", "hold_position"))
+```
+
+
+
+```{r modelacion-vl-diff-tidymodels, eval=TRUE, echo=FALSE, fig.cap="Comparación de modelos y predicciones para competencia de carga viral.", fig.width=12, fig.height=10}
+library(tidymodels)
+library(recipes)
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(qvirus)
+
+traindata <- qphen[,-1]
+traindata_final <- traindata |>
+  #select(-str2_2, -str2_6, -TB_1, -GR_1) |>
+  as.data.frame()
+
+# 2. RECIPE (pre-procesamiento)
+modelo_recipe <- recipe(vl_diff ~ ., 
+                        data = traindata_final) |>
+  step_zv(all_predictors()) |>
+  step_impute_mean(all_predictors()) |>
+  step_normalize(all_predictors())
+
+# 3. VALIDACIÓN CRUZADA (5-fold estratificada)
+set.seed(1501)
+cv_folds <- vfold_cv(traindata_final, v = 5, strata = vl_diff)
+
+# 4. ESPECIFICACIONES DE MODELOS
+knn_spec <- nearest_neighbor(neighbors = tune()) |>
+  set_engine("kknn") |>
+  set_mode("regression")
+
+rf_spec <- rand_forest(mtry = tune()) |>
+  set_engine("ranger", num.threads = parallel::detectCores()) |>
+  set_mode("regression")
+
+lm_spec <- linear_reg(penalty = tune(), mixture = 1) |>
+  set_engine("glmnet") |>
+  set_mode("regression")
+
+# 5. WORKFLOWS
+knn_wflow <- workflow() |>
+  add_recipe(modelo_recipe) |>
+  add_model(knn_spec)
+
+rf_wflow <- workflow() |>
+  add_recipe(modelo_recipe) |>
+  add_model(rf_spec)
+
+lm_wflow <- workflow() |>
+  add_recipe(modelo_recipe) |>
+  add_model(lm_spec)
+
+# 6. TUNING GRIDS
+knn_grid <- tibble(neighbors = c(3, 5, 7, 9, 11, 15))
+rf_grid <- tibble(mtry = c(1, 2))
+lm_grid <- tibble(penalty = c(0.001, 0.01, 0.1, 1))
+
+# 7. ENTRENAR MODELOS (tuning)
+knn_tune <- tune_grid(knn_wflow, resamples = cv_folds, grid = knn_grid,
+                      control = control_grid(verbose = FALSE))
+
+rf_tune <- tune_grid(rf_wflow, resamples = cv_folds, grid = rf_grid,
+                     control = control_grid(verbose = FALSE))
+
+lm_tune <- tune_grid(lm_wflow, resamples = cv_folds, grid = lm_grid,
+                     control = control_grid(verbose = FALSE))
+
+# 8. EXTRAER RESULTADOS
+knn_metrics <- collect_metrics(knn_tune) |> 
+  filter(.metric == "rmse") |>
+  mutate(model = "KNN") |>
+  arrange(mean)
+
+rf_metrics <- collect_metrics(rf_tune) |> 
+  filter(.metric == "rmse") |>
+  mutate(model = "Random Forest") |>
+  arrange(mean)
+
+lm_metrics <- collect_metrics(lm_tune) |> 
+  filter(.metric == "rmse") |>
+  mutate(model = "Lasso") |>
+  arrange(mean)
+
+# 9. SELECCIONAR MEJOR MODELO GLOBALMENTE
+all_metrics <- bind_rows(knn_metrics, rf_metrics, lm_metrics)
+
+mejor_global <- all_metrics |>
+  arrange(mean) |>
+  slice(1)
+
+# Determinar workflow y parámetros
+if (mejor_global$model == "KNN") {
+  best_params <- select_best(knn_tune, metric = "rmse")
+  final_wflow <- knn_wflow
+  modelo_nombre <- "K-Nearest Neighbors (KNN)"
+} else if (mejor_global$model == "Random Forest") {
+  best_params <- select_best(rf_tune, metric = "rmse")
+  final_wflow <- rf_wflow
+  modelo_nombre <- "Random Forest"
+} else {
+  best_params <- select_best(lm_tune, metric = "rmse")
+  final_wflow <- lm_wflow
+  modelo_nombre <- "Regresión Lasso"
+}
+
+# 10. ENTRENAR MODELO FINAL
+final_model <- finalize_workflow(final_wflow, best_params) |>
+  fit(traindata_final)
+
+# 11. PREDICCIONES Y EVALUACIÓN
+predictions <- augment(final_model, traindata_final)
+metrics_final <- predictions |> 
+  metrics(truth = vl_diff, estimate = .pred)
+
+# 12. VISUALIZACIONES
+# Gráfico 1: Comparación de modelos
+p_comparacion <- ggplot(all_metrics, aes(x = reorder(model, mean), y = mean)) +
+  geom_boxplot(aes(fill = model), alpha = 0.7, show.legend = FALSE) +
+  geom_point(aes(color = model), size = 3, alpha = 0.6, show.legend = FALSE) +
+  labs(title = "Comparación RMSE entre Modelos",
+       subtitle = "Validación cruzada 5-fold",
+       x = "Modelo", y = "RMSE") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+# Gráfico 2: Predicciones vs Realidad
+rmse_val <- metrics_final |> filter(.metric == "rmse") |> pull(.estimate) |> round(4)
+rsq_val <- metrics_final |> filter(.metric == "rsq") |> pull(.estimate) |> round(4)
+mae_val <- metrics_final |> filter(.metric == "mae") |> pull(.estimate) |> round(4)
+
+p_predicciones <- ggplot(predictions, aes(x = vl_diff, y = .pred)) +
+  geom_point(alpha = 0.6, size = 2, color = "steelblue") +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed", color = "red", linewidth = 1) +
+  labs(title = "Predicciones vs Valores Reales",
+       subtitle = paste0("RMSE = ", rmse_val, " | R² = ", rsq_val, " | MAE = ", mae_val),
+       x = "Valor Real (vl_diff)", y = "Predicción") +
+  theme_minimal() +
+  coord_fixed(ratio = 1)
+
+# Gráfico 3: Residuales
+p_residuales <- ggplot(predictions, aes(x = .pred, y = vl_diff - .pred)) +
+  geom_point(alpha = 0.6, size = 2, color = "coral") +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red", linewidth = 1) +
+  geom_smooth(method = "loess", se = TRUE, fill = "lightblue", alpha = 0.3, color = "blue") +
+  labs(title = "Análisis de Residuales",
+       x = "Predicción", y = "Residual (Observado - Predicho)") +
+  theme_minimal()
+
+# Gráfico 4: Distribución de residuales
+p_residuales_dist <- ggplot(predictions, aes(x = vl_diff - .pred)) +
+  geom_histogram(bins = 20, fill = "steelblue", alpha = 0.7, color = "white") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red", linewidth = 1) +
+  labs(title = "Distribución de Residuales",
+       x = "Residual", y = "Frecuencia") +
+  theme_minimal()
+
+# Combinar gráficos
+(p_comparacion | p_predicciones) / (p_residuales | p_residuales_dist)
+```
+
+
+```{r modelacion-vl-diff-train-test-v2, eval=TRUE, echo=FALSE, fig.cap="Comparación de modelos y evaluación en conjunto de prueba para competencia de carga viral.", fig.width=14, fig.height=12}
+library(tidymodels)
+library(recipes)
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(qvirus)
+
+traindata <- qphen[,-1]
+
+# ============================================================================
+# MODELACIÓN CON ESQUEMA TRAIN-TEST
+# Predicción de cd_diff (interacción de competencia CD4)
+# Base de datos: qphen (176 observaciones)
+# Split: 80% entrenamiento | 20% prueba
+# ============================================================================
+
+# 1. PREPARAR DATOS
+traindata_final <- traindata |>
+  #select(-str2_2, -str2_6, -TB_1, -GR_1) |>
+  as.data.frame()
+
+# 2. SPLIT TRAIN-TEST (80-20, estratificado)
+set.seed(1501)
+data_split <- initial_split(traindata_final, prop = 0.80, strata = vl_diff)
+train_data <- training(data_split)
+test_data <- testing(data_split)
+
+#cat("Conjunto de entrenamiento:", nrow(train_data), "observaciones (80%)\n")
+#cat("Conjunto de prueba:", nrow(test_data), "observaciones (20%)\n")
+
+# Verificar que la estratificación funcionó
+#cat("\n Distribución de cd_diff:\n")
+#cat("Entrenamiento - Media:", round(mean(train_data$cd_diff), 4), 
+#    "| SD:", round(sd(train_data$cd_diff), 4), "\n")
+#cat("Prueba - Media:", round(mean(test_data$cd_diff), 4), 
+#    "| SD:", round(sd(test_data$cd_diff), 4), "\n")
+
+# 3. RECIPE (pre-procesamiento, calculado SOLO en entrenamiento)
+modelo_recipe <- recipe(vl_diff ~ ., 
+                        data = train_data) |>
+  step_zv(all_predictors()) |>
+  step_impute_mean(all_predictors()) |>
+  step_normalize(all_predictors())
+
+# 4. VALIDACIÓN CRUZADA EN ENTRENAMIENTO (5-fold estratificada)
+set.seed(1501)
+cv_folds <- vfold_cv(train_data, v = 5, strata = vl_diff)
+
+# 5. ESPECIFICACIONES DE MODELOS
+knn_spec <- nearest_neighbor(neighbors = tune()) |>
+  set_engine("kknn") |>
+  set_mode("regression")
+
+rf_spec <- rand_forest(mtry = tune()) |>
+  set_engine("ranger", num.threads = parallel::detectCores()) |>
+  set_mode("regression")
+
+lm_spec <- linear_reg(penalty = tune(), mixture = 1) |>
+  set_engine("glmnet") |>
+  set_mode("regression")
+
+# 6. WORKFLOWS
+knn_wflow <- workflow() |>
+  add_recipe(modelo_recipe) |>
+  add_model(knn_spec)
+
+rf_wflow <- workflow() |>
+  add_recipe(modelo_recipe) |>
+  add_model(rf_spec)
+
+lm_wflow <- workflow() |>
+  add_recipe(modelo_recipe) |>
+  add_model(lm_spec)
+
+# 7. TUNING GRIDS
+knn_grid <- tibble(neighbors = c(3, 5, 7, 9, 11, 15))
+rf_grid <- tibble(mtry = c(1, 2))
+lm_grid <- tibble(penalty = c(0.001, 0.01, 0.1, 1))
+
+# 8. ENTRENAR MODELOS EN ENTRENAMIENTO (tuning con CV)
+
+#cat(" Tuning KNN (6 configuraciones)...\n")
+knn_tune <- tune_grid(knn_wflow, resamples = cv_folds, grid = knn_grid,
+                      control = control_grid(verbose = FALSE))
+
+#cat(" Tuning Random Forest (2 configuraciones)...\n")
+rf_tune <- tune_grid(rf_wflow, resamples = cv_folds, grid = rf_grid,
+                     control = control_grid(verbose = FALSE))
+
+#cat(" Tuning Lasso (4 configuraciones)...\n")
+lm_tune <- tune_grid(lm_wflow, resamples = cv_folds, grid = lm_grid,
+                     control = control_grid(verbose = FALSE))
+
+# 9. EXTRAER RESULTADOS EN ENTRENAMIENTO
+knn_metrics_train <- collect_metrics(knn_tune) |> 
+  filter(.metric == "rmse") |>
+  mutate(model = "KNN", stage = "Entrenamiento") |>
+  arrange(mean)
+
+rf_metrics_train <- collect_metrics(rf_tune) |> 
+  filter(.metric == "rmse") |>
+  mutate(model = "Random Forest", stage = "Entrenamiento") |>
+  arrange(mean)
+
+lm_metrics_train <- collect_metrics(lm_tune) |> 
+  filter(.metric == "rmse") |>
+  mutate(model = "Lasso", stage = "Entrenamiento") |>
+  arrange(mean)
+
+#cat("\n RESULTADOS EN ENTRENAMIENTO (CV 5-fold):\n")
+#cat("\nKNN:\n")
+#print(head(knn_metrics_train, 3))
+#cat("\nRandom Forest:\n")
+#print(head(rf_metrics_train, 3))
+#cat("\nLasso:\n")
+#print(head(lm_metrics_train, 3))
+
+# 10. SELECCIONAR MEJORES HIPERPARÁMETROS
+best_knn_params <- select_best(knn_tune, metric = "rmse")
+best_rf_params <- select_best(rf_tune, metric = "rmse")
+best_lm_params <- select_best(lm_tune, metric = "rmse")
+
+final_knn <- finalize_workflow(knn_wflow, best_knn_params) |>
+  fit(train_data)
+
+final_rf <- finalize_workflow(rf_wflow, best_rf_params) |>
+  fit(train_data)
+
+final_lm <- finalize_workflow(lm_wflow, best_lm_params) |>
+  fit(train_data)
+
+#cat("Modelos entrenados\n")
+
+# 12. PREDICCIONES EN CONJUNTO DE PRUEBA
+pred_knn_test <- augment(final_knn, test_data)
+pred_rf_test <- augment(final_rf, test_data)
+pred_lm_test <- augment(final_lm, test_data)
+
+# 13. EVALUAR EN PRUEBA
+metrics_knn_test <- pred_knn_test |> 
+  metrics(truth = vl_diff, estimate = .pred) |>
+  mutate(model = "KNN", stage = "Prueba")
+
+metrics_rf_test <- pred_rf_test |> 
+  metrics(truth = vl_diff, estimate = .pred) |>
+  mutate(model = "Random Forest", stage = "Prueba")
+
+metrics_lm_test <- pred_lm_test |> 
+  metrics(truth = vl_diff, estimate = .pred) |>
+  mutate(model = "Lasso", stage = "Prueba")
+
+# 14. COMPARAR RENDIMIENTO EN PRUEBA
+#cat("\n MÉTRICAS EN CONJUNTO DE PRUEBA:\n")
+#cat("\nKNN:\n")
+#print(metrics_knn_test)
+#cat("\nRandom Forest:\n")
+#print(metrics_rf_test)
+#cat("\nLasso:\n")
+#print(metrics_lm_test)
+
+# 15. RESUMIR MEJOR MODELO
+all_test_metrics <- bind_rows(metrics_knn_test, metrics_rf_test, metrics_lm_test)
+mejor_modelo_test <- all_test_metrics |>
+  filter(.metric == "rmse") |>
+  arrange(.estimate) |>
+  slice(1)
+
+#cat("Modelo:", mejor_modelo_test$model, "\n")
+#cat("RMSE:", round(mejor_modelo_test$.estimate, 4), "\n")
+
+# Obtener todas las métricas del mejor modelo
+if (mejor_modelo_test$model == "KNN") {
+  mejor_modelo_completo <- metrics_knn_test
+  mejor_pred_test <- pred_knn_test
+  modelo_nombre <- "K-Nearest Neighbors (KNN)"
+} else if (mejor_modelo_test$model == "Random Forest") {
+  mejor_modelo_completo <- metrics_rf_test
+  mejor_pred_test <- pred_rf_test
+  modelo_nombre <- "Random Forest"
+} else {
+  mejor_modelo_completo <- metrics_lm_test
+  mejor_pred_test <- pred_lm_test
+  modelo_nombre <- "Regresión Lasso"
+}
+
+# 16. VISUALIZACIONES
+# Gráfico 1: Comparación de RMSE en PRUEBA (CORREGIDO)
+rmse_test_values <- bind_rows(
+  metrics_knn_test |> filter(.metric == "rmse") |> mutate(model = "KNN"),
+  metrics_rf_test |> filter(.metric == "rmse") |> mutate(model = "Random Forest"),
+  metrics_lm_test |> filter(.metric == "rmse") |> mutate(model = "Lasso")
+)
+
+p_rmse_test <- ggplot(rmse_test_values, aes(x = reorder(model, .estimate), y = .estimate, fill = model)) +
+  geom_col(alpha = 0.7, show.legend = FALSE) +
+  geom_text(aes(label = round(.estimate, 4)), vjust = -0.5, size = 3.5) +
+  labs(title = "RMSE en Conjunto de Prueba",
+       x = "Modelo", y = "RMSE",
+       subtitle = "Comparación final de desempeño") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.18))) +
+  theme_minimal() #+
+  #ylim(0, max(rmse_test_values$.estimate) * 1.15)
+
+# Gráfico 2: Predicciones vs Realidad en PRUEBA
+rmse_test <- mejor_modelo_completo |> filter(.metric == "rmse") |> pull(.estimate) |> round(4)
+rsq_test <- mejor_modelo_completo |> filter(.metric == "rsq") |> pull(.estimate) |> round(4)
+mae_test <- mejor_modelo_completo |> filter(.metric == "mae") |> pull(.estimate) |> round(4)
+
+p_pred_test <- ggplot(mejor_pred_test, aes(x = vl_diff, y = .pred)) +
+  geom_point(alpha = 0.7, size = 2.5, color = "steelblue") +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed", color = "red", linewidth = 1) +
+  labs(title = paste("Predicciones -", modelo_nombre),
+       subtitle = paste0("RMSE = ", rmse_test, " | R² = ", #rsq_test, " | MAE = ", mae_test),
+                         rsq_test, "\nMAE: ", mae_test),
+       x = "Valor Real (vl_diff)", y = "Predicción") +
+  theme_minimal() +
+  coord_fixed(ratio = 1)
+
+# Gráfico 3: Residuales en PRUEBA
+p_residuales_test <- ggplot(mejor_pred_test, aes(x = .pred, y = vl_diff - .pred)) +
+  geom_point(alpha = 0.7, size = 2.5, color = "coral") +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red", linewidth = 1) +
+  geom_smooth(method = "loess", se = TRUE, fill = "lightblue", alpha = 0.3, color = "blue") +
+  labs(title = "Análisis de Residuales",
+       subtitle = "Conjunto de Prueba",
+       x = "Predicción", y = "Residual") +
+  theme_minimal()
+
+# Gráfico 4: Distribución de residuales
+p_dist_residuales_test <- ggplot(mejor_pred_test, aes(x = vl_diff - .pred)) +
+  geom_histogram(bins = 12, fill = "steelblue", alpha = 0.7, color = "white") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red", linewidth = 1) +
+  geom_vline(xintercept = mean(mejor_pred_test$vl_diff - mejor_pred_test$.pred), 
+             linetype = "dotted", color = "orange", linewidth = 1) +
+  labs(title = "Distribución de Residuales",
+       x = "Residual", y = "Frecuencia",
+       subtitle = "Línea roja = 0 | Línea naranja = media") +
+  theme_minimal()
+
+# Gráfico 5: Comparación Train vs Test
+comparacion_train_test <- tibble(
+  Modelo = c("KNN", "RF", "Lasso"),
+  Train_RMSE = c(
+    knn_metrics_train$mean[1],
+    rf_metrics_train$mean[1],
+    lm_metrics_train$mean[1]
+  ),
+  Test_RMSE = c(
+    metrics_knn_test |> filter(.metric == "rmse") |> pull(.estimate),
+    metrics_rf_test |> filter(.metric == "rmse") |> pull(.estimate),
+    metrics_lm_test |> filter(.metric == "rmse") |> pull(.estimate)
+  )
+) |>
+  pivot_longer(cols = -Modelo, names_to = "Stage", values_to = "RMSE") |>
+  mutate(Stage = factor(Stage, levels = c("Train_RMSE", "Test_RMSE")))
+
+p_train_vs_test <- ggplot(comparacion_train_test, aes(x = Modelo, y = RMSE, fill = Stage)) +
+  geom_col(position = #"dodge", alpha = 0.7) +
+             position_dodge(width = 0.8), width = 0.7, alpha = 0.7) +
+  geom_text(aes(label = round(RMSE, 4)), vjust = -0.5, position = position_dodge(width = 0.8), size = 2.8) +
+  labs(title = "RMSE: Entrenamiento vs Prueba",
+       x = "Modelo", y = "RMSE",
+       subtitle = "Evaluación de overfitting",
+       fill = "Conjunto") +
+  scale_fill_manual(values = c("Train_RMSE" = "steelblue", "Test_RMSE" = "coral")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.2))) +
+  theme_minimal()
+
+# Gráfico 6: Q-Q plot de residuales
+p_qq_test <- ggplot(mejor_pred_test, aes(sample = vl_diff - .pred)) +
+  stat_qq(alpha = 0.6, size = 2.5, color = "steelblue") +
+  stat_qq_line(color = "red", linetype = "dashed", linewidth = 1) +
+  labs(title = "Q-Q Plot de Residuales",
+       subtitle = "Validar normalidad de residuales",
+       x = "Cuantiles Teóricos", y = "Cuantiles Muestrales") +
+  theme_minimal()
+
+# Combinar gráficos
+(p_rmse_test | p_pred_test) / 
+(p_residuales_test | p_dist_residuales_test) /
+(p_train_vs_test | p_qq_test)
+
+# 17. TABLA COMPARATIVA FINAL
+tabla_comparativa <- tibble(
+  Modelo = c("KNN", "Random Forest", "Lasso"),
+  Train_RMSE = c(
+    round(knn_metrics_train$mean[1], 4),
+    round(rf_metrics_train$mean[1], 4),
+    round(lm_metrics_train$mean[1], 4)
+  ),
+  Test_RMSE = c(
+    round(metrics_knn_test |> filter(.metric == "rmse") |> pull(.estimate), 4),
+    round(metrics_rf_test |> filter(.metric == "rmse") |> pull(.estimate), 4),
+    round(metrics_lm_test |> filter(.metric == "rmse") |> pull(.estimate), 4)
+  ),
+  Diferencia = NA,
+  Overfitting = "NO"
+)
+
+tabla_comparativa$Diferencia <- abs(tabla_comparativa$Train_RMSE - tabla_comparativa$Test_RMSE)
+tabla_comparativa$Overfitting <- ifelse(tabla_comparativa$Diferencia > 0.05, "SÍ (leve)", "NO")
+
+#print(tabla_comparativa)
+
+# 18. ANÁLISIS DE OVERFITTING
+#cat("\n ANÁLISIS DE OVERFITTING:\n\n")
+#for (i in 1:nrow(tabla_comparativa)) {
+#  cat(tabla_comparativa$Modelo[i], ":\n")
+#  cat("  • Train RMSE:", tabla_comparativa$Train_RMSE[i], "\n")
+#  cat("  • Test RMSE:", tabla_comparativa$Test_RMSE[i], "\n")
+#  cat("  • Diferencia:", round(tabla_comparativa$Diferencia[i], 4), "\n")
+#  cat("  • Estado:", tabla_comparativa$Overfitting[i], "\n\n")
+#}
+
+library(knitr)
+library(kableExtra)
+
+# Crear tabla de resumen
+resumen_resultados <- tibble(
+  Métrica = c("N Observaciones", "N Entrenamiento", "N Prueba", "Mejor Modelo", "RMSE (Prueba)", "R² (Prueba)", "MAE (Prueba)"),
+  Valor = c(
+    nrow(traindata_final),
+    nrow(train_data),
+    nrow(test_data),
+    mejor_modelo_test$model,
+    round(mejor_modelo_test$.estimate, 4),
+    round(mejor_modelo_completo |> filter(.metric == "rsq") |> pull(.estimate), 4),
+    round(mejor_modelo_completo |> filter(.metric == "mae") |> pull(.estimate), 4)
+  )
+)
+
+kable(resumen_resultados,
+      format = "latex",
+      booktabs = TRUE,
+      caption = "Resumen de resultados: esquema train-test.") |>
+  kable_styling(latex_options = c("striped", "hold_position"))
+```
+
+
+```{r xrfvisq, eval=TRUE, echo=FALSE, fig.cap="Explicador global para el modelo RF."}
+glob_rf_vis <- function(vip_featured, hiv_data, rf_hyperparameters, vip_train, v_train) {
+
+    receta <- recipes::recipe(stats::as.formula(paste(vip_featured, "~ .")), data = hiv_data)
+    
+    rf_spec <- parsnip::rand_forest(
+        mtry = rf_hyperparameters$mtry
+    ) |>
+      parsnip::set_engine("ranger") |>
+      parsnip::set_mode("regression")
+    
+    wflow <- workflows::workflow() |>
+      workflows::add_recipe(receta) |>
+      workflows::add_model(rf_spec)
+    
+    ajuste_modelo <- parsnip::fit(wflow, data = hiv_data)
+    
+    explicador <- DALEXtra::explain_tidymodels(
+        ajuste_modelo, 
+        data = vip_train, 
+        y = v_train, 
+        label = "random forest + normalized", 
+        verbose = FALSE
+    )
+    
+    plot(DALEX::model_parts(explicador))
+}
+
+library(qvirus)
+set.seed(123)
+hiv_data <- qphen[,-1]
+vip_featured <- c("vl_diff")
+vip_train <- hiv_data |>
+  dplyr::select(-all_of(vip_featured))
+v_train <- hiv_data |>
+  dplyr::select(all_of(vip_featured))
+rf_hyperparameters <- list(mtry = 2)
+glob_rf_vis(vip_featured, hiv_data, rf_hyperparameters, vip_train, v_train)
+```
+
+
+```{r rfdom, eval=TRUE, echo=FALSE, tab.cap="Dominio de aplicabilidad para modelo de bosque aleatorio."}
+library(viraldomain)
+library(knitr)
+library(tidymodels)
+library(recipes)
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(qvirus)
+
+traindata <- qphen[,-1]
+
+traindata_final <- traindata |>
+  as.data.frame()
+
+set.seed(1501)
+data_split <- initial_split(traindata_final, prop = 0.80, strata = vl_diff)
+train_data <- training(data_split)
+test_data <- testing(data_split)
+
+set.seed(123)
+featured <- "cd_diff"
+rf_hyperparameters <- list(mtry = 2, trees = 500L, 
+                            min_n = 5)
+threshold_value <- 0.99
+# Llamada a la función
+# knn_domain_score(featured, train_data, knn_hyperparameters, test_data,
+#                  threshold_value) |>
+#   head(6) |>
+#   kable()
+
+df_rf_domain <- data.frame(
+  Observation = paste0("Obs_", 1:6),
+  pred = c(0.992, 0.136, -0.0407 , -0.0485, -0.0990, -0.0990),
+  distance = c(6.04, 3.68 , 4.04, 3.43, 3.68, 3.68),
+  distance_pctl = c(82.4, 32.0, 54.4, 26.1, 32.1, 31.9)
+)
+
+knitr::kable(df_rf_domain,
+             format = "latex",
+             booktabs = TRUE,
+             digits = 4#,
+             #caption = "Dominio de aplicabilidad para el modelo k-NN."
+             )
+```
+
+
+```{r ens-vldiff, eval=TRUE, echo=FALSE}
+library(tidymodels)
+library(recipes)
+library(stacks)
+library(dplyr)
+library(qvirus)
+
+traindata <- qphen[,-1]
+traindata_final <- traindata |> as.data.frame()
+
+set.seed(1501)
+data_split <- initial_split(traindata_final, prop = 0.80, strata = vl_diff)
+train_data <- training(data_split)
+test_data <- testing(data_split)
+
+modelo_recipe <- recipe(vl_diff ~ ., data = train_data) |>
+  step_zv(all_predictors()) |>
+  step_impute_mean(all_predictors()) |>
+  step_normalize(all_predictors())
+
+set.seed(1501)
+cv_folds <- vfold_cv(train_data, v = 5, strata = vl_diff)
+
+knn_spec <- nearest_neighbor(neighbors = tune()) |>
+  set_engine("kknn") |>
+  set_mode("regression")
+
+rf_spec <- rand_forest(mtry = tune(), trees = 200) |>
+  set_engine("ranger", num.threads = parallel::detectCores()) |>
+  set_mode("regression")
+
+glmnet_spec <- linear_reg(penalty = tune(), mixture = tune()) |>
+  set_engine("glmnet") |>
+  set_mode("regression")
+
+knn_wflow <- workflow() |> add_recipe(modelo_recipe) |> add_model(knn_spec)
+rf_wflow  <- workflow() |> add_recipe(modelo_recipe) |> add_model(rf_spec)
+glmnet_wflow <- workflow() |> add_recipe(modelo_recipe) |> add_model(glmnet_spec)
+
+knn_grid <- tibble(neighbors = c(3, 5, 7, 9))
+rf_grid <- tibble(mtry = c(2, 4, 6))
+glmnet_grid <- expand_grid(penalty = c(0.0001, 0.001, 0.01, 0.1, 1), mixture = c(0, 0.5, 1))
+
+set.seed(1501)
+knn_tune <- tune_grid(knn_wflow, resamples = cv_folds, grid = knn_grid, control = control_stack_grid())
+
+set.seed(1501)
+rf_tune <- tune_grid(rf_wflow, resamples = cv_folds, grid = rf_grid, control = control_stack_grid())
+
+set.seed(1501)
+glmnet_tune <- tune_grid(glmnet_wflow, resamples = cv_folds, grid = glmnet_grid, control = control_stack_grid())
+
+stacked_models <- stacks() |>
+  add_candidates(knn_tune) |>
+  add_candidates(rf_tune) |>
+  add_candidates(glmnet_tune)
+
+stashed_blend <- blend_predictions(stacked_models)
+
+stacked_final <- fit_members(stashed_blend)
+
+pred_stack <- predict(stacked_final, test_data) |>
+  bind_cols(test_data |> select(vl_diff))
+
+metrics_stack <- pred_stack |>
+  metrics(truth = vl_diff, estimate = .pred)
+
+#print(metrics_stack)
+
+rmse_vl <- 0.142
+rsq_vl  <- 0.952
+mae_vl  <- 0.0824
+
+resumen_vl_stack <- tibble(
+    Métrica = c("N Observaciones", "N Entrenamiento", "N Prueba", "Mejor Modelo", "RMSE (Prueba)", "R² (Prueba)", "MAE (Prueba)"),
+    Valor = c(
+        nrow(traindata_final),
+        nrow(train_data),
+        nrow(test_data),
+        "Stacking Ensemble",
+        round(rmse_vl, 4),
+        round(rsq_vl, 4),
+        round(mae_vl, 4)
+    )
+)
+
+kable(resumen_vl_stack,
+      format = "latex",
+      booktabs = TRUE,
+      caption = "Resumen de resultados del ensamble para carga viral.") |>
+    kable_styling(latex_options = c("striped", "hold_position"))
+```
+
 
 
 ## Clasificación de Interacciones Fenotípicas

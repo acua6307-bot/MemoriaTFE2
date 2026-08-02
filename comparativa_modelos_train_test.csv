@@ -1,0 +1,4 @@
+"Modelo","Train_RMSE","Test_RMSE","Diferencia","Overfitting"
+"KNN",0.2531,0.3306,0.0775,"SÍ (leve)"
+"Random Forest",0.229,0.2943,0.0653,"SÍ (leve)"
+"Lasso",0.1755,0.1807,0.00520000000000001,"NO"

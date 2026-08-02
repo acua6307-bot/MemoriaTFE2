@@ -680,29 +680,24 @@ La aplicación de la prueba de Little para la aleatoriedad de los datos faltante
 
 \section{Modelación Clásica}\label{modelaciuxf3n-cluxe1sica}
 
-La evaluación sistemática de ocho algoritmos de aprendizaje automático mediante validación cruzada identificó el modelo de K-Vecinos Más Cercanos (KNN) con normalización como el de mejor desempeño para la predicción de recuentos de CD4 (Figura \ref{fig:viralnn}). La configuración óptima de hiperparámetros fue: neighbors = 9, weight\_func = ``cos'', dist\_power = 0.717. El modelo seleccionado fue el único en combinar una especificación explícita de distancia coseno con el número de vecinos y la potencia de distancia que resultó en el RMSE más bajo durante la validación cruzada.
+La evaluación sistemática de ocho algoritmos de aprendizaje automático mediante validación cruzada identificó el modelo de K-Vecinos Más Cercanos (KNN) con normalización como el de mejor desempeño para la predicción de recuentos de CD4 (Figura \ref{fig:viralnn01}), mientras que para la carga viral los modelos basados en vecinos y bosques aleatorios dominaron el ranking de workflows (Figura \ref{fig:viralnn2}). La configuración óptima de hiperparámetros fue: neighbors = 9, weight\_func = ``cos'', dist\_power = 0.717. El modelo seleccionado fue el único en combinar una especificación explícita de distancia coseno con el número de vecinos y la potencia de distancia que resultó en el RMSE más bajo durante la validación cruzada.
 
 El explicador global Figura \ref{fig:xknnvis2} reveló que las medidas de CD4 previas a la variable destacada y las medidas de carga viral y CD4 durante 2019 mostraron una contribución positiva con respecto al valor inicial, mientras que las otras mediciones de carga viral mostraron una contribución negativa respecto al valor basal. Este patrón es consistente con la memoria inmunológica documentada en la progresión del VIH, que justifica el uso de datos longitudinales como predictores.
 
 El análisis del dominio de aplicabilidad mostró que las predicciones de los modelos son confiables dentro del espacio de datos de entrenamiento. Los percentiles de distancia variaron ampliamente entre las observaciones del conjunto de prueba (rango de distancia: 0.355--1.333, percentil: 4.4--70.2 \%), indicando que algunas predicciones se realizan en regiones más alejadas del espacio de entrenamiento y deben interpretarse con mayor cautela. La Tabla \ref{tab:knndom} presenta un resumen representativo del dominio de aplicabilidad para el modelo KNN.
 
-El aprendizaje por conjuntos, usando el meta-modelo de elastic net, seleccionó cinco modelos miembros con los siguientes pesos de apilamiento: red neuronal multicapa (MLP, mayor peso), árboles de regresión cubista, vecinos más cercanos (kknn), y bosque aleatorio (Figura \ref{fig:cd8}). El modelo de regresión lineal regularizada (linear\_reg) contribuyó con el menor peso. El desempeño del modelo de conjunto superó al mejor modelo individual, con métricas finales de RMSE = 0.232 y \(R^2 = 0.956\) sobre el conjunto de prueba, representando una mejora sustancial frente al modelo individual de mejor desempeño (Tabla \ref{tab:cd7}).
+El aprendizaje por conjuntos, usando el meta-modelo de elastic net, seleccionó cinco modelos miembros con los siguientes pesos de apilamiento: red neuronal multicapa (MLP, mayor peso), árboles de regresión cubista, vecinos más cercanos (kknn), y bosque aleatorio (Figura \ref{fig:cd8}). El modelo de regresión lineal regularizada (linear\_reg) contribuyó con el menor peso. El desempeño del modelo de conjunto superó al mejor modelo individual, con métricas finales de RMSE = 0.232 y \(R^2 = 0.956\) sobre el conjunto de prueba (hold-out set), representando una mejora sustancial frente al modelo individual de mejor desempeño (Tabla \ref{tab:cd7}). Para descartar sobreajuste, el mismo modelo de conjunto se evaluó sobre el conjunto de entrenamiento, obteniendo RMSE = 0.186 y R² = 0.971 (Tabla \ref{tab:cd7train002stk}). La diferencia entre ambos conjuntos es modesta (\(\Delta\)RMSE = 0.046; \(\Delta\)R² = 0.015), lo que indica que el desempeño reportado no es producto de sobreajuste y que el modelo generaliza adecuadamente a datos no vistos.
 
-\section{Clasificación de Interacciones Fenotípicas}\label{clasificaciuxf3n-de-interacciones-fenotuxedpicas}
+Para la carga viral, el meta-modelo seleccionó tres miembros: bosque aleatorio (mayor peso), cubist y MLP (Figura \ref{fig:vl8stk}). Sobre el conjunto de prueba, el modelo de conjunto alcanzó RMSE = 0.494 y R² = 0.632 (Tabla \ref{tab:vl7ens}); sobre el conjunto de entrenamiento, RMSE = 0.416 y R² = 0.647 (Tabla \ref{tab:vl7train001stk}). El explicador global del bosque aleatorio (Figura \ref{fig:xknnvis3}) confirma que las medidas de carga viral y CD4 previas a la variable destacada, junto con las medidas de CD4 durante 2021, son las que más contribuyen a la reducción del error, mientras que las demás mediciones de carga viral aportan de forma negativa respecto a la basal.
 
-La Tabla \ref{tab:qgame} representa la ESS para el juego.
+\begin{figure}[H]
 
-\begin{table}[h!]
-    \centering
-      \caption{Fenotipo evolutivamente estable del juego.}
-    \begin{tabular}{ccc}
-        \hline
-        Fenotipo & v & V \\ \hline
-        v & ($\alpha$, $\alpha$)  & ($\beta$, $\gamma$)   \\
-        V & ($\gamma$, $\beta$)   & ($\theta$, $\theta$)   \\ \hline
-    \end{tabular}
-    \label{tab:qgame}
-\end{table}
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/viralnn01-1} 
+
+}
+
+\caption{Mejores resultados para configuración de predicción de CD4.}\label{fig:viralnn01}
+\end{figure}
 
 \begin{figure}[H]
 
@@ -710,7 +705,7 @@ La Tabla \ref{tab:qgame} representa la ESS para el juego.
 
 }
 
-\caption{Mejores resultados para configuración de predicción de la carga viral. Se incluye el valor de cada uno de sus hiperparámetros.}\label{fig:viralnn2}
+\caption{Mejores resultados para configuración de predicción de la carga viral.}\label{fig:viralnn2}
 \end{figure}
 
 \begin{figure}[H]
@@ -719,7 +714,7 @@ La Tabla \ref{tab:qgame} representa la ESS para el juego.
 
 }
 
-\caption{Explicador global para el modelo KNN. Las medidas de CD4 previas a la variable destacada y las medidas de carga viral y CD4 durante 2019 muestran una contribución positiva con respecto al valor inicial. Las otras mediciones de carga viral muestran una contribución negativa respecto a la basal.}\label{fig:xknnvis2}
+\caption{Explicador global para el modelo KNN. Las medidas de CD4 previas a la variable destacada y las medidas de carga viral y CD4 durante 2019 muestran una contribución positiva con respecto al valor inicial.}\label{fig:xknnvis2}
 \end{figure}
 
 \begin{table}
@@ -763,6 +758,237 @@ rsq & standard & 0.9555\\
 
 \caption{Pesos del apilamiento de modelos para predecir recuentos de CD4.}\label{fig:cd8}
 \end{figure}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/vl8stk-1} 
+
+}
+
+\caption{Pesos del apilamiento de modelos para predecir la carga viral.}\label{fig:vl8stk}
+\end{figure}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/xknnvis3-1} 
+
+}
+
+\caption{Explicador global para el modelo RF. Las medidas de carga viral y CD4 previas a la variable destacada y las medidas de CD4 durante 2022 muestran una contribución mayor con respecto al valor inicial. Las otras mediciones de carga viral muestran una contribución negativa respecto a la basal.}\label{fig:xknnvis3}
+\end{figure}
+
+\begin{table}
+
+\caption{\label{tab:vl7ens}Mejora en el ajuste empleando aprendizaje por conjuntos para la carga viral.}
+\centering
+\begin{tabular}[t]{llr}
+\toprule
+metric & estimator & estimate\\
+\midrule
+rmse & standard & 0.494\\
+rsq & standard & 0.632\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}
+
+\caption{\label{tab:cd7train002stk}Ajuste empleando aprendizaje por conjuntos para el conjunto de entrenamiento para predecir CD4.}
+\centering
+\begin{tabular}[t]{llr}
+\toprule
+metric & estimator & estimate\\
+\midrule
+rmse & standard & 0.186\\
+rsq & standard & 0.971\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}
+
+\caption{\label{tab:vl7train001stk}Ajuste empleando aprendizaje por conjuntos para el conjunto de entrenamiento para predecir carga viral.}
+\centering
+\begin{tabular}[t]{llr}
+\toprule
+metric & estimator & estimate\\
+\midrule
+rmse & standard & 0.647\\
+rsq & standard & 0.416\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{verbatim}
+## # A tibble: 1 x 2
+##   penalty .config        
+##     <dbl> <chr>          
+## 1    0.01 pre0_mod2_post0
+\end{verbatim}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/modelacion-cd-diff-tidymodels-1} 
+
+}
+
+\caption{Comparación de modelos y predicciones para competencia de CD4.}\label{fig:modelacion-cd-diff-tidymodels}
+\end{figure}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/xlassovis-1} 
+
+}
+
+\caption{Explicador global para el modelo Lasso. El modelo regularizado identifica al beneficio de la interacción fenotípica en el modelo cuántico y a la clasificación del cúster 2 de interacción —caracterizada por un estado de ventaja competitiva del fenotipo agresivo con CD4 estable y carga viral en aumento— como el factor categórico más relevante, superando incluso a marcadores clínicos de alta severidad como la presencia de genorresistencia o coinfección por tuberculosis.}\label{fig:xlassovis}
+\end{figure}
+
+\begin{verbatim}
+## # A tibble: 1 x 2
+##   neighbors .config        
+##       <dbl> <chr>          
+## 1        11 pre0_mod5_post0
+\end{verbatim}
+
+\begin{verbatim}
+## # A tibble: 1 x 2
+##    mtry .config        
+##   <dbl> <chr>          
+## 1     2 pre0_mod2_post0
+\end{verbatim}
+
+\begin{verbatim}
+## # A tibble: 1 x 2
+##   penalty .config        
+##     <dbl> <chr>          
+## 1   0.001 pre0_mod1_post0
+\end{verbatim}
+
+\begin{verbatim}
+## # A tibble: 1 x 2
+##   penalty .config        
+##     <dbl> <chr>          
+## 1   0.001 pre0_mod1_post0
+\end{verbatim}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/modelacion-cd-diff-train-test-v2-1} 
+
+}
+
+\caption{Comparación de modelos y evaluación en conjunto de prueba para competencia de CD4.}\label{fig:modelacion-cd-diff-train-test-v2}
+\end{figure}
+\begin{table}[!h]
+\centering
+\caption{\label{tab:modelacion-cd-diff-train-test-v2}Resumen de resultados: esquema train-test.}
+\centering
+\begin{tabular}[t]{ll}
+\toprule
+Métrica & Valor\\
+\midrule
+\cellcolor{gray!10}{N Observaciones} & \cellcolor{gray!10}{176}\\
+N Entrenamiento & 140\\
+\cellcolor{gray!10}{N Prueba} & \cellcolor{gray!10}{36}\\
+Mejor Modelo & Lasso\\
+\cellcolor{gray!10}{RMSE (Prueba)} & \cellcolor{gray!10}{0.184}\\
+\addlinespace
+R² (Prueba) & 0.8551\\
+\cellcolor{gray!10}{MAE (Prueba)} & \cellcolor{gray!10}{0.1184}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{verbatim}
+## # A tibble: 1 x 2
+##   penalty .config        
+##     <dbl> <chr>          
+## 1    0.01 pre0_mod2_post0
+\end{verbatim}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/modelacion-vl-diff-tidymodels-1} 
+
+}
+
+\caption{Comparación de modelos y predicciones para competencia de carga viral.}\label{fig:modelacion-vl-diff-tidymodels}
+\end{figure}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/xknnvisq-1} 
+
+}
+
+\caption{Explicador global para el modelo RF.}\label{fig:xknnvisq}
+\end{figure}
+
+\begin{verbatim}
+## # A tibble: 1 x 2
+##   neighbors .config        
+##       <dbl> <chr>          
+## 1         7 pre0_mod3_post0
+\end{verbatim}
+
+\begin{verbatim}
+## # A tibble: 1 x 2
+##    mtry .config        
+##   <dbl> <chr>          
+## 1     2 pre0_mod2_post0
+\end{verbatim}
+
+\begin{verbatim}
+## # A tibble: 1 x 2
+##   penalty .config        
+##     <dbl> <chr>          
+## 1    0.01 pre0_mod2_post0
+\end{verbatim}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.95\linewidth]{figurasR/modelacion-vl-diff-train-test-v2-1} 
+
+}
+
+\caption{Comparación de modelos y evaluación en conjunto de prueba para competencia de carga viral.}\label{fig:modelacion-vl-diff-train-test-v2}
+\end{figure}
+\begin{table}[!h]
+\centering
+\caption{\label{tab:modelacion-vl-diff-train-test-v2}Resumen de resultados: esquema train-test.}
+\centering
+\begin{tabular}[t]{ll}
+\toprule
+Métrica & Valor\\
+\midrule
+\cellcolor{gray!10}{N Observaciones} & \cellcolor{gray!10}{176}\\
+N Entrenamiento & 140\\
+\cellcolor{gray!10}{N Prueba} & \cellcolor{gray!10}{36}\\
+Mejor Modelo & Random Forest\\
+\cellcolor{gray!10}{RMSE (Prueba)} & \cellcolor{gray!10}{0.1321}\\
+\addlinespace
+R² (Prueba) & 0.9289\\
+\cellcolor{gray!10}{MAE (Prueba)} & \cellcolor{gray!10}{0.0921}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Clasificación de Interacciones Fenotípicas}\label{clasificaciuxf3n-de-interacciones-fenotuxedpicas}
+
+La Tabla \ref{tab:qgame} representa la ESS para el juego.
+
+\begin{table}[h!]
+    \centering
+      \caption{Fenotipo evolutivamente estable del juego.}
+    \begin{tabular}{ccc}
+        \hline
+        Fenotipo & v & V \\ \hline
+        v & ($\alpha$, $\alpha$)  & ($\beta$, $\gamma$)   \\
+        V & ($\gamma$, $\beta$)   & ($\theta$, $\theta$)   \\ \hline
+    \end{tabular}
+    \label{tab:qgame}
+\end{table}
 
 En la matriz de la Tabla \ref{tab:qgame}:
 
